@@ -197,6 +197,7 @@ func _run() -> void:
 	_test_chain()
 	_test_press_after_miss()
 	_test_ai_chain()
+	_test_riposte()
 	_test_stale_bounce()
 	for sound: String in ["Swing", "Hit", "Blocked", "Parried", "GuardBreak"]:
 		var player: AudioStreamPlayer = _duel.get_node("Audio/" + sound)
@@ -687,3 +688,60 @@ func _test_chain() -> void:
 		_tick(STEP)
 		_to_recovery()
 		_check(not _a.attack.chained, "no chain: " + case)
+
+
+## _b parries a swing from _a, and _a's stagger starts.
+func _parry() -> void:
+	_fresh()
+	_swing(_a)
+	_guard(_b)
+	_tick(STEP)
+	_check(_b.receive_hit(_a, false) == &"parried", "set-up parry")
+	_b.block_held = false
+
+
+func _test_riposte() -> void:
+	var t: Tuning = _a.tuning
+	var w: Loadout = _b.loadout
+
+	_parry()
+	_b.press(&"light")
+	_tick(STEP)
+	_check(_b.attack.riposte and _b.attack.windup() == w.riposte_windup, "a parry allows a riposte")
+	# Press once free again, so this would be a parry against any other swing.
+	_tick(t.parried_stagger)
+	_a.block_held = true
+	_a.press(&"block")
+	_tick(STEP)
+	_check(_a.block.parry_open(), "the parried fighter has a live parry window")
+	var health: float = _a.health
+	var result: StringName = _a.receive_hit(_b, false)
+	_check(result == &"blocked", "a riposte can be blocked, not parried: " + result)
+	_check(_a.health > health - w.light_damage, "the block takes the riposte")
+
+	_parry()
+	_tick(t.riposte_window + STEP * 2.0)
+	_b.press(&"light")
+	_tick(STEP)
+	_check(_b.state == _b.attack and not _b.attack.riposte, "the riposte window closes")
+
+	_parry()
+	_b.press(&"heavy")
+	_tick(STEP)
+	_check(not _b.attack.riposte and _b.riposte_left == 0.0, "a heavy is not a riposte")
+
+	var share: float = t.ai_riposte_share
+	t.ai_riposte_share = 1.0
+	_parry()
+	AiController.new(3).drive(_b, _a, STEP)
+	_tick(STEP)
+	_check(_b.state == _b.attack and _b.attack.riposte, "the opponent ripostes")
+
+	t.ai_riposte_share = 0.0
+	_parry()
+	var passive: AiController = AiController.new(3)
+	for i: int in 12:
+		passive.drive(_b, _a, STEP)
+		_tick(STEP)
+	_check(_b.state != _b.attack, "without the roll the opponent does not counter")
+	t.ai_riposte_share = share
