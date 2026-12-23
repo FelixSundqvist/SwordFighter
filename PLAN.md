@@ -4,12 +4,11 @@ What to do next, in order. The design is in DESIGN.md, the reasons in DECISIONS.
 Remove an item when it is done; git keeps the history.
 
 ## Now
-- Play the faster tuning and adjust it. Watch whether the opponent is too aggressive.
+- Play the faster tuning and the light chain, and adjust. Watch whether the opponent is too aggressive.
 
 ## Next (proposed, not yet agreed)
-1. Chained attacks: a two-hit light chain first.
-2. Riposte: a fast counter after a parry.
-3. Feints: make cancelling a heavy wind-up worth doing.
+1. Riposte: a fast counter after a parry.
+2. Feints: make cancelling a heavy wind-up worth doing.
 
 ## Later (ideas)
 - Opponents with different habits, then a ladder of five.

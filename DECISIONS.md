@@ -50,3 +50,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Fast and flowing, with longer exchanges,** rather than slow duels decided by two or three mistakes. Current numbers are not yet tuned for this.
 - **First tuning for the faster pace (trial):** more health (100 to 150), shorter recoveries, stagger and freezes, cheaper attacks, and an opponent that waits less. Wind-ups unchanged.
 - **Only moving while blocking costs stamina.** Standing guard is free; blocked blows still drain.
+- **Two-hit light chain,** for flow. Only after contact, so missing stays punishable.

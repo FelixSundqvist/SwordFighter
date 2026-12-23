@@ -20,6 +20,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 
 ## Combat, first prototype
 - Attacks: light and heavy only, no directional aiming.
+- Chain: a second light press during a light swing that meets the opponent (hit or blocked) follows with a quicker cut back. Two swings at most; a miss cannot chain. The second swing is quicker than a normal light attack on purpose.
 - Dodge: a step with invulnerability frames; costs stamina and has a cooldown.
 - Parry: press block just before the hit lands.
 - Commitment: a swing can be cancelled only during early wind-up, by dodging or blocking.
