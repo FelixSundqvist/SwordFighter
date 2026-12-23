@@ -101,10 +101,9 @@ func tick(delta: float) -> void:
 
 func _regen(delta: float) -> void:
 	_regen_wait -= delta
-	if _regen_wait > 0.0 or (state != idle and state != block and state != exhausted):
+	if _regen_wait > 0.0 or (state != idle and state != exhausted):
 		return
-	var scale_by: float = tuning.block_regen_scale if state == block else 1.0
-	stamina = minf(tuning.max_stamina, stamina + tuning.stamina_regen * scale_by * delta)
+	stamina = minf(tuning.max_stamina, stamina + tuning.stamina_regen * delta)
 
 
 func spend(amount: float) -> void:
@@ -173,7 +172,8 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 			attacker.stun(tuning.parried_stagger)
 			return &"parried"
 		spend(weapon.heavy_block_drain if heavy else weapon.light_block_drain)
-		health -= damage * loadout.chip_fraction
+		# Chip damage never kills: only a clean hit can.
+		health = maxf(minf(health, 1.0), health - damage * loadout.chip_fraction)
 		attacker.attack.extra_recovery += weapon.blocked_recovery
 		result = &"blocked"
 		if stamina <= 0.0:

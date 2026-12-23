@@ -20,6 +20,10 @@ func exit() -> void:
 
 func tick(delta: float) -> void:
 	time += delta
+	fighter.spend(fighter.tuning.block_stamina_drain * delta)
+	if fighter.stamina <= 0.0:
+		fighter.change(fighter.idle)
+		return
 	fighter.turn(delta)
 	fighter.velocity = (
 		fighter.move_dir * fighter.loadout.move_speed * fighter.loadout.block_move_scale

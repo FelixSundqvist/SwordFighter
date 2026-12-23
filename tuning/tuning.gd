@@ -5,7 +5,8 @@ extends Resource
 @export var max_health: float = 100.0
 @export var max_stamina: float = 100.0
 @export var stamina_regen: float = 30.0
-@export var block_regen_scale: float = 0.3
+## Stamina per second lost by holding block.
+@export var block_stamina_drain: float = 3.0
 @export var regen_delay: float = 0.5
 ## Time you can do nothing after running out of stamina.
 @export var exhausted_time: float = 1.0
