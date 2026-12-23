@@ -26,6 +26,14 @@ for suite in tests/test_*.gd; do
 	run --fixed-fps 60 --script "res://$suite" --quit-after 20000
 	case $out in *"tests ok"*) ;; *) fail=1; echo "$suite failed or did not finish" ;; esac
 done
+# The same seeded fight must go the same way whatever the drawing speed.
+for fps in 30 144; do
+	run --fixed-fps $fps --script res://tests/frame_rate.gd --quit-after 20000
+	print=$(echo "$out" | grep '^fingerprint [1-9]')
+	[ -n "$print" ] && [ "${first:=$print}" = "$print" ] && continue
+	fail=1
+	echo "the fight changed at $fps fps, or did not finish"
+done
 # --fixed-fps runs the frames without waiting for real time.
 run --fixed-fps 60 --quit-after 900
 [ $fail = 0 ] && echo "check ok"

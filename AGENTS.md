@@ -52,7 +52,7 @@ camera/           third-person camera
 ui/               health and stamina bars, menus
 tuning/           shared game values, live slider panel
 assets/           third-party only, one folder per pack with its license
-tests/            combat, opponent (AI) and presentation suites
+tests/            combat, opponent (AI) and presentation suites, frame rate comparison
 tools/            check script, screenshot, swing capture and balance scripts, git hooks
 ```
 

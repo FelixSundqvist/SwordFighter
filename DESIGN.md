@@ -41,6 +41,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 ## Constraints
 - Speed and other game values must be easy to change, in real time.
 - The game must be easy to debug.
+- A fight plays the same at any frame rate. The rules run on a fixed step, the same for every player; only drawing follows the screen.
 
 ## Pacing and motion
 - The opponent holds back between attacks, so the player has time to act.
