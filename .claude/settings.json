@@ -1,3 +1,4 @@
 {
-  "attribution": { "commit": "", "pr": "" }
+  "attribution": { "commit": "", "pr": "" },
+  "autoMemoryEnabled": false
 }

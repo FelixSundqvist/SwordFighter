@@ -6,7 +6,8 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 
 ## Rules
 - This is a standalone personal project. Keep notes and decisions in DESIGN.md and DECISIONS.md; write nothing about it outside this repository, including agent memory.
-- Use current Godot 4 APIs. Check the 4.8 docs when unsure; do not use Godot 3 syntax.
+- Use current Godot 4 APIs; do not use Godot 3 syntax. When unsure, search the class reference with `grep -r <name> build/godot_docs`.
+  If it is missing or Godot was updated: `mkdir -p build/godot_docs && touch build/.gdignore && godot --headless --doctool build/godot_docs`.
 - Typed GDScript only (untyped declarations are errors). Follow the official GDScript style guide.
 - Files and folders in snake_case. Group by feature, following Folder structure below.
 - Gameplay numbers (speed, stamina, damage, timings) live in Resource files, never as constants in scripts.
@@ -16,6 +17,8 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - Make behaviour visible: show new fighter state in the debug overlay, `push_error` on impossible states, seed randomness so a fight can be replayed.
 - Run `tools/check.sh` before saying a change works. It does not test how the game feels.
   Needs `uv tool install 'gdtoolkit==4.*'`; fix formatting with `gdformat <file>`.
+- After a visual change, take a screenshot and look at it (opens a window briefly, 120 physics frames = 1 s):
+  `godot --path . --script res://tools/screenshot.gd -- build/shot.png [frames] [panel]`
 
 ## Folder structure
 ```
@@ -31,8 +34,8 @@ camera/           third-person camera
 ui/               health and stamina bars, menus
 tuning/           shared game values, live slider panel
 assets/           third-party only, one folder per pack with its license
-tests/            checks for stamina, damage and round logic
-tools/            check script, git hooks
+tests/            combat, opponent (AI) and presentation suites
+tools/            check script, screenshot script, git hooks
 ```
 
 - Player and AI drive the same fighter: `input/` and `ai/` only send commands.
