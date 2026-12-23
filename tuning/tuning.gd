@@ -11,7 +11,7 @@ extends Resource
 ## Time you can do nothing after running out of stamina.
 @export var exhausted_time: float = 1.0
 ## How long after a parry a light press becomes a riposte.
-@export var riposte_window: float = 0.5
+@export var riposte_window: float = 1.0
 @export var parry_rearm: float = 0.35
 ## Width of the front arc a block covers.
 @export var block_arc_degrees: float = 180.0
