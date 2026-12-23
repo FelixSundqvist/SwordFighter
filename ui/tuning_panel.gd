@@ -15,9 +15,10 @@ func build(resources: Array[Resource]) -> void:
 		var header: Label = Label.new()
 		header.text = "--- %s ---" % resource.resource_path.get_file().get_basename()
 		rows.add_child(header)
+		var defaults: Resource = (resource.get_script() as GDScript).new()
 		for property: Dictionary in resource.get_property_list():
 			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and property.type == TYPE_FLOAT:
-				_add_row(rows, resource, property.name)
+				_add_row(rows, resource, property.name, defaults.get(property.name))
 	var save: Button = Button.new()
 	save.text = "Save to files"
 	save.focus_mode = Control.FOCUS_NONE
@@ -33,13 +34,14 @@ func build(resources: Array[Resource]) -> void:
 	rows.add_child(save)
 
 
-func _add_row(rows: VBoxContainer, resource: Resource, key: String) -> void:
+func _add_row(rows: VBoxContainer, resource: Resource, key: String, default: float) -> void:
 	var value: float = resource.get(key)
 	var label: Label = Label.new()
 	label.text = "%s: %.2f" % [key, value]
 	rows.add_child(label)
 	var slider: HSlider = HSlider.new()
-	slider.max_value = maxf(1.0, value * 3.0)
+	# From the built-in default too, so saving a low value does not shrink the range.
+	slider.max_value = maxf(1.0, maxf(default, value) * 3.0)
 	slider.min_value = 0.01
 	slider.step = 0.01
 	slider.value = value
