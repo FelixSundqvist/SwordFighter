@@ -191,28 +191,46 @@ func _process(_delta: float) -> void:
 func _pose() -> void:
 	var tint: Color = color
 	var angle: float = -30.0
+	var lean: float = 0.0
+	var squash: float = 1.0
 	if state == attack:
-		var wide: float = 130.0 if attack.heavy else 80.0
-		match attack.phase():
-			AttackState.Phase.WINDUP:
-				angle = lerpf(-30.0, -wide, attack.time / attack.windup())
-				tint = color.lerp(Color.ORANGE if attack.heavy else Color.YELLOW, 0.5)
-			AttackState.Phase.ACTIVE:
-				angle = lerpf(-wide, wide, (attack.time - attack.windup()) / attack.active())
-			AttackState.Phase.RECOVERY:
-				angle = lerpf(wide, -30.0, (attack.time - attack.windup() - attack.active()) / attack.recovery())
+		var pose: Vector2 = _swing_pose()
+		angle = pose.x
+		lean = pose.y
+		if attack.phase() == AttackState.Phase.WINDUP:
+			tint = color.lerp(Color.ORANGE if attack.heavy else Color.YELLOW, 0.5)
 	elif state == block:
 		angle = 80.0
 		tint = color.lerp(Color.WHITE, 0.8 if block.parry_open() else 0.3)
 	elif state == stagger:
 		tint = Color.MAGENTA
-	elif state == dodge and dodge.invulnerable():
-		tint = color.lerp(Color.CYAN, 0.7)
+	elif state == dodge:
+		squash = 1.0 - 0.25 * sin(dodge.travelled() * PI)
+		if dodge.invulnerable():
+			tint = color.lerp(Color.CYAN, 0.7)
 	_material.albedo_color = tint
 	# Negative yaw is the right-hand side when facing -Z.
 	_sword.rotation_degrees.y = -angle if state != block else 70.0
-	_body.rotation_degrees.x = 90.0 if state == dead else 0.0
-	_body.position.y = 0.4 if state == dead else 0.9
+	_body.rotation_degrees.x = 90.0 if state == dead else lean
+	_body.scale.y = squash
+	_body.position.y = 0.4 if state == dead else 0.9 * squash
+
+
+## Sword angle (x) and body lean (y): slow pull back, fast strike, soft return.
+func _swing_pose() -> Vector2:
+	var wide: float = 130.0 if attack.heavy else 80.0
+	var half: float = loadout.strike_time / 2.0
+	var start: float = maxf(0.01, attack.windup() - half)
+	var end: float = attack.windup() + half
+	var back: Vector2 = Vector2(-wide, 18.0 if attack.heavy else 10.0)
+	var through: Vector2 = Vector2(wide, -22.0 if attack.heavy else -14.0)
+	var rest: Vector2 = Vector2(-30.0, 0.0)
+	if attack.time < start:
+		return rest.lerp(back, ease(attack.time / start, loadout.windup_ease))
+	if attack.time < end:
+		return back.lerp(through, smoothstep(start, end, attack.time))
+	var done: float = attack.windup() + attack.active() + attack.recovery()
+	return through.lerp(rest, smoothstep(end, done, attack.time))
 
 
 ## Debug view: attack reach and arc (red while it can hit) and the hurt radius.

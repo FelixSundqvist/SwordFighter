@@ -96,6 +96,7 @@ func _run() -> void:
 	_tick(STEP)
 	_check(_b.receive_hit(_a, false) == &"dodged", "dodge is invulnerable at the start")
 	_tick(t.dodge_time)
+	_check(is_equal_approx(_b.dodge.travelled(), 1.0), "dodge curve ends at full distance")
 	_b.press(&"dodge")
 	_tick(STEP)
 	_check(_b.state == _b.idle, "dodge has a cooldown")

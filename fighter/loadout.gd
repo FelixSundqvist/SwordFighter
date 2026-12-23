@@ -5,6 +5,10 @@ extends Resource
 @export var move_speed: float = 4.5
 @export var block_move_scale: float = 0.5
 @export var reach: float = 1.8
+## Length of the visible strike, centred on the moment the hit lands.
+@export var strike_time: float = 0.12
+## ease() curve of the pull-back: below 1 moves early and then holds.
+@export var windup_ease: float = 0.35
 @export var arc_degrees: float = 100.0
 @export var parry_window: float = 0.15
 @export var chip_fraction: float = 0.2

@@ -13,10 +13,17 @@ func enter() -> void:
 
 
 func tick(delta: float) -> void:
+	var before: float = travelled()
 	time += delta
-	fighter.velocity = direction * fighter.tuning.dodge_distance / fighter.tuning.dodge_time
+	fighter.velocity = direction * fighter.tuning.dodge_distance * (travelled() - before) / delta
 	if time >= fighter.tuning.dodge_time:
 		fighter.change(fighter.idle)
+
+
+## Share of the dodge distance covered so far, 0 to 1.
+func travelled() -> float:
+	var p: float = clampf(time / fighter.tuning.dodge_time, 0.0, 1.0)
+	return 1.0 - pow(1.0 - pow(p, fighter.tuning.dodge_buildup), fighter.tuning.dodge_snap)
 
 
 func invulnerable() -> bool:
