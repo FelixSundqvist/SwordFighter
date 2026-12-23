@@ -28,6 +28,7 @@ var spawn: Vector3 = SPAWN
 @onready var player: Fighter = $Player
 @onready var enemy: Fighter = $Enemy
 @onready var camera: DuelCamera = $Camera
+@onready var clash: Clash = $Clash
 @onready var hud: Hud = $Hud
 @onready var panel: TuningPanel = $TuningPanel
 
@@ -179,12 +180,7 @@ func _resolve_hits() -> void:
 					_play("Riposte")
 				if attacker.attack.riposte:
 					_play("RiposteHit")
-				_impact(
-					swing[1] or result == &"guard_break" or attacker.attack.opened,
-					attacker.attack.riposte
-				)
-				if result == &"hit" or result == &"guard_break":
-					_knock(attacker, swing[1] or result == &"guard_break")
+				_impact(attacker, swing[1], result)
 			var note: String = " while open" if attacker.attack.opened else ""
 			print("%s -> %s: %s%s" % [attacker.name, attacker.opponent.name, result, note])
 
@@ -205,24 +201,35 @@ func _show_result(attacker: Fighter, result: StringName, damage: float) -> void:
 			target.show_event("DODGED", Color.CYAN)
 
 
-## The one struck is thrown off balance, further by a bigger blow.
-func _knock(attacker: Fighter, big: bool) -> void:
+## How hard a landed blow is felt.
+func _impact(attacker: Fighter, heavy: bool, result: StringName) -> void:
 	var t: Tuning = player.tuning
 	var target: Fighter = attacker.opponent
-	if big or attacker.attack.riposte or attacker.attack.opened:
+	var riposte: bool = attacker.attack.riposte
+	var big: bool = heavy or result == &"guard_break" or attacker.attack.opened
+	var final: bool = target.state == target.dead
+	var freeze: float = t.heavy_hit_stop if big else t.hit_stop
+	if final:
+		freeze = t.final_hit_stop
+	elif riposte:
+		freeze = t.riposte_hit_stop
+	elif result == &"parried":
+		freeze = t.parry_hit_stop
+	# The longer freeze wins when both blades land at once.
+	hit_stop_left = maxf(hit_stop_left, freeze)
+	if result == &"parried":
+		attacker.recoil.start(attacker, t.parry_recoil, t.heavy_recoil_time)
+		clash.burst(attacker)
+	elif result == &"blocked":
+		pass
+	elif big or riposte or final:
 		target.recoil.start(target, t.heavy_recoil, t.heavy_recoil_time)
 	else:
 		target.recoil.start(target, t.recoil, t.recoil_time)
-
-
-## How hard a landed blow is felt.
-func _impact(big: bool, riposte: bool) -> void:
-	var t: Tuning = player.tuning
-	var freeze: float = t.heavy_hit_stop if big else t.hit_stop
-	# The longer freeze wins when both blades land at once.
-	hit_stop_left = maxf(hit_stop_left, t.riposte_hit_stop if riposte else freeze)
 	if riposte:
 		camera.shake(t.riposte_shake, t.shake_time)
+	elif result == &"parried":
+		camera.shake(t.parry_shake, t.shake_time)
 	elif big:
 		camera.shake(t.heavy_shake, t.shake_time)
 

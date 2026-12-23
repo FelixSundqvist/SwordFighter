@@ -19,7 +19,7 @@ Freeze, with a light blow as 1. Starting points to adjust by playing; the values
 
 | Light, block | Heavy | Parry | Counter | Final blow |
 |---|---|---|---|---|
-| 1 | 2.5 | 3-4 | 5 | 10 |
+| 1 | 2.5 | 4 | 5 | 10 |
 
 ## What fits a multiplayer game
 - A freeze is part of the rules, in the fixed step, the same for everyone.
@@ -31,8 +31,7 @@ Freeze, with a light blow as 1. Starting points to adjust by playing; the values
 From kendo: short, sharp, restrained. A thin brush-like stroke for the cut, dust from the front foot, stillness after the blow.
 
 ## What to try, in order
-1. Reaction: the target is visibly knocked off balance (in), and the parry and final blow stand out (being tried).
-2. Contact: a small light and a few sparks, larger for rarer blows, different for hit, block and parry.
-3. Cut: a thin stroke while the blade is fast.
-4. Weight: dust from a leap or a heavy step, and a longer held end pose after big blows.
-5. Sound: layers of swing, contact and low thump, graded the same way, with slight pitch changes so repeats differ. Needs recordings we have a licence for.
+1. Contact: a small light and a few sparks for hits and blocks, larger for rarer blows, different from the parry.
+2. Cut: a thin stroke while the blade is fast.
+3. Weight: dust from a leap or a heavy step, and a longer held end pose after big blows.
+4. Sound: layers of swing, contact and low thump, graded the same way, with slight pitch changes so repeats differ. Needs recordings we have a licence for.

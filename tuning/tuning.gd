@@ -36,12 +36,26 @@ extends Resource
 @export var heavy_hit_stop: float = 0.08
 ## A riposte that lands is felt more than any other blow.
 @export var riposte_hit_stop: float = 0.14
+## A parry stands out from a block, and the blow that ends a round from everything else.
+@export var parry_hit_stop: float = 0.12
+@export var final_hit_stop: float = 0.3
 ## Degrees a struck fighter is knocked off balance, and seconds to recover. Only drawn.
 @export var recoil: float = 14.0
 @export var recoil_time: float = 0.25
-## The same for a heavy strike, counter or guard break.
+## The same for a heavy strike, counter, guard break or final blow.
 @export var heavy_recoil: float = 28.0
 @export var heavy_recoil_time: float = 0.5
+## Being parried throws the attacker off furthest, with a flash and sparks where the blades meet.
+@export var parry_recoil: float = 40.0
+@export var parry_shake: float = 0.08
+@export var flash_size: float = 0.7
+@export var flash_time: float = 0.12
+@export var spark_speed: float = 7.0
+@export var spark_time: float = 0.4
+## The loser of a round is thrown this far and high (metres), landing after this many seconds.
+@export var thrown_distance: float = 3.0
+@export var thrown_height: float = 0.7
+@export var thrown_time: float = 0.55
 @export var heavy_shake: float = 0.12
 @export var riposte_shake: float = 0.18
 @export var shake_time: float = 0.25

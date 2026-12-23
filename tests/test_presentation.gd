@@ -15,6 +15,8 @@ func _tests() -> void:
 	_test_negative_slider()
 	_test_heavy_impact()
 	_test_recoil()
+	_test_parry_impact()
+	_test_final_blow()
 	_test_riposte_cue()
 	_test_tuning_panel()
 	_test_short_windup_swoosh()
@@ -147,6 +149,50 @@ func _test_recoil() -> void:
 	_swing(_a)
 	_duel.call("_resolve_hits")
 	_check(_b.recoil.left(_b.clock) == 0.0, "a block does not tip anyone")
+
+
+func _test_parry_impact() -> void:
+	var t: Tuning = _a.tuning
+	var clash: Clash = _duel.get_node("Clash")
+	_fresh()
+	_a.press(&"light")
+	_tick(STEP)
+	_tick(_a.attack.windup() - STEP)
+	_guard(_b)
+	_tick(STEP * 2.0)
+	_duel.call("_resolve_hits")
+	_check(_b.riposte_left > 0.0, "the swing is parried")
+	_check(_duel.get("hit_stop_left") == t.parry_hit_stop, "a parry has its own freeze")
+	_check(_a.recoil.left(_a.clock) == t.parry_recoil, "the parried attacker is thrown off")
+	_check(_b.recoil.left(_b.clock) == 0.0, "the one who parries stays steady")
+	_check(clash.emitting, "a parry sparks")
+	clash._process(STEP)
+	var flash: MeshInstance3D = clash.get("_flash")
+	_check(flash.visible, "a parry flashes")
+	clash._process(t.flash_time)
+	_check(not flash.visible, "the flash ends")
+
+
+func _test_final_blow() -> void:
+	var t: Tuning = _a.tuning
+	(_duel.get("ai") as AiController).mode = AiController.Mode.IDLE
+	_fresh()
+	_b.health = 1.0
+	_swing(_a)
+	_duel.call("_resolve_hits")
+	_check(_b.state == _b.dead, "the blow is the last")
+	_check(_duel.get("hit_stop_left") == t.final_hit_stop, "the final blow freezes longest")
+	var from: Vector3 = _b.position
+	_duel.call("_physics_process", STEP)
+	_check(_b.position == from and _b.dead.fallen() == 0.0, "the loser stays up in the freeze")
+	# At the engine's own step, or movement comes out scaled.
+	var step: float = 1.0 / Engine.physics_ticks_per_second
+	for i: int in ceili((t.final_hit_stop + t.thrown_time) / step) + 2:
+		_duel.call("_physics_process", step)
+	var thrown: Vector3 = _b.position - from
+	_check(absf(thrown.length() - t.thrown_distance) < 0.2, "thrown %.2f m" % thrown.length())
+	_check(thrown.dot(from - _a.position) > 0.0, "the loser flies away from the winner")
+	_check(_b.dead.fallen() == 1.0 and _b.dead.height() < 0.01, "the loser lands")
 
 
 func _test_riposte_cue() -> void:

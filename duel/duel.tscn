@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://ui/tuning_panel.gd" id="6"]
 
 [ext_resource type="PackedScene" path="res://audio/duel_audio.tscn" id="7"]
+[ext_resource type="Script" path="res://duel/clash.gd" id="8"]
 
 [node name="Duel" type="Node3D"]
 script = ExtResource("1")
@@ -24,6 +25,9 @@ color = Color(0.85, 0.25, 0.2, 1)
 
 [node name="Camera" type="Camera3D" parent="."]
 script = ExtResource("4")
+
+[node name="Clash" type="CPUParticles3D" parent="."]
+script = ExtResource("8")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 script = ExtResource("5")

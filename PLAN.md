@@ -9,7 +9,7 @@ Remove an item when it is done; git keeps the history.
 - Test the gamepad controls; only keyboard has been available so far.
 
 ## Next (proposed, not yet agreed)
-- Combat feel, one step at a time: COMBAT_FEEL.md. The recoil is in; next are the parry and the final blow of a round, then the other contact effects.
+- Combat feel, one step at a time: COMBAT_FEEL.md. The recoil, parry and final blow are in; next are contact effects for hits and blocks.
 1. Feints: make cancelling a heavy wind-up worth doing.
 
 ## Later (ideas)
@@ -22,6 +22,8 @@ Remove an item when it is done; git keeps the history.
 - Knockback on heavy strikes.
 
 ## Known problems
+- Up close your own body hides most of the parry flash; the light on the ground and the sparks still show.
+- Final blow: the freeze right before the loser flies away feels slightly awkward. To try: a shorter freeze (`final_hit_stop`), or let the loser start moving slowly during it.
 - Sounds are disliked; CC0 sword recordings still to be chosen.
 - The arena wall may hide the lower body when your back is to it (not confirmed).
 - Restarting does not replay the same fight. Left on purpose for now.

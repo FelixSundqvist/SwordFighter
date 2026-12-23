@@ -85,3 +85,5 @@ Format: decision, then reason and rejected options where they were given.
 - **State words, state colours and blow results** stand in for animations, sounds and effects while prototyping. Colours are grouped by meaning (threat, protected, open, counter), not one per state.
 - **A struck fighter recoils,** because the target sells a blow more than a longer freeze does. Drawn only, so distances and balance stay the same. From COMBAT_FEEL.md: ordinary blows grow in size, rare blows in time.
 - **Inspiration stays anonymous.** Other games give general principles only, never looks, assets or exact numbers, and no source is named or described. The game should be its own. COMBAT_FEEL.md holds only our principles and ratios.
+- **A parry gets its own impact:** a 0.12 s freeze (a light has 0.03), a flash and sparks, and the attacker thrown off balance. Before, it felt like a block.
+- **The loser is thrown back by the final blow** after a 0.3 s freeze. A freeze alone was not satisfying. The round is over, so the distance changes nothing.

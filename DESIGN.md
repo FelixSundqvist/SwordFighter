@@ -39,7 +39,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - Being parried locks you: no walking, attacking or blocking. The only early way out is a dodge, shorter than a normal one and dearer in stamina, so the one who parried keeps an edge even if you escape. Dodging at once beats a prompt riposte, a slightly later riposte catches that dodge, and a riposte that waits too long can be blocked.
 - An opponent that passes on its riposte can still attack with a heavy.
 - The opponent sometimes holds its riposte back to catch an early dodge, presses on if you escape, and tries to dodge out of your parries. It guesses; it does not react to your dodge faster than you could.
-- While a riposte is ready the blade glows gold. For your own, the screen also says so with a shrinking bar, and a bell rings. Running out of stamina cancels it. The counter itself keeps the glow, is named on screen, has its own swing and contact sounds, and on contact, blocked or not, gets the longest freeze and shake.
+- While a riposte is ready the blade glows gold. For your own, the screen also says so with a shrinking bar, and a bell rings. Running out of stamina cancels it. The counter itself keeps the glow, is named on screen, has its own swing and contact sounds, and on contact, blocked or not, gets a longer freeze than any blow but the final one, and the strongest shake.
 - Commitment: a swing can be cancelled only during early wind-up, by dodging or blocking.
 - A block only covers attacks from the front.
 - Arena: octagonal, 20 m across, walled, no ring-outs.
@@ -64,6 +64,8 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - Sound: a swoosh per swing, and distinct sounds for a hit, block, parry and guard break.
 - A landed, blocked or parried blow freezes both fighters briefly (hit-stop).
 - Heavy strikes and guard breaks freeze longer and shake the camera.
+- A parry has its own longer freeze and a small shake. The blades flash and spark where they meet, and the attacker is thrown off balance further than by any hit (only drawn).
+- The blow that ends a round freezes longest. Then the loser is thrown back and lands on the ground.
 - A struck fighter is visibly knocked off balance, further by heavy strikes, counters and guard breaks. Only drawn: it never changes distance.
 
 ## Stamina, starting rules (implemented, to be tuned by playing)

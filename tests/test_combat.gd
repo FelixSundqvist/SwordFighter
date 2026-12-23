@@ -103,8 +103,7 @@ func _tests() -> void:
 		_b.health = 1.0
 		_swing(_a)
 		# Long enough to reach the hit and sit out the hit-stop.
-		for i: int in 10:
-			_duel.call("_physics_process", STEP)
+		_frames(STEP + t.final_hit_stop)
 		_check((_duel.get("wins") as Array)[0] == round_number + 1, "round win counted")
 		_duel.call("_physics_process", t.round_pause)
 		if round_number == 0:

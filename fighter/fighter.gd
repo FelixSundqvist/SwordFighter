@@ -359,6 +359,10 @@ func _pose(delta: float) -> void:
 	var height: float = jump.height() if state == jump else 0.0
 	if state == attack:
 		height = attack.height()
+	var fallen: float = 0.0
+	if state == dead:
+		fallen = dead.fallen()
+		height = dead.height()
 	_lift = lerpf(_lift, height, 1.0 if state == jump else blend)
 	var angle: float = -30.0
 	var lean: float = 0.0
@@ -398,7 +402,11 @@ func _pose(delta: float) -> void:
 	_sword.rotation_degrees.x = lerpf(_sword.rotation_degrees.x, raised, blend)
 	_sunk = lerpf(_sunk, attack.crouch() if state == attack else 0.0, blend)
 	_sword.position.y = _sword_height + _lift - 0.5 * _sunk
-	_tilt = lerpf(_tilt, 90.0 if state == dead else lean, blend)
+	# The sword lands with the body.
+	_sword.position.y = lerpf(_sword.position.y, 0.1 + _lift, fallen)
+	# Falls the way it was knocked.
+	var down: float = -90.0 if recoil.degrees < 0.0 else 90.0
+	_tilt = lerpf(_tilt, lerpf(lean, down, fallen), blend)
 	_kick = lerpf(_kick, recoil.left(clock), 1.0 - exp(-50.0 * delta))
 	# Tips over the feet, taking the sword and shield along.
 	var tip: float = sin(deg_to_rad(_kick))
@@ -407,7 +415,7 @@ func _pose(delta: float) -> void:
 	_wrist.rotation_degrees.y = -_whip() if state == attack else 0.0
 	_body.rotation_degrees.x = _tilt + _kick
 	_body.scale.y = lerpf(_body.scale.y, squash, blend)
-	_body.position.y = (0.4 if state == dead else 0.9 * _body.scale.y) + _lift
+	_body.position.y = lerpf(0.9 * _body.scale.y, 0.4, fallen) + _lift
 	_body.position.z = 0.9 * tip
 
 
