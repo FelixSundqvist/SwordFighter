@@ -37,3 +37,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Hit-stop on contact,** and a faster follow-through, for more weight and snap.
 - **One continuous sword curve, 120 physics ticks a second, shorter hit-stop (0.04 s).** The staged swing with a 0.07 s freeze felt choppy. Replaces the separate swing and snap stages.
 - **Kendo is the main inspiration,** above all for how sword hits feel.
+- **The blade bounces off a guard.** It used to swing on through, which made blocks feel flat. Feel is taken from kendo and western sword fighting, without stances. Sounds from Kenney are next.

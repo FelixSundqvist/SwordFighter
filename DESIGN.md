@@ -36,6 +36,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - The opponent parries only some of the attacks it blocks (25%).
 - Swings and dodges are not constant speed: build-up, fast action, soft finish. The curves are tunable.
 - A sword attack reads as wind-up, swing, then a snap right before the hit. The blade is fastest just after it.
+- A blade that meets a guard bounces back, further on a parry.
 - A landed, blocked or parried blow freezes both fighters briefly (hit-stop).
 
 ## Stamina, starting rules (implemented, to be tuned by playing)
