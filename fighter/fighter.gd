@@ -23,6 +23,10 @@ var block_released_at: float = -100.0
 var show_hitbox: bool = false
 ## How far this blade was knocked back off the other fighter's guard, in degrees.
 var bounce: float = 0.0
+## Where and when a blocked blade met the guard.
+var bounce_contact: Vector2 = Vector2.ZERO
+var bounce_time: float = 0.0
+var bounce_whip: float = 0.0
 
 var idle: IdleState = IdleState.new()
 var block: BlockState = BlockState.new()
@@ -82,8 +86,8 @@ func change(next: FighterState) -> void:
 	# The action that used the last stamina finishes first.
 	if exhaustion > 0.0 and (next == idle or next == block):
 		next = exhausted
-	if next == idle or next == attack:
-		bounce = 0.0
+	# A parry sets it again after its stagger starts.
+	bounce = 0.0
 	state.exit()
 	state = next
 	state.enter()
@@ -182,7 +186,7 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 		# Chip damage never kills: only a clean hit can.
 		health = maxf(minf(health, 1.0), health - damage * loadout.chip_fraction)
 		attacker.attack.extra_recovery += weapon.blocked_recovery
-		attacker.bounce = tuning.block_bounce
+		attacker.bounce_off(tuning.block_bounce)
 		result = &"blocked"
 		if stamina <= 0.0:
 			# The guard break is the punishment; no exhaustion on top.
@@ -201,6 +205,15 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 func stun(seconds: float) -> void:
 	stagger.left = seconds
 	change(stagger)
+
+
+## Springs a swing back from wherever the blade is now.
+func bounce_off(degrees: float) -> void:
+	bounce = 0.0
+	bounce_contact = _swing_pose()
+	bounce_whip = _whip()
+	bounce_time = attack.time
+	bounce = degrees
 
 
 func _process(delta: float) -> void:
@@ -269,11 +282,11 @@ func _swing_pose() -> Vector2:
 	if bounce > 0.0:
 		# Blocked: the blade stops at the guard and springs back the way it came.
 		var knocked: Vector2 = Vector2(-bounce, 8.0)
-		var away: float = ease(clampf(inverse_lerp(hit, end, t), 0.0, 1.0), 0.3)
-		var contact: Vector2 = back.lerp(through, 0.5)
-		if t < end:
-			return contact.lerp(knocked, away)
-		return knocked.lerp(rest, smoothstep(end, done, t))
+		var sprung: float = bounce_time + loadout.follow_time
+		if t < sprung:
+			var away: float = ease(clampf(inverse_lerp(bounce_time, sprung, t), 0.0, 1.0), 0.3)
+			return bounce_contact.lerp(knocked, away)
+		return knocked.lerp(rest, smoothstep(sprung, done, t))
 	if t < end:
 		var out: float = inverse_lerp(hit, end, t)
 		return back.lerp(through, 1.0 - 0.5 * pow(1.0 - out, loadout.follow_power))
@@ -283,10 +296,14 @@ func _swing_pose() -> Vector2:
 ## Blade angle relative to the hand: trails into the hit, then flicks past it.
 ## Zero at the moment of the hit, so contact stays where the hit is judged.
 func _whip() -> float:
+	if bounce > 0.0 and attack.time >= bounce_time:
+		# The wrist straightens as the blade springs back.
+		var straight: float = (attack.time - bounce_time) / loadout.follow_time
+		return bounce_whip * clampf(1.0 - straight, 0.0, 1.0)
 	var hit: float = attack.windup()
 	var swing_start: float = maxf(0.01, hit - loadout.swing_time)
 	var end: float = hit + loadout.follow_time
-	if attack.time <= swing_start or attack.time >= end or (bounce > 0.0 and attack.time > hit):
+	if attack.time <= swing_start or attack.time >= end:
 		return 0.0
 	if attack.time < hit:
 		var into: float = inverse_lerp(swing_start, hit, attack.time)
