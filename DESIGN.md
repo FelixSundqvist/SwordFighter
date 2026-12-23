@@ -31,6 +31,8 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 
 ## Pacing and motion
 - The opponent holds back between attacks, so the player has time to act.
+- Light attacks must be slow enough to react to (wind-up 0.45 s).
+- The opponent parries only some of the attacks it blocks (25%).
 - Swings and dodges are not constant speed: build-up, fast action, soft finish. The curves are tunable.
 
 ## Stamina, starting rules (implemented, to be tuned by playing)
