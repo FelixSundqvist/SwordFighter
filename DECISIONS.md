@@ -39,3 +39,7 @@ Format: decision, then reason and rejected options where they were given.
 - **Kendo is the main inspiration,** above all for how sword hits feel.
 - **The blade bounces off a guard.** It used to swing on through, which made blocks feel flat. Feel is taken from kendo and western sword fighting, without stances. Sounds from Kenney are next.
 - **Sounds from Kenney** (Impact Sounds, RPG Audio; CC0), in `assets/` with renamed snake_case files.
+- **Whip-like blade,** trailing then cracking forward. The stiff swing still lacked snap.
+- **Stamina recovers 38 per second, was 30.**
+- **Light blue gradient sky,** replacing flat grey.
+- **The first sounds are rejected.** Replacements still to be chosen.
