@@ -33,3 +33,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Only a fresh block press parries.** Holding block gave a free parry after any action, and made a shield opponent parry most light attacks.
 - **Chip damage cannot kill.**
 - **Holding block drains stamina slightly** (3 per second). Replaces slow recovery while blocking.
+- **The blade snaps into the hit:** a gathering swing, then a fast last stretch. A single even strike lacked punch.
