@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://assets/kenney_rpg_audio/cloth1.ogg" id="1_ufl5a"]
+[ext_resource type="AudioStream" path="res://assets/kenney_rpg_audio/cloth2.ogg" id="2_nfti4"]
+[ext_resource type="AudioStream" path="res://assets/kenney_rpg_audio/cloth3.ogg" id="3_4fuxo"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_punch_heavy_000.ogg" id="4_o3arm"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_punch_heavy_001.ogg" id="5_elgdh"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_punch_heavy_002.ogg" id="6_wuw7v"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_punch_heavy_003.ogg" id="7_qjjuk"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_punch_heavy_004.ogg" id="8_tgddb"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_metal_medium_000.ogg" id="9_kejlw"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_metal_medium_001.ogg" id="10_oh5iv"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_metal_medium_002.ogg" id="11_blyds"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_metal_medium_003.ogg" id="12_xatca"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_metal_medium_004.ogg" id="13_lj6rx"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_metal_heavy_000.ogg" id="14_3iplv"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_metal_heavy_001.ogg" id="15_1pwi1"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_metal_heavy_002.ogg" id="16_rbus7"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_metal_heavy_003.ogg" id="17_i6bat"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_metal_heavy_004.ogg" id="18_lfcu7"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_plate_heavy_000.ogg" id="19_timtd"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_plate_heavy_001.ogg" id="20_gh4ox"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_plate_heavy_002.ogg" id="21_ry43p"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_plate_heavy_003.ogg" id="22_qel1e"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_plate_heavy_004.ogg" id="23_eqda0"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_0gtx3"]
+streams_count = 3
+stream_0/stream = ExtResource("1_ufl5a")
+stream_1/stream = ExtResource("2_nfti4")
+stream_2/stream = ExtResource("3_4fuxo")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_ywjfg"]
+streams_count = 5
+stream_0/stream = ExtResource("4_o3arm")
+stream_1/stream = ExtResource("5_elgdh")
+stream_2/stream = ExtResource("6_wuw7v")
+stream_3/stream = ExtResource("7_qjjuk")
+stream_4/stream = ExtResource("8_tgddb")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_auwow"]
+streams_count = 5
+stream_0/stream = ExtResource("9_kejlw")
+stream_1/stream = ExtResource("10_oh5iv")
+stream_2/stream = ExtResource("11_blyds")
+stream_3/stream = ExtResource("12_xatca")
+stream_4/stream = ExtResource("13_lj6rx")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_yqaox"]
+streams_count = 5
+stream_0/stream = ExtResource("14_3iplv")
+stream_1/stream = ExtResource("15_1pwi1")
+stream_2/stream = ExtResource("16_rbus7")
+stream_3/stream = ExtResource("17_i6bat")
+stream_4/stream = ExtResource("18_lfcu7")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_n45e5"]
+streams_count = 5
+stream_0/stream = ExtResource("19_timtd")
+stream_1/stream = ExtResource("20_gh4ox")
+stream_2/stream = ExtResource("21_ry43p")
+stream_3/stream = ExtResource("22_qel1e")
+stream_4/stream = ExtResource("23_eqda0")
+
+[node name="DuelAudio" type="Node" unique_id=721136624]
+
+[node name="Swing" type="AudioStreamPlayer" parent="." unique_id=1561823428]
+stream = SubResource("AudioStreamRandomizer_0gtx3")
+max_polyphony = 2
+
+[node name="Hit" type="AudioStreamPlayer" parent="." unique_id=756626985]
+stream = SubResource("AudioStreamRandomizer_ywjfg")
+max_polyphony = 2
+
+[node name="Blocked" type="AudioStreamPlayer" parent="." unique_id=1794188038]
+stream = SubResource("AudioStreamRandomizer_auwow")
+max_polyphony = 2
+
+[node name="Parried" type="AudioStreamPlayer" parent="." unique_id=1149522302]
+stream = SubResource("AudioStreamRandomizer_yqaox")
+max_polyphony = 2
+
+[node name="GuardBreak" type="AudioStreamPlayer" parent="." unique_id=1520039325]
+stream = SubResource("AudioStreamRandomizer_n45e5")
+max_polyphony = 2
