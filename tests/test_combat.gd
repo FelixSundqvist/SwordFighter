@@ -190,6 +190,7 @@ func _run() -> void:
 	_test_hit_stop()
 	_test_bounce()
 	await _test_walls()
+	_test_punish()
 	for sound: String in ["Swing", "Hit", "Blocked", "Parried", "GuardBreak"]:
 		var player: AudioStreamPlayer = _duel.get_node("Audio/" + sound)
 		_check((player.stream as AudioStreamRandomizer).streams_count > 0, sound + " has audio")
@@ -495,3 +496,25 @@ func _test_walls() -> void:
 		var far: float = _a.position.length()
 		_check(far > 9.0 and far < 10.9, "wall holds at heading %d, reached %.2f" % [i, far])
 	_a.locked_on = true
+
+
+func _test_punish() -> void:
+	for case: Array in [["stagger", 1.0, true], ["exhausted", 1.0, true], ["stagger", 0.5, false]]:
+		_fresh()
+		var opening: float = case[1]
+		if case[0] == "stagger":
+			_a.stun(opening)
+		else:
+			_a.exhaustion = opening
+			_a.change(_a.idle)
+		var punisher: AiController = AiController.new(5)
+		# Long enough to react, well inside the usual waiting time.
+		for frame: int in roundi((_b.tuning.ai_reaction + 0.05) / STEP):
+			punisher.drive(_b, _a, STEP)
+			_a.tick(STEP)
+			_b.tick(STEP)
+		var heavy: bool = case[2]
+		_check(
+			_b.state == _b.attack and _b.attack.heavy == heavy,
+			"opponent punishes %s of %.1fs" % [case[0], opening]
+		)
