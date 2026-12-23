@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## One duellist. Player and AI both drive it through move_dir, block_held and press().
 
 const RADIUS: float = 0.4
+const RIPOSTE_GLOW: Material = preload("res://fighter/riposte_glow.tres")
 
 @export var tuning: Tuning
 @export var loadout: Loadout
@@ -46,6 +47,7 @@ var _material: StandardMaterial3D = StandardMaterial3D.new()
 @onready var _body: MeshInstance3D = $Body
 @onready var _sword: Node3D = $SwordPivot
 @onready var _wrist: Node3D = $SwordPivot/Wrist
+@onready var _blade: MeshInstance3D = $SwordPivot/Wrist/Blade
 @onready var _shield: MeshInstance3D = $Shield
 @onready var _hitbox: MeshInstance3D = $Hitbox
 
@@ -123,6 +125,8 @@ func _regen(delta: float) -> void:
 func spend(amount: float) -> void:
 	if stamina > 0.0 and stamina <= amount:
 		exhaustion = tuning.exhausted_time
+		# Too tired to counter, so stop offering it.
+		riposte_left = 0.0
 	stamina = maxf(0.0, stamina - amount)
 	_regen_wait = tuning.regen_delay
 
@@ -203,9 +207,14 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 			exhaustion = 0.0
 			stun(tuning.guard_break_stagger)
 			result = &"guard_break"
+		else:
+			var cost: float = weapon.heavy_cost if heavy else weapon.light_cost
+			attacker.spend(cost * weapon.blocked_extra_cost)
 	else:
 		health -= damage
 		stun(tuning.hit_stagger)
+	# Only a swing that got through can flow into a second.
+	attacker.attack.landed = result != &"blocked"
 	if health <= 0.0:
 		health = 0.0
 		change(dead)
@@ -258,8 +267,12 @@ func _pose(delta: float) -> void:
 		squash = 1.0 - 0.25 * sin(dodge.travelled() * PI)
 		if dodge.invulnerable():
 			tint = color.lerp(Color.CYAN, 0.7)
+	_blade.material_override = null
 	if riposte_left > 0.0:
-		tint = color.lerp(Color.GOLD, 0.7)
+		tint = color.lerp(Color.GOLD, 0.9)
+		_blade.material_override = RIPOSTE_GLOW
+	# A thicker blade reads from behind, where the colour alone was missed.
+	_blade.scale = Vector3(2.5, 2.5, 1.0) if riposte_left > 0.0 else Vector3.ONE
 	_material.albedo_color = tint
 	_shield.visible = loadout.has_shield and state != dead
 	# Held at the left side, brought to the front while blocking.
