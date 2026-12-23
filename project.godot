@@ -1,0 +1,10 @@
+config_version=5
+
+[application]
+
+config/name="Melee Duel Prototype"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[debug]
+
+gdscript/warnings/untyped_declaration=2
