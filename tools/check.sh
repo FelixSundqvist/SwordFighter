@@ -21,7 +21,9 @@ run() {
 run --import
 # --quit-after stops a script that crashed before reaching quit().
 run --script res://tools/check_scripts.gd --quit-after 600
-run --script res://tests/test_combat.gd --quit-after 600
+# The tests say so when they reach the end; being cut off by --quit-after still exits 0.
+run --fixed-fps 60 --script res://tests/test_combat.gd --quit-after 20000
+case $out in *"combat tests ok"*) ;; *) fail=1; echo "combat tests failed or did not finish" ;; esac
 # --fixed-fps runs the frames without waiting for real time.
 run --fixed-fps 60 --quit-after 900
 [ $fail = 0 ] && echo "check ok"
