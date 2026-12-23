@@ -1,0 +1,3 @@
+#!/bin/sh
+# shortcut: checks the working tree, not only staged files; stash unstaged work if that matters.
+exec "$(git rev-parse --show-toplevel)/tools/check.sh"
