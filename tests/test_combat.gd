@@ -149,7 +149,8 @@ func _run() -> void:
 	for round_number: int in 2:
 		_b.health = 1.0
 		_swing(_a)
-		for i: int in 3:
+		# Long enough to reach the hit and sit out the hit-stop.
+		for i: int in 10:
 			_duel.call("_physics_process", STEP)
 		_check((_duel.get("wins") as Array)[0] == round_number + 1, "round win counted")
 		_duel.call("_physics_process", t.round_pause)
@@ -186,6 +187,7 @@ func _run() -> void:
 	_test_ai_cannot_dodge()
 	_test_slider_range()
 	_test_snap()
+	_test_hit_stop()
 	_test_chip()
 	_test_blocking_rules()
 	_test_exhaustion()
@@ -416,7 +418,24 @@ func _test_snap() -> void:
 	var snap: float = _blade_travel(hit - 0.001, w.snap_time * 0.9)
 	var swing: float = _blade_travel(hit - w.snap_time, w.snap_time * 0.9)
 	_check(snap > swing * 2.0, "the blade snaps into the hit")
+	var after: float = _blade_travel(hit + w.follow_time * 0.95, w.follow_time * 0.9)
+	_check(after / w.follow_time > snap / w.snap_time, "the blade is fastest after the hit")
 	_a.attack.time = hit
 	_check(
 		absf((_a.call("_swing_pose") as Vector2).x) < 1.0, "the hit lands as the blade is in front"
 	)
+
+
+func _test_hit_stop() -> void:
+	(_duel.get("ai") as AiController).mode = AiController.Mode.IDLE
+	_fresh()
+	_a.press(&"light")
+	for i: int in 60:
+		_duel.call("_physics_process", STEP)
+		if _b.health < _b.tuning.max_health:
+			break
+	var frozen_at: float = _a.attack.time
+	_duel.call("_physics_process", STEP)
+	_check(_a.attack.time == frozen_at, "a landed blow freezes both fighters")
+	_frames(_a.tuning.hit_stop)
+	_check(_a.attack.time > frozen_at, "the freeze ends")
