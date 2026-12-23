@@ -29,3 +29,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Opponent parries 25% of its blocks.** Before, its reaction time made every blocked light attack a parry.
 - **Running out of stamina locks you out for 1 second,** for now.
 - **Sword and shield added,** switchable per fighter while testing. Slower to move and attack.
+- **Quality is checked three ways:** automatic checks (now with gdtoolkit lint and format), a fresh-agent review against CODING_STANDARDS.md, and playtesting.

@@ -14,6 +14,7 @@ Read DECISIONS.md before changing something already settled.
 - Commit `.uid` and `.import` files. Never commit `.godot/`.
 - Make behaviour visible: show new fighter state in the debug overlay, `push_error` on impossible states, seed randomness so a fight can be replayed.
 - Run `tools/check.sh` before saying a change works. It does not test how the game feels.
+  Needs `uv tool install 'gdtoolkit==4.*'`; fix formatting with `gdformat <file>`.
 
 ## Folder structure
 ```
@@ -35,6 +36,10 @@ tools/            check script, git hooks
 - Player and AI drive the same fighter: `input/` and `ai/` only send commands.
 - Loadouts are data files, not copies of the fighter code.
 - Create a folder when its first file needs it.
+
+## Review
+Before reporting a feature as done, have a fresh agent (no prior context) review its diff against
+CODING_STANDARDS.md and DESIGN.md, then fix or report what it finds.
 
 ## Commits
 - Semantic commits: `type(scope): summary` (feat, fix, docs, chore, refactor, test).
