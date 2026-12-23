@@ -10,6 +10,12 @@ static func drive(fighter: Fighter, camera_yaw: float) -> void:
 	# A click on the tuning panel is not an attack.
 	var on_ui: bool = fighter.get_viewport().gui_get_hovered_control() != null
 	for action: StringName in [&"light", &"heavy", &"dodge", &"block"]:
-		var clicked: bool = on_ui and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+		var clicked: bool = (
+			on_ui
+			and (
+				Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+				or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)
+			)
+		)
 		if Input.is_action_just_pressed(action) and not clicked:
 			fighter.press(action)
