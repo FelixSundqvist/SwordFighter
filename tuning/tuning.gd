@@ -16,9 +16,12 @@ extends Resource
 @export var parry_rearm: float = 0.35
 ## How long after a parry a light press becomes a riposte.
 @export var riposte_window: float = 1.0
-@export var parried_stagger: float = 0.2
-## How long after being parried before you can dodge. Blocking comes back sooner.
-@export var parried_dodge_delay: float = 0.35
+## Being parried locks you this long. Only a dodge gets out early.
+@export var parried_stagger: float = 0.45
+## How long after being parried that dodge opens.
+@export var parried_dodge_delay: float = 0.2
+## Shorter than a normal dodge, so a late counter can still catch you.
+@export var parried_dodge_distance: float = 0.8
 @export var guard_break_stagger: float = 1.2
 @export var hit_stagger: float = 0.25
 ## Width of the front arc a block covers.

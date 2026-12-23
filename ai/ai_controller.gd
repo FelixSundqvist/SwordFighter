@@ -131,7 +131,7 @@ func _defend(me: Fighter, foe: Fighter, delta: float) -> bool:
 				else &"block"
 			)
 			if _defence == &"dodge":
-				if me.stamina > 0.0 and me.clock >= me.dodge_ready_at:
+				if me.can_dodge():
 					me.press(&"dodge")
 				else:
 					_defence = &"block"

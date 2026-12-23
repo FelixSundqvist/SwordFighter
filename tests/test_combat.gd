@@ -376,17 +376,52 @@ func _test_parried_dodge() -> void:
 	# Its own values, so a slider tuned in play cannot fail it.
 	var stagger: float = t.parried_stagger
 	var delay: float = t.parried_dodge_delay
-	t.parried_stagger = 0.2
-	t.parried_dodge_delay = 0.35
+	t.parried_stagger = 0.45
+	t.parried_dodge_delay = 0.2
 	_parry()
-	_tick(t.parried_stagger + STEP * 2.0)
+	_a.move_dir = Vector3.BACK
+	_a.block_held = true
+	for action: StringName in [&"light", &"block", &"dodge"]:
+		_a.press(action)
+		_tick(STEP)
+		_check(_a.state == _a.stagger, "locked right after being parried: " + action)
+	_check(_a.velocity == Vector3.ZERO, "a parried fighter cannot walk away")
+	_tick(t.parried_dodge_delay)
+	_a.press(&"block")
+	_tick(STEP)
+	_check(_a.state == _a.stagger, "only a dodge gets out early")
 	_a.press(&"dodge")
 	_tick(STEP)
-	_check(_a.state != _a.dodge, "no dodge right after being parried")
-	_tick(t.parried_dodge_delay - t.parried_stagger)
+	_check(_a.state == _a.dodge, "the dodge opens before the stagger ends")
+	var from: Vector3 = _a.position
+	var moved: float = 0.0
+	while _a.state == _a.dodge:
+		moved += _a.velocity.length() * STEP
+		_tick(STEP)
+	_check(moved < t.parried_dodge_distance * 1.1, "and is a short one: %.2f m" % moved)
+	_check(_a.position != from, "it moves the fighter")
+
+	_parry()
+	_a.stamina = 0.0
+	_tick(t.parried_dodge_delay + STEP * 2.0)
 	_a.press(&"dodge")
 	_tick(STEP)
-	_check(_a.state == _a.dodge, "the dodge comes back a moment later")
+	_check(_a.state == _a.stagger, "no way out without stamina")
+	_a.stamina = 50.0
+	_a.exhaustion = 1.0
+	_a.press(&"dodge")
+	_tick(STEP)
+	_check(_a.state == _a.stagger, "no way out while exhausted")
+
+	_fresh()
+	_a.receive_hit(_b, false)
+	_a.press(&"dodge")
+	_tick(STEP)
+	_check(_a.state == _a.stagger, "a hit cannot be dodged out of")
+	_tick(t.hit_stagger)
+	_a.press(&"dodge")
+	_tick(STEP)
+	_check(_a.dodge.distance == t.dodge_distance, "a normal dodge keeps its full distance")
 	t.parried_stagger = stagger
 	t.parried_dodge_delay = delay
 

@@ -69,3 +69,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Tighter parry window:** 0.10 s with sword only (was 0.15), 0.15 s with a shield (was 0.22). A parry has to feel rewarding.
 - **A parried fighter waits 0.4 s to dodge,** replaces 0.3 s. Leaving the stagger was too easy; a prompt riposte now lands before the dodge is back.
 - **The parried stagger is 0.25 s,** replaces 0.2 s. Walking back escaped a prompt riposte for free from 1.9 m; now only from the edge of reach. Blocking still works at every distance.
+- **Being parried locks you for 0.45 s, and only a dodge gets out early** (after 0.2 s, 0.8 m, normal stamina cost). For push and pull: each answer has a counter that beats it. Replaces the 0.25 s stagger, the 0.4 s dodge wait and "riposte that can be blocked"; only a late riposte can be blocked now. Rejected: a 1.2 m dodge, which escaped nearly every counter. On trial until played.

@@ -4,7 +4,7 @@ What to do next, in order. The design is in DESIGN.md, the reasons in DECISIONS.
 Remove an item when it is done; git keeps the history.
 
 ## Now
-- Play the riposte and adjust.
+- Play the parried lock and its escape dodge, and adjust. If it feels right, teach the opponent to delay ripostes and dodge out.
 - Test the gamepad controls; only keyboard has been available so far.
 
 ## Next (proposed, not yet agreed)

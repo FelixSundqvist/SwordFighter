@@ -3,10 +3,12 @@ extends FighterState
 
 var time: float = 0.0
 var direction: Vector3 = Vector3.ZERO
+var distance: float = 0.0
 
 
 func enter() -> void:
 	time = 0.0
+	distance = fighter.tuning.dodge_distance
 	# No direction held: step backwards.
 	direction = (
 		fighter.move_dir.normalized() if fighter.move_dir.length() > 0.1 else fighter.global_basis.z
@@ -17,7 +19,7 @@ func enter() -> void:
 func tick(delta: float) -> void:
 	var before: float = travelled()
 	time += delta
-	fighter.velocity = direction * fighter.tuning.dodge_distance * (travelled() - before) / delta
+	fighter.velocity = direction * distance * (travelled() - before) / delta
 	if time >= fighter.tuning.dodge_time:
 		fighter.change(fighter.idle)
 

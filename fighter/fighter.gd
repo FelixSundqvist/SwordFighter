@@ -146,8 +146,13 @@ func try_attack() -> bool:
 	return true
 
 
+func can_dodge() -> bool:
+	# Stamina can return before the exhaustion is served.
+	return stamina > 0.0 and exhaustion <= 0.0 and clock >= dodge_ready_at
+
+
 func try_dodge() -> bool:
-	if buffered != &"dodge" or stamina <= 0.0 or clock < dodge_ready_at:
+	if buffered != &"dodge" or not can_dodge():
 		return false
 	consume()
 	spend(tuning.dodge_cost)
@@ -193,6 +198,7 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 	if state == block and _within(attacker, tuning.block_arc_degrees):
 		if block.parry_open() and not attacker.attack.riposte:
 			attacker.stun(tuning.parried_stagger)
+			attacker.stagger.escapable = true
 			attacker.bounce = tuning.parry_bounce
 			attacker.dodge_ready_at = maxf(
 				attacker.dodge_ready_at, attacker.clock + tuning.parried_dodge_delay
@@ -227,6 +233,7 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 func stun(seconds: float) -> void:
 	riposte_left = 0.0
 	stagger.left = seconds
+	stagger.escapable = false
 	change(stagger)
 
 

@@ -5,6 +5,4 @@
 [resource]
 script = ExtResource("1")
 regen_delay = 0.85
-parried_stagger = 0.25
-parried_dodge_delay = 0.4
 heavy_shake = 0.15000000000000002

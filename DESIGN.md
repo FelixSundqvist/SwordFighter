@@ -28,7 +28,8 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - Chain: a second light press during a light swing or riposte that gets through (hit or guard break) follows with a quicker cut back. Two swings at most; a miss or a block cannot chain. The second swing is quicker than a normal light attack on purpose.
 - Dodge: a step with invulnerability frames; costs stamina and has a cooldown.
 - Parry: press block just before the hit lands. The window is tight, so a parry feels earned.
-- Riposte: a light press shortly after a parry counters with a quicker cut. The parried fighter recovers fast enough to block it, but cannot parry it. Blocking is back first; dodging takes a moment longer, so a prompt riposte has to be blocked and only a late one can be dodged.
+- Riposte: a light press shortly after a parry counters with a quicker cut. It cannot be parried.
+- Being parried locks you: no walking, attacking or blocking. The only early way out is a dodge, shorter than a normal one and paid for in stamina. Dodging at once beats a prompt riposte, a slightly later riposte catches that dodge, and a riposte that waits too long can be blocked.
 - An opponent that passes on its riposte can still attack with a heavy.
 - While a riposte is ready the blade glows gold. For your own, the screen also says so with a shrinking bar, and a bell rings. Running out of stamina cancels it. The counter itself keeps the glow, is named on screen, has its own swing and contact sounds, and on contact, blocked or not, gets the longest freeze and shake.
 - Commitment: a swing can be cancelled only during early wind-up, by dodging or blocking.
@@ -70,6 +71,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 Keys 1 overlay, 2 hitboxes, 3 tuning sliders (in categories that open on click; a message confirms saving), 4 opponent mode (normal, idle, attack only, block only, riposte: never attacks first, parries and counters), 5 your loadout, 6 opponent loadout, P pause, I step, O slow motion. State changes and hits are printed to the output log, in every build.
 
 ## Proposed, not decided
+- The opponent times its ripostes, and its escapes from being parried, to read you.
 - Start as 1v1.
 
 ## Open
