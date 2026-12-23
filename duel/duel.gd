@@ -4,6 +4,8 @@ extends Node3D
 const WINS_NEEDED: int = 2
 const SPAWN: Vector3 = Vector3(0.0, 0.0, 3.0)
 const AI_SEED: int = 1
+const SWORD: Loadout = preload("res://fighter/loadouts/sword_only.tres")
+const SHIELD: Loadout = preload("res://fighter/loadouts/sword_shield.tres")
 
 var wins: Array[int] = [0, 0]
 var round_over_for: float = -1.0
@@ -21,7 +23,7 @@ var ai: AiController = AiController.new(AI_SEED)
 func _ready() -> void:
 	player.opponent = enemy
 	enemy.opponent = player
-	panel.build([player.tuning, player.loadout] as Array[Resource])
+	panel.build([player.tuning, SWORD, SHIELD] as Array[Resource])
 	_new_round()
 	camera.follow(player, enemy, 1.0)
 
@@ -36,6 +38,12 @@ func _new_round() -> void:
 func restart() -> void:
 	wins = [0, 0]
 	_new_round()
+
+
+## Swaps the weapon setup and restarts, so nobody changes mid-swing.
+func toggle_loadout(fighter: Fighter) -> void:
+	fighter.loadout = SHIELD if fighter.loadout == SWORD else SWORD
+	restart()
 
 
 func _physics_process(delta: float) -> void:
@@ -106,6 +114,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("debug_tuning"):
 		panel.visible = not panel.visible
 		_update_mouse()
+	elif event.is_action_pressed("debug_loadout_player"):
+		toggle_loadout(player)
+	elif event.is_action_pressed("debug_loadout_enemy"):
+		toggle_loadout(enemy)
 	elif event.is_action_pressed("debug_opponent"):
 		ai.mode = ((ai.mode + 1) % AiController.Mode.size()) as AiController.Mode
 	elif event.is_action_pressed("debug_pause"):
