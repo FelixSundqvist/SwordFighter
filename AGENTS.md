@@ -3,6 +3,7 @@
 Godot 4.8, GDScript. Read LOGBOOK.md first; add each new decision to it.
 
 ## Rules
+- This is a standalone personal project. Keep notes and decisions in LOGBOOK.md; write nothing about it outside this repository, including agent memory.
 - Use current Godot 4 APIs. Check the 4.8 docs when unsure; do not use Godot 3 syntax.
 - Typed GDScript only (untyped declarations are errors). Follow the official GDScript style guide.
 - Files and folders in snake_case. Group by feature (`fighter/`, `arena/`), third-party files in `assets/`.
@@ -16,3 +17,4 @@ Godot 4.8, GDScript. Read LOGBOOK.md first; add each new decision to it.
 - Semantic commits: `type(scope): summary` (feat, fix, docs, chore, refactor, test).
 - One domain per commit.
 - No `Co-Authored-By` or other authorship trailers.
+- Once per clone: `git config core.hooksPath tools/hooks`.
