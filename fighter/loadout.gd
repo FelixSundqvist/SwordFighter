@@ -38,7 +38,7 @@ extends Resource
 @export var blocked_extra_cost: float = 1.0
 
 @export_group("Defence")
-@export var parry_window: float = 0.15
+@export var parry_window: float = 0.1
 @export var chip_fraction: float = 0.2
 
 @export_group("Swing motion")

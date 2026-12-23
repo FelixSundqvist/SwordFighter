@@ -6,7 +6,7 @@
 script = ExtResource("1")
 has_shield = true
 move_speed = 3.4
-parry_window = 0.22
+parry_window = 0.15
 chip_fraction = 0.08
 light_windup = 0.52
 chain_windup = 0.34
