@@ -11,7 +11,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 ## Rules of play
 - A duel goes to the first fighter with 2 round wins.
 - Simple stamina system. Over-attacking has a cost and leaves openings that a defensive player can use.
-- Blocking takes minor chip damage.
+- Blocking takes minor chip damage, which never kills.
 - Loadouts:
   - Sword only: more agile and offensive, stricter parry and defense timing, more chip damage when defending.
   - Sword and shield: slower movement and attacks, less chip damage, a more forgiving parry.
@@ -39,7 +39,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - Attacks cost stamina; heavy attacks cost more.
 - A missed or blocked attack has a longer recovery (the opening).
 - Blocking a light hit costs less than attacking. A parry costs nothing and staggers the attacker.
-- Stamina returns quickly when idle, slowly while blocking.
+- Stamina returns when idle. Holding block drains it very slightly; running out this way exhausts.
 - Running out of stamina: the current action finishes, then nothing works for 1 second. Being hit does not shorten it.
 - A block that loses its last stamina breaks instead (stagger, no extra exhaustion).
 - Against turtling: heavy attacks drain a lot of stamina from a blocker.

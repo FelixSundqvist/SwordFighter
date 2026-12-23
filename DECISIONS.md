@@ -31,3 +31,5 @@ Format: decision, then reason and rejected options where they were given.
 - **Sword and shield added,** switchable per fighter while testing. Slower to move and attack.
 - **Quality is checked three ways:** automatic checks (now with gdtoolkit lint and format), a fresh-agent review against CODING_STANDARDS.md, and playtesting.
 - **Only a fresh block press parries.** Holding block gave a free parry after any action, and made a shield opponent parry most light attacks.
+- **Chip damage cannot kill.**
+- **Holding block drains stamina slightly** (3 per second). Replaces slow recovery while blocking.
