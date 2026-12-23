@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://fighter/fighter.gd" id="1"]
+[ext_resource type="Resource" path="res://tuning/tuning.tres" id="2"]
+[ext_resource type="Resource" path="res://fighter/loadouts/sword_only.tres" id="3"]
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="capsule"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxMesh" id="visor"]
+size = Vector3(0.4, 0.12, 0.2)
+
+[sub_resource type="BoxMesh" id="blade"]
+size = Vector3(0.06, 0.06, 1.2)
+
+[sub_resource type="ImmediateMesh" id="lines"]
+resource_local_to_scene = true
+
+[sub_resource type="StandardMaterial3D" id="line_material"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[node name="Fighter" type="CharacterBody3D"]
+motion_mode = 1
+script = ExtResource("1")
+tuning = ExtResource("2")
+loadout = ExtResource("3")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("shape")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("capsule")
+
+[node name="Visor" type="MeshInstance3D" parent="Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.35)
+mesh = SubResource("visor")
+
+[node name="SwordPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+
+[node name="Blade" type="MeshInstance3D" parent="SwordPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+mesh = SubResource("blade")
+
+[node name="Hitbox" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = SubResource("line_material")
+mesh = SubResource("lines")

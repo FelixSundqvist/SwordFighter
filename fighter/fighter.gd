@@ -1,0 +1,238 @@
+class_name Fighter
+extends CharacterBody3D
+## One duellist. Player and AI both drive it through move_dir, block_held and press().
+
+const RADIUS: float = 0.4
+
+@export var tuning: Tuning
+@export var loadout: Loadout
+@export var color: Color = Color.WHITE
+
+var opponent: Fighter
+var move_dir: Vector3 = Vector3.ZERO
+var block_held: bool = false
+var locked_on: bool = true
+var buffered: StringName = &""
+var health: float = 0.0
+var stamina: float = 0.0
+var clock: float = 0.0
+var dodge_ready_at: float = 0.0
+var block_released_at: float = -100.0
+var show_hitbox: bool = false
+
+var idle: IdleState = IdleState.new()
+var block: BlockState = BlockState.new()
+var attack: AttackState = AttackState.new()
+var dodge: DodgeState = DodgeState.new()
+var stagger: StaggerState = StaggerState.new()
+var dead: DeadState = DeadState.new()
+var state: FighterState = idle
+
+var _buffer_left: float = 0.0
+var _regen_wait: float = 0.0
+var _material: StandardMaterial3D = StandardMaterial3D.new()
+
+@onready var _body: MeshInstance3D = $Body
+@onready var _sword: Node3D = $SwordPivot
+@onready var _hitbox: MeshInstance3D = $Hitbox
+
+
+func _ready() -> void:
+	for s: FighterState in [idle, block, attack, dodge, stagger, dead]:
+		s.fighter = self
+	_body.material_override = _material
+	health = tuning.max_health
+	stamina = tuning.max_stamina
+
+
+func reset(spawn: Vector3) -> void:
+	change(idle)
+	position = spawn
+	health = tuning.max_health
+	stamina = tuning.max_stamina
+	buffered = &""
+	block_held = false
+	move_dir = Vector3.ZERO
+	velocity = Vector3.ZERO
+	clock = 0.0
+	dodge_ready_at = 0.0
+	block_released_at = -100.0
+	if opponent != null:
+		rotation.y = _yaw_to(Vector3(-spawn.x, 0.0, -spawn.z))
+
+
+func press(action: StringName) -> void:
+	buffered = action
+	_buffer_left = tuning.input_buffer
+
+
+func consume() -> void:
+	buffered = &""
+
+
+func change(next: FighterState) -> void:
+	state.exit()
+	state = next
+	state.enter()
+	print("[%.2f] %s -> %s" % [clock, name, state_name()])
+
+
+func state_name() -> String:
+	return (state.get_script() as Script).get_global_name().trim_suffix("State").to_lower()
+
+
+func tick(delta: float) -> void:
+	clock += delta
+	_buffer_left -= delta
+	if _buffer_left <= 0.0:
+		consume()
+	state.tick(delta)
+	_regen(delta)
+	move_and_slide()
+
+
+func _regen(delta: float) -> void:
+	_regen_wait -= delta
+	if _regen_wait > 0.0 or (state != idle and state != block):
+		return
+	var scale_by: float = tuning.block_regen_scale if state == block else 1.0
+	stamina = minf(tuning.max_stamina, stamina + tuning.stamina_regen * scale_by * delta)
+
+
+func spend(amount: float) -> void:
+	stamina = maxf(0.0, stamina - amount)
+	_regen_wait = tuning.regen_delay
+
+
+func try_attack() -> bool:
+	if (buffered != &"light" and buffered != &"heavy") or stamina <= 0.0:
+		return false
+	attack.heavy = buffered == &"heavy"
+	consume()
+	spend(loadout.heavy_cost if attack.heavy else loadout.light_cost)
+	change(attack)
+	return true
+
+
+func try_dodge() -> bool:
+	if buffered != &"dodge" or stamina <= 0.0 or clock < dodge_ready_at:
+		return false
+	consume()
+	spend(tuning.dodge_cost)
+	change(dodge)
+	return true
+
+
+func turn(delta: float) -> void:
+	var dir: Vector3 = move_dir
+	if locked_on and opponent != null:
+		dir = opponent.position - position
+	if Vector2(dir.x, dir.z).length() > 0.1:
+		rotation.y = lerp_angle(rotation.y, _yaw_to(dir), minf(1.0, tuning.turn_speed * delta))
+
+
+func _yaw_to(dir: Vector3) -> float:
+	return atan2(-dir.x, -dir.z)
+
+
+func _within(other: Fighter, arc_degrees: float) -> bool:
+	var to: Vector3 = other.position - position
+	to.y = 0.0
+	return (-basis.z).angle_to(to) <= deg_to_rad(arc_degrees / 2.0)
+
+
+## True while a swing that has not landed yet can reach the opponent.
+# shortcut: range-and-arc test, not blade collision; change if weapons need precise contact.
+func can_hit(other: Fighter) -> bool:
+	if state != attack or attack.has_hit or attack.phase() != AttackState.Phase.ACTIVE:
+		return false
+	var flat: Vector2 = Vector2(other.position.x - position.x, other.position.z - position.z)
+	return flat.length() <= loadout.reach + RADIUS and _within(other, loadout.arc_degrees)
+
+
+func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
+	if state == dead:
+		return &"ignored"
+	if state == dodge and dodge.invulnerable():
+		return &"dodged"
+	var weapon: Loadout = attacker.loadout
+	var damage: float = weapon.heavy_damage if heavy else weapon.light_damage
+	var result: StringName = &"hit"
+	if state == block and _within(attacker, 180.0):
+		if block.parry_open():
+			attacker.stun(tuning.parried_stagger)
+			return &"parried"
+		spend(weapon.heavy_block_drain if heavy else weapon.light_block_drain)
+		health -= damage * loadout.chip_fraction
+		attacker.attack.extra_recovery += weapon.blocked_recovery
+		result = &"blocked"
+		if stamina <= 0.0:
+			stun(tuning.guard_break_stagger)
+			result = &"guard_break"
+	else:
+		health -= damage
+		stun(tuning.hit_stagger)
+	if health <= 0.0:
+		health = 0.0
+		change(dead)
+	return result
+
+
+func stun(seconds: float) -> void:
+	stagger.left = seconds
+	change(stagger)
+
+
+func _process(_delta: float) -> void:
+	_pose()
+	_draw_hitbox()
+
+
+func _pose() -> void:
+	var tint: Color = color
+	var angle: float = -30.0
+	if state == attack:
+		var wide: float = 130.0 if attack.heavy else 80.0
+		match attack.phase():
+			AttackState.Phase.WINDUP:
+				angle = lerpf(-30.0, -wide, attack.time / attack.windup())
+				tint = color.lerp(Color.ORANGE if attack.heavy else Color.YELLOW, 0.5)
+			AttackState.Phase.ACTIVE:
+				angle = lerpf(-wide, wide, (attack.time - attack.windup()) / attack.active())
+			AttackState.Phase.RECOVERY:
+				angle = lerpf(wide, -30.0, (attack.time - attack.windup() - attack.active()) / attack.recovery())
+	elif state == block:
+		angle = 80.0
+		tint = color.lerp(Color.WHITE, 0.8 if block.parry_open() else 0.3)
+	elif state == stagger:
+		tint = Color.MAGENTA
+	elif state == dodge and dodge.invulnerable():
+		tint = color.lerp(Color.CYAN, 0.7)
+	_material.albedo_color = tint
+	# Negative yaw is the right-hand side when facing -Z.
+	_sword.rotation_degrees.y = -angle if state != block else 70.0
+	_body.rotation_degrees.x = 90.0 if state == dead else 0.0
+	_body.position.y = 0.4 if state == dead else 0.9
+
+
+## Debug view: attack reach and arc (red while it can hit) and the hurt radius.
+func _draw_hitbox() -> void:
+	var mesh: ImmediateMesh = _hitbox.mesh as ImmediateMesh
+	mesh.clear_surfaces()
+	if not show_hitbox:
+		return
+	var live: bool = state == attack and attack.phase() == AttackState.Phase.ACTIVE
+	mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+	mesh.surface_set_color(Color.RED if live else Color.GRAY)
+	mesh.surface_add_vertex(Vector3.ZERO)
+	for i: int in 17:
+		var a: float = deg_to_rad(loadout.arc_degrees) * (i / 16.0 - 0.5)
+		mesh.surface_add_vertex(Vector3(sin(a), 0.0, -cos(a)) * loadout.reach)
+	mesh.surface_add_vertex(Vector3.ZERO)
+	mesh.surface_end()
+	mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+	mesh.surface_set_color(Color.GREEN)
+	for i: int in 25:
+		var a: float = TAU * i / 24.0
+		mesh.surface_add_vertex(Vector3(sin(a), 0.0, cos(a)) * RADIUS)
+	mesh.surface_end()

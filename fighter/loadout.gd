@@ -1,0 +1,25 @@
+class_name Loadout
+extends Resource
+## Numbers that differ between weapon setups. Times are in seconds.
+
+@export var move_speed: float = 4.5
+@export var block_move_scale: float = 0.5
+@export var reach: float = 1.8
+@export var arc_degrees: float = 100.0
+@export var parry_window: float = 0.15
+@export var chip_fraction: float = 0.2
+@export var cancel_fraction: float = 0.5
+@export var whiff_recovery: float = 0.25
+@export var blocked_recovery: float = 0.2
+@export var light_windup: float = 0.3
+@export var light_active: float = 0.12
+@export var light_recovery: float = 0.35
+@export var light_damage: float = 15.0
+@export var light_cost: float = 15.0
+@export var light_block_drain: float = 10.0
+@export var heavy_windup: float = 0.6
+@export var heavy_active: float = 0.15
+@export var heavy_recovery: float = 0.6
+@export var heavy_damage: float = 30.0
+@export var heavy_cost: float = 30.0
+@export var heavy_block_drain: float = 40.0
