@@ -22,6 +22,27 @@ Melee duel game prototype (working title: none yet).
 - Follow current Godot standards.
 - Semantic commits, one domain per commit, no authorship trailers.
 
+## Folder structure (decided 2026-12-23)
+```
+fighter/          fighter scene, movement, attacks, stamina, health
+  states/         idle, attack, block, stagger (one script each)
+  loadouts/       sword_only.tres, sword_shield.tres
+input/            player control
+ai/               computer opponent
+duel/             round rules, first to 2 wins
+arena/            level, lighting
+camera/           third-person camera
+ui/               health and stamina bars, menus
+tuning/           shared game values, live slider panel
+assets/           third-party only, one folder per pack with its license
+tests/            checks for stamina, damage and round logic
+tools/            check script, git hooks
+```
+
+- Player and AI drive the same fighter: `input/` and `ai/` only send commands.
+- Loadouts are data files, not copies of the fighter code.
+- Create a folder when its first file needs it.
+
 ## Proposed, not decided
 - Start as 1v1.
 - Stamina rules:
