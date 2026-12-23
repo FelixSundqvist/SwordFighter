@@ -57,6 +57,12 @@ var _lift: float = 0.0
 var _sunk: float = 0.0
 var _tilt: float = 0.0
 var _kick: float = 0.0
+## How far the sword has moved into the guard across the body, 0 to 1.
+var _guard: float = 0.0
+## Sword yaw and pitch of the current pose, before it sags.
+var _aim: Vector2 = Vector2.ZERO
+## Added to the aim while open, as (yaw, pitch): blended on its own, so a cut never pops out of it.
+var _sag: Vector2 = Vector2.ZERO
 var _material: StandardMaterial3D = StandardMaterial3D.new()
 
 @onready var _body: MeshInstance3D = $Body
@@ -388,8 +394,6 @@ func _pose(delta: float) -> void:
 			squash = 1.0 - 0.4 * attack.crouch()
 		angle = pose.x
 		lean = pose.y
-	elif state == block:
-		angle = 80.0
 	elif state == exhausted:
 		lean = -25.0
 	elif state == stagger and bounce > 0.0:
@@ -401,20 +405,31 @@ func _pose(delta: float) -> void:
 	var gold: bool = riposte_left > 0.0 or (state == attack and attack.riposte)
 	_blade.material_override = RIPOSTE_GLOW if gold else null
 	# A thicker blade reads from behind, where the colour alone was missed.
-	_blade.scale = Vector3(2.5, 2.5, 1.0) if gold else Vector3.ONE
+	var thick: float = 2.5 if gold else 1.0
+	# The tip ends at the reach, so a blow that lands is seen to touch.
+	var mesh: BoxMesh = _blade.mesh as BoxMesh
+	var length: float = loadout.reach + _wrist.position.z
+	_blade.scale = Vector3(thick, thick, length / mesh.size.z)
+	_blade.position.z = -length / 2.0
 	# Nearly the full colour: the word above says who does what.
 	_material.albedo_color = color.lerp(StateLook.COLORS.get(StateLook.word(self), color), 0.85)
-	_shield.visible = loadout.has_shield and state != dead
-	# Held at the left side, brought to the front while blocking.
-	_shield.position = Vector3(0.0, 1.1, -0.6) if state == block else Vector3(-0.5, 1.0, -0.2)
-	_shield.position.y += _lift
+	_shield.visible = loadout.has_shield
 	# Negative yaw is the right-hand side when facing -Z.
-	var yaw: float = -angle if state != block else 70.0
-	_sword.rotation_degrees.y = lerpf(_sword.rotation_degrees.y, yaw, blend)
+	# Without a shield the blade is the guard: hands low on the right, blade up across the body.
+	var crossed: bool = state == block and not loadout.has_shield
+	_guard = lerpf(_guard, 1.0 if crossed else 0.0, 1.0 - exp(-25.0 * delta))
+	var yaw: float = 90.0 if crossed else -angle
+	_aim.x = lerpf(_aim.x, yaw, blend)
 	var raised: float = _leap_pitch() if state == attack and attack.leap else 0.0
-	_sword.rotation_degrees.x = lerpf(_sword.rotation_degrees.x, raised, blend)
+	if crossed:
+		raised = 30.0
+	_aim.y = lerpf(_aim.y, raised, blend)
+	_sag = _sag.lerp(_open_sag(), 1.0 - exp(-25.0 * delta))
+	_sword.rotation_degrees.y = _aim.x + _sag.x
+	_sword.rotation_degrees.x = _aim.y + _sag.y
 	_sunk = lerpf(_sunk, attack.crouch() if state == attack else 0.0, blend)
-	_sword.position.y = _sword_height + _lift - 0.5 * _sunk
+	_sword.position.x = 0.75 * _guard
+	_sword.position.y = _sword_height + _lift - 0.5 * _sunk - 0.35 * _guard
 	# The sword lands with the body.
 	_sword.position.y = lerpf(_sword.position.y, 0.1 + _lift, fallen)
 	# Falls the way it was knocked.
@@ -423,13 +438,34 @@ func _pose(delta: float) -> void:
 	_kick = lerpf(_kick, recoil.left(clock), 1.0 - exp(-50.0 * delta))
 	# Tips over the feet, taking the sword and shield along.
 	var tip: float = sin(deg_to_rad(_kick))
-	_sword.position.z = _sword_height * tip
-	_shield.position.z += _shield.position.y * tip
+	_sword.position.z = _sword_height * tip - 0.55 * _guard
 	_wrist.rotation_degrees.y = -_whip() if state == attack else 0.0
 	_body.rotation_degrees.x = _tilt + _kick
 	_body.scale.y = lerpf(_body.scale.y, squash, blend)
 	_body.position.y = lerpf(0.9 * _body.scale.y, 0.4, fallen) + _lift
 	_body.position.z = 0.9 * tip
+	_pose_shield(fallen, tip)
+
+
+## Held at the left side, brought to the front while blocking. Sinks and falls with the body.
+func _pose_shield(fallen: float, tip: float) -> void:
+	var held: Vector3 = Vector3(0.0, 1.15, -0.6) if state == block else Vector3(-0.5, 1.0, -0.2)
+	var height: float = held.y * _body.scale.y - 0.5 * _sunk + _lift
+	_shield.position = Vector3(held.x, lerpf(height, 0.05 + _lift, fallen), held.z + height * tip)
+	_shield.rotation_degrees.x = -90.0 * fallen
+
+
+## How far the sword drops from its aim when its owner cannot use it.
+func _open_sag() -> Vector2:
+	if state == exhausted:
+		# The tip rests on the ground.
+		return Vector2(-45.0, -37.0)
+	if state == dodge:
+		return Vector2(-100.0, -25.0)
+	# A parried blade is already knocked away.
+	if state == stagger and bounce == 0.0:
+		return Vector2(-80.0, -35.0)
+	return Vector2.ZERO
 
 
 ## Where the blade is mid-swing: angle including the wrist, and body lean.

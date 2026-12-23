@@ -94,3 +94,4 @@ Format: decision, then reason and rejected options where they were given.
 - **The light chain is three swings,** replaces two. With the longer hit stagger, the next cut can only just be answered.
 - **A quick cut out of a dodge,** so dodging and striking as the other steps in works.
 - **Hits on a recovering or exhausted fighter do 1.4 times the damage** and are felt more, to reward punishing an opening. Not added on top of an open leap.
+- **The drawing matches the rules,** because the guard left the body open and hits landed through air. The guard crosses the body, the blade is as long as the reach, helpless fighters drop the sword, the shield follows the body and falls with it.

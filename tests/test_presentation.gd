@@ -15,6 +15,7 @@ func _tests() -> void:
 	_test_negative_slider()
 	_test_heavy_impact()
 	_test_recoil()
+	_test_poses()
 	_test_parry_impact()
 	_test_final_blow()
 	_test_riposte_cue()
@@ -217,7 +218,7 @@ func _test_riposte_cue() -> void:
 	hud.call("refresh", _duel)
 	_a.call("_pose", STEP)
 	_check(not label.visible and not bar.visible, "exhaustion withdraws the riposte")
-	_check(blade.material_override == null and blade.scale == Vector3.ONE, "the glow clears")
+	_check(blade.material_override == null and blade.scale.x == 1.0, "the glow clears")
 
 
 func _test_tuning_panel() -> void:
@@ -294,3 +295,17 @@ func _blade_travel(time: float, span: float) -> float:
 func _blade_angle(time: float) -> float:
 	_a.attack.time = time
 	return (_a.call("_swing_pose") as Vector2).x + (_a.call("_whip") as float)
+
+
+## What is drawn matches the rules: the blade reaches and a guard crosses the body.
+func _test_poses() -> void:
+	_fresh()
+	_b.call("_pose", 1.0)
+	var blade: MeshInstance3D = _b.get_node("SwordPivot/Wrist/Blade")
+	var tip: float = -0.4 + blade.position.z - blade.mesh.get_aabb().size.z * blade.scale.z / 2.0
+	_check(is_equal_approx(-tip, _b.loadout.reach), "the tip ends at the reach: %f" % -tip)
+	_b.block_held = true
+	_tick(STEP)
+	_b.call("_pose", 1.0)
+	var sword: Node3D = _b.get_node("SwordPivot")
+	_check(sword.position.x > 0.5 and sword.rotation_degrees.y > 80.0, "the guard lies across")
