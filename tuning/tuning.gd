@@ -2,36 +2,43 @@ class_name Tuning
 extends Resource
 ## Values shared by both fighters. Read at use time, so edits apply immediately.
 
+@export_group("Health and stamina")
 @export var max_health: float = 150.0
 @export var max_stamina: float = 100.0
 @export var stamina_regen: float = 38.0
-## Stamina per second lost by moving while blocking.
-@export var block_stamina_drain: float = 3.0
 @export var regen_delay: float = 0.5
 ## Time you can do nothing after running out of stamina.
 @export var exhausted_time: float = 1.0
+## Stamina per second lost by moving while blocking.
+@export var block_stamina_drain: float = 3.0
+
+@export_group("Parry, riposte and stagger")
+@export var parry_rearm: float = 0.35
 ## How long after a parry a light press becomes a riposte.
+@export var riposte_window: float = 1.0
+@export var parried_stagger: float = 0.2
 ## How long after being parried before you can dodge. Blocking comes back sooner.
 @export var parried_dodge_delay: float = 0.35
-@export var riposte_window: float = 1.0
-@export var parry_rearm: float = 0.35
-## Width of the front arc a block covers.
-@export var block_arc_degrees: float = 180.0
-@export var parried_stagger: float = 0.2
 @export var guard_break_stagger: float = 1.2
 @export var hit_stagger: float = 0.25
+## Width of the front arc a block covers.
+@export var block_arc_degrees: float = 180.0
+
+@export_group("Impact and feel")
 ## Both fighters freeze this long when a blow lands, is blocked or is parried.
 @export var hit_stop: float = 0.03
 ## A heavy strike or guard break freezes longer and shakes the camera (strength in metres).
 @export var heavy_hit_stop: float = 0.08
-@export var heavy_shake: float = 0.12
 ## A riposte that lands is felt more than any other blow.
 @export var riposte_hit_stop: float = 0.14
+@export var heavy_shake: float = 0.12
 @export var riposte_shake: float = 0.18
 @export var shake_time: float = 0.25
 ## Degrees the attacker's blade is knocked back by a block, and by a parry.
 @export var block_bounce: float = 55.0
 @export var parry_bounce: float = 125.0
+
+@export_group("Dodge")
 @export var dodge_cost: float = 25.0
 @export var dodge_time: float = 0.35
 @export var dodge_iframes: float = 0.22
@@ -41,25 +48,31 @@ extends Resource
 ## Above 1 makes the dodge burst and then settle.
 @export var dodge_snap: float = 3.0
 @export var dodge_cooldown: float = 0.8
+
+@export_group("Controls and rounds")
 @export var input_buffer: float = 0.15
 @export var turn_speed: float = 10.0
 @export var round_pause: float = 2.0
+
+@export_group("Camera")
 @export var camera_distance: float = 4.0
 @export var camera_height: float = 2.6
 @export var camera_shoulder: float = 1.5
+
+@export_group("Opponent")
 @export var ai_reaction: float = 0.22
 @export var ai_defend_chance: float = 0.6
 ## Share of the opponent's blocks that are timed as parries.
 @export var ai_parry_chance: float = 0.25
+## When the opponent presses a parry: this share of the parry window before the hit.
+@export var ai_parry_timing: float = 0.5
 @export var ai_attack_rate: float = 1.3
+## Seconds the opponent holds back at round start and after it swings or is staggered.
+@export var ai_wait: float = 0.6
+@export var ai_heavy_share: float = 0.3
 ## Share of the opponent's landed light swings it follows with a second.
 @export var ai_chain_share: float = 0.35
 ## Share of the opponent's parries it answers with a riposte.
 @export var ai_riposte_share: float = 0.6
-@export var ai_heavy_share: float = 0.3
 ## Share of the opponent's defences that are dodges.
 @export var ai_dodge_share: float = 0.25
-## When the opponent presses a parry: this share of the parry window before the hit.
-@export var ai_parry_timing: float = 0.5
-## Seconds the opponent holds back at round start and after it swings or is staggered.
-@export var ai_wait: float = 0.6

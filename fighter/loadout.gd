@@ -3,9 +3,45 @@ extends Resource
 ## Numbers that differ between weapon setups. Times are in seconds.
 
 @export var has_shield: bool = false
+
+@export_group("Movement and reach")
 @export var move_speed: float = 4.5
 @export var block_move_scale: float = 0.5
 @export var reach: float = 1.8
+@export var arc_degrees: float = 100.0
+
+@export_group("Light attack")
+@export var light_windup: float = 0.45
+@export var light_active: float = 0.12
+@export var light_recovery: float = 0.25
+@export var light_damage: float = 15.0
+@export var light_cost: float = 10.0
+@export var light_block_drain: float = 10.0
+## Wind-up of the second swing in a light chain.
+@export var chain_windup: float = 0.28
+## Wind-up of the counter after a parry.
+@export var riposte_windup: float = 0.3
+
+@export_group("Heavy attack")
+@export var heavy_windup: float = 0.6
+@export var heavy_active: float = 0.15
+@export var heavy_recovery: float = 0.45
+@export var heavy_damage: float = 30.0
+@export var heavy_cost: float = 24.0
+@export var heavy_block_drain: float = 40.0
+
+@export_group("Openings and penalties")
+@export var cancel_fraction: float = 0.5
+@export var whiff_recovery: float = 0.15
+@export var blocked_recovery: float = 0.12
+## Extra stamina a blocked swing costs, as a share of its normal cost.
+@export var blocked_extra_cost: float = 1.0
+
+@export_group("Defence")
+@export var parry_window: float = 0.15
+@export var chip_fraction: float = 0.2
+
+@export_group("Swing motion")
 ## The strike speeds up into the hit, peaks just after it, then brakes to a stop.
 @export var swing_time: float = 0.2
 @export var follow_time: float = 0.12
@@ -17,27 +53,3 @@ extends Resource
 @export var whip_degrees: float = 30.0
 ## ease() curve of the pull-back: negative starts and stops gently.
 @export var windup_ease: float = -1.8
-@export var arc_degrees: float = 100.0
-@export var parry_window: float = 0.15
-@export var chip_fraction: float = 0.2
-@export var cancel_fraction: float = 0.5
-@export var whiff_recovery: float = 0.15
-## Extra stamina a blocked swing costs, as a share of its normal cost.
-@export var blocked_extra_cost: float = 1.0
-@export var blocked_recovery: float = 0.12
-@export var light_windup: float = 0.45
-## Wind-up of the second swing in a light chain.
-@export var chain_windup: float = 0.28
-## Wind-up of the counter after a parry.
-@export var riposte_windup: float = 0.3
-@export var light_active: float = 0.12
-@export var light_recovery: float = 0.25
-@export var light_damage: float = 15.0
-@export var light_cost: float = 10.0
-@export var light_block_drain: float = 10.0
-@export var heavy_windup: float = 0.6
-@export var heavy_active: float = 0.15
-@export var heavy_recovery: float = 0.45
-@export var heavy_damage: float = 30.0
-@export var heavy_cost: float = 24.0
-@export var heavy_block_drain: float = 40.0
