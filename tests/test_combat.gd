@@ -198,8 +198,10 @@ func _run() -> void:
 	_test_press_after_miss()
 	_test_ai_chain()
 	_test_riposte()
+	_test_blocked_cost()
+	_test_riposte_cue()
 	_test_stale_bounce()
-	for sound: String in ["Swing", "Hit", "Blocked", "Parried", "GuardBreak"]:
+	for sound: String in ["Swing", "Hit", "Blocked", "Parried", "GuardBreak", "Riposte"]:
 		var player: AudioStreamPlayer = _duel.get_node("Audio/" + sound)
 		_check((player.stream as AudioStreamRandomizer).streams_count > 0, sound + " has audio")
 	_test_chip()
@@ -633,7 +635,7 @@ func _test_ai_chain() -> void:
 	_b.tuning.ai_chain_share = 1.0
 	_fresh()
 	_swing(_b)
-	_b.attack.has_hit = true
+	_b.attack.landed = true
 	AiController.new(3).drive(_b, _a, STEP)
 	_check(_b.buffered == &"light", "the opponent follows up a landed swing")
 	_b.tuning.ai_chain_share = share
@@ -677,10 +679,14 @@ func _test_chain() -> void:
 	_tick(STEP)
 	_check(_a.stamina == stamina and _a.attack.time > w.chain_windup, "a chain stops at two")
 
-	for case: String in ["miss", "heavy", "no stamina"]:
+	for case: String in ["miss", "heavy", "no stamina", "blocked"]:
 		_fresh()
 		if case == "no stamina":
 			_a.stamina = w.light_cost
+		if case == "blocked":
+			_b.block_held = true
+			_tick(STEP)
+			_b.block.can_parry = false
 		_swing(_a, case == "heavy")
 		_a.press(&"light")
 		if case != "miss":
@@ -745,3 +751,55 @@ func _test_riposte() -> void:
 		_tick(STEP)
 	_check(_b.state != _b.attack, "without the roll the opponent does not counter")
 	t.ai_riposte_share = share
+
+
+func _test_riposte_cue() -> void:
+	var hud: Node = _duel.get_node("Hud")
+	var label: Label = hud.get("_riposte")
+	_fresh()
+	hud.call("refresh", _duel)
+	_check(not label.visible, "no riposte cue without a parry")
+	_a.riposte_left = _a.tuning.riposte_window
+	hud.call("refresh", _duel)
+	_a.call("_pose", STEP)
+	_check(label.visible, "the screen says a riposte is ready")
+	var blade: MeshInstance3D = _a.get_node("SwordPivot/Wrist/Blade")
+	_check(blade.material_override == Fighter.RIPOSTE_GLOW, "the blade glows")
+	_check(blade.scale.x > 1.0, "the blade is thicker")
+	var bar: ProgressBar = hud.get("_riposte_bar")
+	_a.riposte_left = _a.tuning.riposte_window / 2.0
+	hud.call("refresh", _duel)
+	_check(bar.visible and absf(bar.ratio - 0.5) < 0.05, "the bar shrinks with the window")
+	_a.spend(_a.stamina)
+	hud.call("refresh", _duel)
+	_a.call("_pose", STEP)
+	_check(not label.visible and not bar.visible, "exhaustion withdraws the riposte")
+	_check(blade.material_override == null and blade.scale == Vector3.ONE, "the glow clears")
+
+
+func _test_blocked_cost() -> void:
+	var w: Loadout = _a.loadout
+	for heavy: bool in [false, true]:
+		_fresh()
+		_b.block_held = true
+		_tick(STEP)
+		_b.block.can_parry = false
+		_swing(_a, heavy)
+		var stamina: float = _a.stamina
+		_b.receive_hit(_a, heavy)
+		var cost: float = w.heavy_cost if heavy else w.light_cost
+		var paid: float = stamina - _a.stamina
+		_check(
+			paid > 0.0 and paid == cost * w.blocked_extra_cost,
+			"a blocked swing costs more: %.1f" % paid
+		)
+
+	# A guard that breaks did not stop the swing, so it can still chain.
+	_fresh()
+	_b.block_held = true
+	_tick(STEP)
+	_b.block.can_parry = false
+	_swing(_a)
+	_b.stamina = 1.0
+	_check(_b.receive_hit(_a, false) == &"guard_break", "set-up guard break")
+	_check(_a.attack.landed, "a guard break can chain")
