@@ -201,6 +201,7 @@ func _run() -> void:
 	_test_blocked_cost()
 	_test_riposte_cue()
 	_test_riposte_mode()
+	_test_parried_dodge()
 	_test_stale_bounce()
 	for sound: String in [
 		"Swing", "Hit", "Blocked", "Parried", "GuardBreak", "Riposte", "RiposteSwing", "RiposteHit"
@@ -868,3 +869,16 @@ func _test_riposte_mode() -> void:
 
 	ai.mode = AiController.Mode.NORMAL
 	_duel.disconnect("sound_played", record)
+
+
+func _test_parried_dodge() -> void:
+	var t: Tuning = _a.tuning
+	_parry()
+	_tick(t.parried_stagger + STEP * 2.0)
+	_a.press(&"dodge")
+	_tick(STEP)
+	_check(_a.state != _a.dodge, "no dodge right after being parried")
+	_tick(t.parried_dodge_delay - t.parried_stagger)
+	_a.press(&"dodge")
+	_tick(STEP)
+	_check(_a.state == _a.dodge, "the dodge comes back a moment later")
