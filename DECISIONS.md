@@ -89,6 +89,7 @@ Format: decision, then reason and rejected options where they were given.
 - **The loser is thrown back by the final blow** after a 0.3 s freeze. A freeze alone was not satisfying. The round is over, so the distance changes nothing.
 
 ## 2026-12-24
+- **A block has its own impact** (0.08 s freeze, small shake, guard jolt, orange sparks), because guarding did not feel like anything. It stays below a parry. Kept for now; expect more tuning.
 - **Harder to get out of a stagger.** The dodge out of a parry opens at 0.28 s (was 0.2) and goes 0.6 m (was 0.8); the stagger from a hit is 0.34 s (was 0.25). The opponent holds its riposte 0.2 s (was 0.12) to keep catching an early dodge.
 - **The light chain is three swings,** replaces two. With the longer hit stagger, the next cut can only just be answered.
 - **A quick cut out of a dodge,** so dodging and striking as the other steps in works.

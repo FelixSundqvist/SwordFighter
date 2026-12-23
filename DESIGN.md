@@ -65,6 +65,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A blade that meets a guard bounces back, further on a parry.
 - Sound: a swoosh per swing, and distinct sounds for a hit, block, parry and guard break.
 - A landed, blocked or parried blow freezes both fighters briefly (hit-stop).
+- A block is felt, but less than a parry: a freeze, a small shake, the guard jolted back, and a small orange flash with sparks.
 - Heavy strikes and guard breaks freeze longer and shake the camera.
 - A parry has its own longer freeze and a small shake. The blades flash and spark where they meet, and the attacker is thrown off balance further than by any hit (only drawn).
 - The blow that ends a round freezes longest. Then the loser is thrown back and lands on the ground.

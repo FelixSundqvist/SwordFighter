@@ -148,7 +148,8 @@ func _test_recoil() -> void:
 	_b.block.can_parry = false
 	_swing(_a)
 	_duel.call("_resolve_hits")
-	_check(_b.recoil.left(_b.clock) == 0.0, "a block does not tip anyone")
+	_check(_b.recoil.left(_b.clock) == _a.tuning.block_recoil, "a block jolts the guard")
+	_check((_duel.get_node("Clash") as Clash).emitting, "a block sparks")
 
 
 func _test_parry_impact() -> void:

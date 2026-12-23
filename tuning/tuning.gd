@@ -37,6 +37,12 @@ extends Resource
 @export var hit_stop: float = 0.03
 ## A heavy strike or guard break freezes longer and shakes the camera (strength in metres).
 @export var heavy_hit_stop: float = 0.08
+## A block of a light blow: felt, but less than a parry.
+@export var block_hit_stop: float = 0.08
+@export var block_shake: float = 0.06
+@export var block_recoil: float = 18.0
+## Size of the flash and sparks of a block, as a share of a parry's.
+@export var block_spark_scale: float = 0.55
 ## A blow that punishes someone recovering or exhausted.
 @export var punish_hit_stop: float = 0.11
 ## A riposte that lands is felt more than any other blow.

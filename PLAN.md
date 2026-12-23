@@ -4,13 +4,13 @@ What to do next, in order. The design is in DESIGN.md, the reasons in DECISIONS.
 Remove an item when it is done; git keeps the history.
 
 ## Now
-- Keep tuning by playing: escaping a stagger, the three-cut chain, the quick cut out of a dodge and punish damage. The dodge-based ones have not been tried yet.
+- Keep tuning by playing: block impact, escaping a stagger, the three-cut chain, the quick cut out of a dodge and punish damage. The dodge-based ones have not been tried yet.
 - Play the jump and leaping attack and adjust. If it stays, teach the opponent to leap.
 - On hold: play the parry exchange against the normal opponent and adjust: the lock, the escape dodge, held ripostes and the chase. The first playtest showed no held riposte and no chase.
 - Test the gamepad controls; only keyboard has been available so far.
 
 ## Next (proposed, not yet agreed)
-- Combat feel, one step at a time: COMBAT_FEEL.md. The recoil, parry and final blow are in; next are contact effects for hits and blocks.
+- Combat feel, one step at a time: COMBAT_FEEL.md. The recoil, parry and final blow are in; next are contact effects for hits.
 1. Feints: make cancelling a heavy wind-up worth doing.
 
 ## Later (ideas)

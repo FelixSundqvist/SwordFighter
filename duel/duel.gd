@@ -211,9 +211,12 @@ func _impact(attacker: Fighter, heavy: bool, result: StringName) -> void:
 	var big: bool = heavy or result == &"guard_break" or attacker.attack.opened
 	var final: bool = target.state == target.dead
 	var punished: bool = attacker.attack.punished
+	var light_block: bool = result == &"blocked" and not big
 	big = big or punished
 	var freeze: float = t.heavy_hit_stop if big else t.hit_stop
-	if punished:
+	if light_block:
+		freeze = t.block_hit_stop
+	elif punished:
 		freeze = t.punish_hit_stop
 	if final:
 		freeze = t.final_hit_stop
@@ -225,9 +228,11 @@ func _impact(attacker: Fighter, heavy: bool, result: StringName) -> void:
 	hit_stop_left = maxf(hit_stop_left, freeze)
 	if result == &"parried":
 		attacker.recoil.start(attacker, t.parry_recoil, t.heavy_recoil_time)
-		clash.burst(attacker)
+		clash.burst(attacker, true)
 	elif result == &"blocked":
-		pass
+		var jolt: float = t.heavy_recoil if big else t.block_recoil
+		target.recoil.start(target, jolt, t.recoil_time)
+		clash.burst(attacker, false)
 	elif big or riposte or final:
 		target.recoil.start(target, t.heavy_recoil, t.heavy_recoil_time)
 	else:
@@ -238,6 +243,8 @@ func _impact(attacker: Fighter, heavy: bool, result: StringName) -> void:
 		camera.shake(t.parry_shake, t.shake_time)
 	elif big:
 		camera.shake(t.heavy_shake, t.shake_time)
+	elif light_block:
+		camera.shake(t.block_shake, t.shake_time)
 
 
 func _check_round(delta: float) -> void:
