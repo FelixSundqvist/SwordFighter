@@ -7,6 +7,11 @@ var heavy: bool = false
 var time: float = 0.0
 var has_hit: bool = false
 var extra_recovery: float = 0.0
+## True on the second swing of a light chain, which cuts back the other way.
+var chained: bool = false
+## Where the blade was when the chain started, as (angle, lean).
+var swing_from: Vector2 = Vector2.ZERO
+var _queued: bool = false
 var _whiff_applied: bool = false
 
 
@@ -15,9 +20,13 @@ func enter() -> void:
 	has_hit = false
 	extra_recovery = 0.0
 	_whiff_applied = false
+	chained = false
+	_queued = false
 
 
 func windup() -> float:
+	if chained:
+		return fighter.loadout.chain_windup
 	return fighter.loadout.heavy_windup if heavy else fighter.loadout.light_windup
 
 
@@ -51,7 +60,17 @@ func tick(delta: float) -> void:
 		if fighter.buffered == &"block" and fighter.exhaustion <= 0.0:
 			fighter.change(fighter.block)
 			return
+	# A second light press at any point of the swing is remembered.
+	# After a miss the press stays buffered, to start a new swing from idle.
+	var open: bool = has_hit or phase() != Phase.RECOVERY
+	if open and not heavy and not chained and fighter.buffered == &"light":
+		_queued = true
+		fighter.consume()
 	if phase() == Phase.RECOVERY:
+		# Only a swing that met the opponent flows on; a miss stays punishable.
+		if _queued and has_hit and fighter.stamina > 0.0:
+			_chain()
+			return
 		if not has_hit and not _whiff_applied:
 			_whiff_applied = true
 			extra_recovery += fighter.loadout.whiff_recovery
@@ -59,8 +78,21 @@ func tick(delta: float) -> void:
 			fighter.change(fighter.idle)
 
 
+func _chain() -> void:
+	var from: Vector2 = fighter.blade_pose()
+	fighter.spend(fighter.loadout.light_cost)
+	fighter.change(fighter.attack)
+	chained = true
+	swing_from = from
+
+
 func info() -> String:
 	var ends: Array[float] = [windup(), windup() + active(), windup() + active() + recovery()]
 	return (
-		"%s %s %.2fs" % ["heavy" if heavy else "light", Phase.keys()[phase()], ends[phase()] - time]
+		"%s %s %.2fs"
+		% [
+			"heavy" if heavy else ("chain" if chained else "light"),
+			Phase.keys()[phase()],
+			ends[phase()] - time
+		]
 	)

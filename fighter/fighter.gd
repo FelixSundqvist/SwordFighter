@@ -263,25 +263,32 @@ func _pose(delta: float) -> void:
 	_body.position.y = 0.4 if state == dead else 0.9 * squash
 
 
+## Where the blade is mid-swing: angle including the wrist, and body lean.
+func blade_pose() -> Vector2:
+	return _swing_pose() + Vector2(_whip(), 0.0)
+
+
 ## Sword angle (x) and body lean (y): pull back, snap into the hit, carry through, return.
 func _swing_pose() -> Vector2:
 	var wide: float = 130.0 if attack.heavy else 80.0
-	var back: Vector2 = Vector2(-wide, 18.0 if attack.heavy else 10.0)
-	var through: Vector2 = Vector2(wide, -22.0 if attack.heavy else -14.0)
+	var side: float = _swing_side()
+	var back: Vector2 = Vector2(-wide * side, 18.0 if attack.heavy else 10.0)
+	var through: Vector2 = Vector2(wide * side, -22.0 if attack.heavy else -14.0)
 	var rest: Vector2 = Vector2(-30.0, 0.0)
 	var hit: float = attack.windup()
 	var swing_start: float = maxf(0.01, hit - loadout.swing_time)
 	var end: float = hit + loadout.follow_time
 	var t: float = attack.time
 	if t < swing_start:
-		return rest.lerp(back, ease(t / swing_start, loadout.windup_ease))
+		var from: Vector2 = attack.swing_from if attack.chained else rest
+		return from.lerp(back, ease(t / swing_start, loadout.windup_ease))
 	if t < hit:
 		var into: float = inverse_lerp(swing_start, hit, t)
 		return back.lerp(through, 0.5 * pow(into, loadout.snap_power))
 	var done: float = hit + attack.active() + attack.recovery()
 	if bounce > 0.0:
 		# Blocked: the blade stops at the guard and springs back the way it came.
-		var knocked: Vector2 = Vector2(-bounce, 8.0)
+		var knocked: Vector2 = Vector2(-bounce * side, 8.0)
 		var sprung: float = bounce_time + loadout.follow_time
 		if t < sprung:
 			var away: float = ease(clampf(inverse_lerp(bounce_time, sprung, t), 0.0, 1.0), 0.3)
@@ -291,6 +298,11 @@ func _swing_pose() -> Vector2:
 		var out: float = inverse_lerp(hit, end, t)
 		return back.lerp(through, 1.0 - 0.5 * pow(1.0 - out, loadout.follow_power))
 	return through.lerp(rest, smoothstep(end, done, t))
+
+
+## 1 for a forehand cut, -1 for the chained cut back.
+func _swing_side() -> float:
+	return -1.0 if attack.chained else 1.0
 
 
 ## Blade angle relative to the hand: trails into the hit, then flicks past it.
@@ -307,8 +319,10 @@ func _whip() -> float:
 		return 0.0
 	if attack.time < hit:
 		var into: float = inverse_lerp(swing_start, hit, attack.time)
-		return -loadout.whip_degrees * sin(PI * into * into)
-	return loadout.whip_degrees * 0.6 * sin(PI * inverse_lerp(hit, end, attack.time))
+		return -loadout.whip_degrees * _swing_side() * sin(PI * into * into)
+	return (
+		loadout.whip_degrees * _swing_side() * 0.6 * sin(PI * inverse_lerp(hit, end, attack.time))
+	)
 
 
 ## Debug view: attack reach and arc (red while it can hit) and the hurt radius.
