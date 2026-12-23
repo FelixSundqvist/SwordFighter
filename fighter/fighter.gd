@@ -196,12 +196,12 @@ func stun(seconds: float) -> void:
 	change(stagger)
 
 
-func _process(_delta: float) -> void:
-	_pose()
+func _process(delta: float) -> void:
+	_pose(delta)
 	_draw_hitbox()
 
 
-func _pose() -> void:
+func _pose(delta: float) -> void:
 	var tint: Color = color
 	var angle: float = -30.0
 	var lean: float = 0.0
@@ -229,34 +229,34 @@ func _pose() -> void:
 	# Held at the left side, brought to the front while blocking.
 	_shield.position = Vector3(0.0, 1.1, -0.6) if state == block else Vector3(-0.5, 1.0, -0.2)
 	# Negative yaw is the right-hand side when facing -Z.
-	_sword.rotation_degrees.y = -angle if state != block else 70.0
-	_body.rotation_degrees.x = 90.0 if state == dead else lean
+	var yaw: float = -angle if state != block else 70.0
+	# The swing is followed exactly; changes between states are blended so nothing pops.
+	var blend: float = 1.0 if state == attack else 1.0 - exp(-25.0 * delta)
+	_sword.rotation_degrees.y = lerpf(_sword.rotation_degrees.y, yaw, blend)
+	var tilt: float = 90.0 if state == dead else lean
+	_body.rotation_degrees.x = lerpf(_body.rotation_degrees.x, tilt, blend)
 	_body.scale.y = squash
 	_body.position.y = 0.4 if state == dead else 0.9 * squash
 
 
-## Sword angle (x) and body lean (y): pull back, swing, snap into the hit, soft return.
+## Sword angle (x) and body lean (y): pull back, snap into the hit, carry through, return.
 func _swing_pose() -> Vector2:
 	var wide: float = 130.0 if attack.heavy else 80.0
 	var back: Vector2 = Vector2(-wide, 18.0 if attack.heavy else 10.0)
 	var through: Vector2 = Vector2(wide, -22.0 if attack.heavy else -14.0)
 	var rest: Vector2 = Vector2(-30.0, 0.0)
 	var hit: float = attack.windup()
-	var snap_start: float = maxf(0.01, hit - loadout.snap_time)
-	var swing_start: float = maxf(0.01, snap_start - loadout.swing_time)
+	var swing_start: float = maxf(0.01, hit - loadout.swing_time)
 	var end: float = hit + loadout.follow_time
 	var t: float = attack.time
 	if t < swing_start:
 		return rest.lerp(back, ease(t / swing_start, loadout.windup_ease))
-	if t < snap_start:
-		var gather: float = inverse_lerp(swing_start, snap_start, t)
-		return back.lerp(through, loadout.swing_share * gather * gather)
 	if t < hit:
-		var snap: float = inverse_lerp(snap_start, hit, t)
-		return back.lerp(through, lerpf(loadout.swing_share, 0.5, snap))
+		var into: float = inverse_lerp(swing_start, hit, t)
+		return back.lerp(through, 0.5 * pow(into, loadout.snap_power))
 	if t < end:
-		# Linear and short: the fastest part of the whole motion.
-		return back.lerp(through, lerpf(0.5, 1.0, inverse_lerp(hit, end, t)))
+		var out: float = inverse_lerp(hit, end, t)
+		return back.lerp(through, 1.0 - 0.5 * pow(1.0 - out, loadout.follow_power))
 	var done: float = hit + attack.active() + attack.recovery()
 	return through.lerp(rest, smoothstep(end, done, t))
 
