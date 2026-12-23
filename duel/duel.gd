@@ -49,6 +49,13 @@ func _new_round() -> void:
 	player.reset(spawn)
 	enemy.reset(-spawn)
 	hud.message = ""
+	_log_mode("New round, opponent mode")
+
+
+## So a playtest log explains how the opponent behaved.
+func _log_mode(what: String) -> void:
+	var mode: String = AiController.Mode.keys()[ai.mode]
+	print("[%.2f] %s: %s" % [player.clock, what, mode.to_lower()])
 
 
 ## Applies start options such as --opponent=riposte and returns what was wrong with them.
@@ -258,6 +265,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_loadout(enemy)
 	elif event.is_action_pressed("debug_opponent"):
 		ai.mode = ((ai.mode + 1) % AiController.Mode.size()) as AiController.Mode
+		_log_mode("Opponent mode changed")
 	elif event.is_action_pressed("debug_pause"):
 		paused = not paused
 	elif event.is_action_pressed("debug_step"):
