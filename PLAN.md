@@ -12,6 +12,8 @@ Remove an item when it is done; git keeps the history.
 1. Feints: make cancelling a heavy wind-up worth doing.
 
 ## Later (ideas)
+- Chargeable heavy attack: hold to charge, release to strike. Being hit while charging breaks the charge. It needs a reason and a strategy to use it; today it has no clear purpose. Fits with feints (above).
+- Exhaustion keeps counting down while staggered. Now each hit prolongs it, so running out of stamina can mean several hits in a row with no way to act.
 - Smooth motion on screens that are not 60 or 120 Hz (physics interpolation). Fights are already the same; only the picture may stutter.
 - Claymore loadout, and more damage for sword only (both agreed in DESIGN.md).
 - Opponents with different habits, then a ladder of five.
