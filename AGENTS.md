@@ -24,6 +24,7 @@ fighter/          fighter scene, movement, attacks, stamina, health
 input/            player control
 ai/               computer opponent
 duel/             round rules, first to 2 wins
+audio/            sound players for fight events
 arena/            level, lighting
 camera/           third-person camera
 ui/               health and stamina bars, menus
