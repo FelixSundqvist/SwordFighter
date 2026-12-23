@@ -28,7 +28,7 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 		return
 	var to: Vector3 = foe.position - me.position
 	var in_range: bool = to.length() <= me.loadout.reach
-	if mode == Mode.NORMAL and _defend(me, foe, in_range, delta):
+	if mode == Mode.NORMAL and _defend(me, foe, delta):
 		return
 	# Back off to recover when nearly out of stamina.
 	if mode == Mode.NORMAL and me.stamina < me.loadout.light_cost:
@@ -36,12 +36,20 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 	elif not in_range:
 		me.move_dir = to.normalized()
 	elif _wait <= 0.0 and rng.randf() < me.tuning.ai_attack_rate * delta:
-		me.press(&"heavy" if rng.randf() < 0.3 else &"light")
+		me.press(&"heavy" if rng.randf() < me.tuning.ai_heavy_share else &"light")
 
 
 ## Returns true while the AI is busy answering the opponent's swing.
-func _defend(me: Fighter, foe: Fighter, in_range: bool, delta: float) -> bool:
-	if foe.state != foe.attack or foe.attack.phase() == AttackState.Phase.RECOVERY or not in_range:
+func _defend(me: Fighter, foe: Fighter, delta: float) -> bool:
+	# The opponent's swing lands further out than its reach, by our own radius.
+	var threatened: bool = (
+		me.position.distance_to(foe.position) <= foe.loadout.reach + Fighter.RADIUS
+	)
+	if (
+		foe.state != foe.attack
+		or foe.attack.phase() == AttackState.Phase.RECOVERY
+		or not threatened
+	):
 		_seen_for = 0.0
 		_decided = false
 		return false
@@ -54,10 +62,18 @@ func _defend(me: Fighter, foe: Fighter, in_range: bool, delta: float) -> bool:
 		_defence = &""
 		_parrying = rng.randf() < me.tuning.ai_parry_chance
 		if roll < me.tuning.ai_defend_chance:
-			_defence = &"dodge" if roll < me.tuning.ai_defend_chance * 0.25 else &"block"
+			_defence = (
+				&"dodge"
+				if roll < me.tuning.ai_defend_chance * me.tuning.ai_dodge_share
+				else &"block"
+			)
 			if _defence == &"dodge":
 				me.press(&"dodge")
 	# A parry waits for the last moment; a plain block goes up at once.
-	var due: bool = foe.attack.windup() - foe.attack.time <= me.loadout.parry_window * 0.5
+	var due: bool = (
+		foe.attack.windup() - foe.attack.time <= me.loadout.parry_window * me.tuning.ai_parry_timing
+	)
 	me.block_held = _defence == &"block" and (due or not _parrying)
+	if me.block_held and _parrying and me.state != me.block:
+		me.press(&"block")
 	return _defence != &""
