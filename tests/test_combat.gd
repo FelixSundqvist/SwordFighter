@@ -1,0 +1,142 @@
+extends SceneTree
+## Headless checks for combat and round rules. Run through tools/check.sh.
+
+const STEP: float = 1.0 / 60.0
+
+var _failures: int = 0
+var _duel: Node
+var _a: Fighter
+var _b: Fighter
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures += 1
+		push_error("FAILED: " + what)
+
+
+func _fresh() -> void:
+	_duel.call("restart")
+	_a.position = Vector3(0.0, 0.0, 0.7)
+	_b.position = Vector3(0.0, 0.0, -0.7)
+
+
+func _tick(seconds: float) -> void:
+	for i: int in roundi(seconds / STEP):
+		_a.tick(STEP)
+		_b.tick(STEP)
+
+
+## Puts `who` into the active part of a swing.
+func _swing(who: Fighter, heavy: bool = false) -> void:
+	who.press(&"heavy" if heavy else &"light")
+	_tick(STEP)
+	_tick(who.attack.windup())
+
+
+func _run() -> void:
+	_duel = (load("res://duel/duel.tscn") as PackedScene).instantiate()
+	root.add_child(_duel)
+	_duel.set_physics_process(false)
+	_a = _duel.get_node("Player")
+	_b = _duel.get_node("Enemy")
+	var t: Tuning = _a.tuning
+	var w: Loadout = _a.loadout
+
+	_fresh()
+	_swing(_a)
+	_check(_a.can_hit(_b), "active swing reaches an opponent in range")
+	_check(_b.receive_hit(_a, false) == &"hit", "unguarded hit")
+	_check(_b.health == t.max_health - w.light_damage, "hit damage")
+
+	_fresh()
+	_b.block_held = true
+	_tick(w.parry_window + 0.1)
+	_swing(_a)
+	var stamina: float = _b.stamina
+	_check(_b.receive_hit(_a, false) == &"blocked", "late block is not a parry")
+	_check(is_equal_approx(_b.health, t.max_health - w.light_damage * w.chip_fraction), "chip damage")
+	_check(_b.stamina == stamina - w.light_block_drain, "block drains stamina")
+
+	_fresh()
+	_swing(_a)
+	_b.block_held = true
+	_tick(STEP * 2.0)
+	_check(_b.receive_hit(_a, false) == &"parried", "block just before the hit parries")
+	_check(_b.health == t.max_health and _a.state == _a.stagger, "parry staggers the attacker")
+
+	_fresh()
+	_b.block_held = true
+	_tick(STEP)
+	_b.block_held = false
+	_tick(STEP)
+	_b.block_held = true
+	_tick(STEP)
+	_check(not _b.block.parry_open(), "tapping block does not re-arm the parry")
+
+	_fresh()
+	_b.block_held = true
+	_tick(w.parry_window + 0.1)
+	_swing(_a, true)
+	_b.stamina = 1.0
+	_check(_b.receive_hit(_a, true) == &"guard_break", "no stamina breaks the guard")
+
+	_fresh()
+	_a.stamina = 0.0
+	_a.press(&"light")
+	_tick(STEP)
+	_check(_a.state == _a.idle, "no attack without stamina")
+
+	_fresh()
+	_b.press(&"dodge")
+	_tick(STEP)
+	_check(_b.receive_hit(_a, false) == &"dodged", "dodge is invulnerable at the start")
+	_tick(t.dodge_time)
+	_b.press(&"dodge")
+	_tick(STEP)
+	_check(_b.state == _b.idle, "dodge has a cooldown")
+
+	_fresh()
+	_a.press(&"heavy")
+	_tick(STEP * 2.0)
+	_a.press(&"block")
+	_a.block_held = true
+	_tick(STEP)
+	_check(_a.state == _a.block, "early wind-up cancels into block")
+
+	_fresh()
+	_a.press(&"heavy")
+	_tick(w.heavy_windup * w.cancel_fraction + STEP * 2.0)
+	_a.press(&"dodge")
+	_tick(STEP)
+	_check(_a.state == _a.attack, "late wind-up cannot cancel")
+
+	_fresh()
+	_b.position.z = -6.0
+	_swing(_a)
+	_check(not _a.can_hit(_b), "out of reach")
+	_tick(_a.attack.active() + STEP * 2.0)
+	_check(_a.attack.extra_recovery == w.whiff_recovery, "a miss adds recovery")
+
+	_fresh()
+	for round_number: int in 2:
+		_b.health = 1.0
+		_swing(_a)
+		for i: int in 3:
+			_duel.call("_physics_process", STEP)
+		_check((_duel.get("wins") as Array)[0] == round_number + 1, "round win counted")
+		_duel.call("_physics_process", t.round_pause)
+		if round_number == 0:
+			_check(_b.state == _b.idle, "next round starts")
+			_a.position = Vector3(0.0, 0.0, 0.7)
+			_b.position = Vector3(0.0, 0.0, -0.7)
+	_check(_b.state == _b.dead, "duel stops after two wins")
+
+	_duel.free()
+	if _failures == 0:
+		print("combat tests ok")
+	quit(1 if _failures > 0 else 0)
