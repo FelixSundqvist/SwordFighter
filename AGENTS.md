@@ -13,6 +13,9 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - Gameplay numbers (speed, stamina, damage, timings) live in Resource files, never as constants in scripts.
   They must be adjustable while the game runs.
 - No AI-generated art, sound, music or models. Log every third-party asset and its license in assets/CREDITS.md.
+- Other games are inspiration only, and must not be identifiable. Take the general principle, then find our own version of it.
+  Never use their art, sounds, assets, names, signature effects or looks, or exact numbers. Never write down a title, character, link,
+  measurement or recognisable description of a source: not in files, code, commit messages or chat replies.
 - Commit `.uid` and `.import` files. Never commit `.godot/`.
 - Make behaviour visible: show new fighter state in the debug overlay, `push_error` on impossible states, seed randomness so a fight can be replayed.
 - Run `tools/check.sh` before saying a change works. It does not test how the game feels.
