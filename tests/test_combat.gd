@@ -202,6 +202,7 @@ func _run() -> void:
 	_test_riposte_cue()
 	_test_riposte_mode()
 	_test_parried_dodge()
+	_test_tuning_panel()
 	_test_stale_bounce()
 	for sound: String in [
 		"Swing", "Hit", "Blocked", "Parried", "GuardBreak", "Riposte", "RiposteSwing", "RiposteHit"
@@ -882,3 +883,48 @@ func _test_parried_dodge() -> void:
 	_a.press(&"dodge")
 	_tick(STEP)
 	_check(_a.state == _a.dodge, "the dodge comes back a moment later")
+
+
+func _test_tuning_panel() -> void:
+	# A throwaway resource, so saving does not touch the game's files.
+	var scratch: Tuning = Tuning.new()
+	var path: String = "user://tuning_panel_test.tres"
+	# A file left by an earlier run must not pass for a fresh save.
+	DirAccess.remove_absolute(path)
+	scratch.take_over_path(path)
+	var panel: TuningPanel = TuningPanel.new()
+	root.add_child(panel)
+	panel.build([scratch] as Array[Resource])
+	var status: Label = panel.get("_status")
+
+	var sliders: Array[Node] = panel.find_children("*", "HSlider", true, false)
+	var hidden: int = 0
+	for slider: HSlider in sliders:
+		if not (slider.get_parent() as Control).visible:
+			hidden += 1
+	_check(sliders.size() > 0 and hidden == sliders.size(), "every slider is in a closed category")
+
+	_check(
+		not panel.find_children("*", "Button", true, false).any(
+			func(b: Button) -> bool: return b.text == "+ Resource"
+		),
+		"no empty engine category"
+	)
+
+	var toggle: Button
+	var save: Button
+	for button: Button in panel.find_children("*", "Button", true, false):
+		if button.text == "+ Camera":
+			toggle = button
+		elif button.text == "Save to files":
+			save = button
+	toggle.button_pressed = true
+	var section: Control = toggle.get_parent().get_child(toggle.get_index() + 1)
+	_check(section.visible and toggle.text == "- Camera", "a category opens")
+	(section.get_child(1) as HSlider).value = 5.0
+	_check(status.text == "Unsaved changes", "a change is flagged: " + status.text)
+	save.pressed.emit()
+	_check(status.text.begins_with("Saved at "), "saving says so: " + status.text)
+	var saved: Tuning = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
+	_check(saved != null and saved.camera_distance == 5.0, "the file holds the new value")
+	panel.free()
