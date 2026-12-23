@@ -31,6 +31,11 @@ func _tick(seconds: float) -> void:
 		_b.tick(STEP)
 
 
+func _guard(who: Fighter) -> void:
+	who.press(&"block")
+	who.block_held = true
+
+
 ## Puts `who` into the active part of a swing.
 func _swing(who: Fighter, heavy: bool = false) -> void:
 	who.press(&"heavy" if heavy else &"light")
@@ -67,17 +72,17 @@ func _run() -> void:
 
 	_fresh()
 	_swing(_a)
-	_b.block_held = true
+	_guard(_b)
 	_tick(STEP * 2.0)
 	_check(_b.receive_hit(_a, false) == &"parried", "block just before the hit parries")
 	_check(_b.health == t.max_health and _a.state == _a.stagger, "parry staggers the attacker")
 
 	_fresh()
-	_b.block_held = true
+	_guard(_b)
 	_tick(STEP)
 	_b.block_held = false
 	_tick(STEP)
-	_b.block_held = true
+	_guard(_b)
 	_tick(STEP)
 	_check(not _b.block.parry_open(), "tapping block does not re-arm the parry")
 
@@ -187,8 +192,150 @@ func _run() -> void:
 	_check(_b.loadout.has_shield and not _a.loadout.has_shield, "loadouts switch per fighter")
 	_check(_b.loadout.move_speed < _a.loadout.move_speed, "shield is slower")
 	_check(_b.loadout.chip_fraction < _a.loadout.chip_fraction, "shield takes less chip")
+	_duel.call("toggle_loadout", _b)
+
+	_test_holding_block()
+	_test_blocking_rules()
+	_test_exhaustion()
+	_test_real_hits()
+	await _test_paused_input()
+	_test_shield_parry_rate()
 
 	_duel.free()
 	if _failures == 0:
 		print("combat tests ok")
 	quit(1 if _failures > 0 else 0)
+
+
+func _test_holding_block() -> void:
+	for action: StringName in [&"light", &"dodge"]:
+		_fresh()
+		_a.block_held = true
+		_tick(STEP)
+		_a.press(action)
+		_tick(2.0)
+		_check(_a.state == _a.block and not _a.block.can_parry, "no parry after %s" % action)
+
+
+func _test_blocking_rules() -> void:
+	var w: Loadout = _a.loadout
+	_fresh()
+	_b.block_held = true
+	_tick(STEP)
+	_swing(_a, true)
+	var stamina: float = _b.stamina
+	_b.receive_hit(_a, true)
+	_check(_b.stamina == stamina - w.heavy_block_drain, "heavy drains a blocker more")
+	_check(_a.attack.extra_recovery == w.blocked_recovery, "a blocked swing recovers longer")
+
+	_fresh()
+	_b.block_held = true
+	_tick(STEP)
+	_b.rotation.y += PI
+	_check(_b.receive_hit(_a, false) == &"hit", "block does not cover the back")
+
+
+func _test_exhaustion() -> void:
+	var t: Tuning = _a.tuning
+	_fresh()
+	_b.press(&"dodge")
+	_tick(t.dodge_iframes + STEP * 2.0)
+	_check(_b.receive_hit(_a, false) == &"hit", "dodge invulnerability ends")
+
+	_fresh()
+	_a.stamina = 1.0
+	_a.press(&"heavy")
+	_tick(STEP * 2.0)
+	_guard(_a)
+	_tick(STEP)
+	_check(_a.state == _a.attack, "the last swing cannot be cancelled away")
+
+	_fresh()
+	_a.stamina = 1.0
+	_a.press(&"dodge")
+	_tick(t.dodge_time + STEP * 2.0)
+	_a.receive_hit(_b, false)
+	_tick(t.hit_stagger + STEP * 2.0)
+	_check(_a.state == _a.exhausted, "being hit does not shorten exhaustion")
+
+	_fresh()
+	_b.block_held = true
+	_tick(STEP)
+	_b.stamina = 1.0
+	_b.receive_hit(_a, false)
+	_tick(t.guard_break_stagger + STEP * 2.0)
+	_check(_b.state != _b.exhausted, "guard break adds no exhaustion")
+
+
+## Hits resolved by the duel itself.
+func _test_real_hits() -> void:
+	var t: Tuning = _a.tuning
+	var w: Loadout = _a.loadout
+	(_duel.get("ai") as AiController).mode = AiController.Mode.IDLE
+	_fresh()
+	_a.press(&"light")
+	_b.press(&"light")
+	_frames(w.light_windup + w.light_active)
+	var expected: float = t.max_health - w.light_damage
+	_check(_a.health == expected and _b.health == expected, "a trade hurts both, once")
+
+	var distance: float = t.dodge_distance
+	var iframes: float = t.dodge_iframes
+	t.dodge_distance = 0.01
+	t.dodge_iframes = STEP * 3.0
+	_fresh()
+	_a.press(&"light")
+	_frames(w.light_windup - STEP)
+	_b.press(&"dodge")
+	_frames(w.light_active)
+	_check(_b.health == expected, "a dodged swing can still land when invulnerability ends")
+	t.dodge_distance = distance
+	t.dodge_iframes = iframes
+
+
+func _frames(seconds: float) -> void:
+	for i: int in ceili(seconds / STEP) + 1:
+		_duel.call("_physics_process", STEP)
+
+
+func _test_paused_input() -> void:
+	_fresh()
+	_duel.set("paused", true)
+	# A simulated press counts as "just pressed" in the following physics frame.
+	Input.action_press(&"light")
+	await physics_frame
+	_duel.call("_physics_process", STEP)
+	Input.action_release(&"light")
+	_check(_a.buffered == &"light", "a press while paused is kept")
+	_duel.set("step_once", true)
+	_duel.call("_physics_process", STEP)
+	_check(_a.state == _a.attack, "the next step uses it")
+	_duel.set("paused", false)
+
+
+func _test_shield_parry_rate() -> void:
+	(_duel.get("ai") as AiController).mode = AiController.Mode.NORMAL
+	_duel.call("toggle_loadout", _b)
+	_check(_b.loadout.has_shield, "testing the shield")
+	var results: Dictionary = {}
+	var defender: AiController = AiController.new(3)
+	_a.tuning.ai_defend_chance = 1.0
+	# A slow reaction puts a plain block inside the shield's parry window.
+	_a.tuning.ai_reaction = 0.3
+	for i: int in 100:
+		_fresh()
+		# Far enough that the AI walks in and reacts late.
+		_b.position.z = -1.45
+		_a.press(&"light")
+		for frame: int in 60:
+			defender.drive(_b, _a, STEP)
+			_a.tick(STEP)
+			_b.tick(STEP)
+			if _a.can_hit(_b):
+				var result: StringName = _b.receive_hit(_a, false)
+				results[result] = results.get(result, 0) + 1
+				_a.attack.has_hit = result != &"dodged"
+				break
+	var parries: int = results.get(&"parried", 0)
+	var blocks: int = results.get(&"blocked", 0)
+	_check(parries > 5 and blocks > parries, "shield opponent parries only some: %s" % results)
