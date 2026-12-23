@@ -43,7 +43,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - Running out of stamina: the current action finishes, then nothing works for 1 second. Being hit does not shorten it.
 - A block that loses its last stamina breaks instead (stagger, no extra exhaustion).
 - Against turtling: heavy attacks drain a lot of stamina from a blocker.
-- Tapping block repeatedly does not re-arm the parry.
+- Only a fresh press of block can parry. Holding it through an attack or dodge does not, and tapping repeatedly does not re-arm it.
 
 ## Debug tools (debug builds only)
 Keys 1 overlay, 2 hitboxes, 3 tuning sliders, 4 opponent mode (normal, idle, attack only, block only), 5 your loadout, 6 opponent loadout, P pause, I step, O slow motion. State changes and hits are printed to the output log.
