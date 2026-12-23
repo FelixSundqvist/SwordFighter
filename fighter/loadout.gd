@@ -2,6 +2,7 @@ class_name Loadout
 extends Resource
 ## Numbers that differ between weapon setups. Times are in seconds.
 
+@export var has_shield: bool = false
 @export var move_speed: float = 4.5
 @export var block_move_scale: float = 0.5
 @export var reach: float = 1.8

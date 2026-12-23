@@ -37,6 +37,7 @@ var _material: StandardMaterial3D = StandardMaterial3D.new()
 
 @onready var _body: MeshInstance3D = $Body
 @onready var _sword: Node3D = $SwordPivot
+@onready var _shield: MeshInstance3D = $Shield
 @onready var _hitbox: MeshInstance3D = $Hitbox
 
 
@@ -223,6 +224,9 @@ func _pose() -> void:
 		if dodge.invulnerable():
 			tint = color.lerp(Color.CYAN, 0.7)
 	_material.albedo_color = tint
+	_shield.visible = loadout.has_shield and state != dead
+	# Held at the left side, brought to the front while blocking.
+	_shield.position = Vector3(0.0, 1.1, -0.6) if state == block else Vector3(-0.5, 1.0, -0.2)
 	# Negative yaw is the right-hand side when facing -Z.
 	_sword.rotation_degrees.y = -angle if state != block else 70.0
 	_body.rotation_degrees.x = 90.0 if state == dead else lean
