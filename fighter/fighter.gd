@@ -267,12 +267,13 @@ func _pose(delta: float) -> void:
 		squash = 1.0 - 0.25 * sin(dodge.travelled() * PI)
 		if dodge.invulnerable():
 			tint = color.lerp(Color.CYAN, 0.7)
-	_blade.material_override = null
-	if riposte_left > 0.0:
+	# Gold from the moment a riposte is ready until the counter is over.
+	var gold: bool = riposte_left > 0.0 or (state == attack and attack.riposte)
+	if gold:
 		tint = color.lerp(Color.GOLD, 0.9)
-		_blade.material_override = RIPOSTE_GLOW
+	_blade.material_override = RIPOSTE_GLOW if gold else null
 	# A thicker blade reads from behind, where the colour alone was missed.
-	_blade.scale = Vector3(2.5, 2.5, 1.0) if riposte_left > 0.0 else Vector3.ONE
+	_blade.scale = Vector3(2.5, 2.5, 1.0) if gold else Vector3.ONE
 	_material.albedo_color = tint
 	_shield.visible = loadout.has_shield and state != dead
 	# Held at the left side, brought to the front while blocking.
