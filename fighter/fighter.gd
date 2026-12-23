@@ -101,7 +101,8 @@ func tick(delta: float) -> void:
 
 func _regen(delta: float) -> void:
 	_regen_wait -= delta
-	if _regen_wait > 0.0 or (state != idle and state != exhausted):
+	# Staggered counts too, or a guard break leaves nothing to block with.
+	if _regen_wait > 0.0 or (state != idle and state != exhausted and state != stagger):
 		return
 	stamina = minf(tuning.max_stamina, stamina + tuning.stamina_regen * delta)
 
