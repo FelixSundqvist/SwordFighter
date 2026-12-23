@@ -14,7 +14,7 @@ var _exposed_for: float = 0.0
 var _decided: bool = false
 var _defence: StringName = &""
 var _parrying: bool = false
-var _answering_chain: bool = false
+var _answering_chain: int = 0
 var _chain_rolled: bool = false
 var _riposte_rolled: bool = false
 var _countering: bool = false
@@ -81,9 +81,9 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 
 ## Decides once per landed swing whether to follow it up.
 func _consider_chain(me: Fighter) -> void:
-	if me.state != me.attack:
+	if me.state != me.attack or not me.attack.landed:
 		_chain_rolled = false
-	elif me.attack.landed and not _chain_rolled:
+	elif not _chain_rolled:
 		_chain_rolled = true
 		if rng.randf() < me.tuning.ai_chain_share:
 			me.press(&"light")
@@ -189,7 +189,7 @@ func _defend(me: Fighter, foe: Fighter, delta: float) -> bool:
 		_seen_for = 0.0
 		_decided = false
 		return false
-	# The second swing of a chain is a new threat to answer.
+	# Each further swing of a chain is a new threat to answer.
 	if foe.attack.chained != _answering_chain:
 		_answering_chain = foe.attack.chained
 		_seen_for = 0.0

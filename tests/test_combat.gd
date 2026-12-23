@@ -133,6 +133,8 @@ func _tests() -> void:
 	_test_stale_bounce()
 	_test_chip()
 	_test_blocking_rules()
+	_test_dodge_cut()
+	_test_punish()
 	_test_exhaustion()
 	_test_real_hits()
 	await _test_paused_input()
@@ -224,7 +226,7 @@ func _test_chain() -> void:
 			break
 		blade = (_a.call("blade_pose") as Vector2).x
 		_tick(STEP)
-	_check(_a.attack.chained and _a.attack.windup() == w.chain_windup, "a landed swing chains")
+	_check(_a.attack.chained == 1 and _a.attack.windup() == w.chain_windup, "a landed swing chains")
 	_check(_a.stamina == stamina - w.light_cost, "the second swing costs stamina")
 	_check(absf((_a.call("blade_pose") as Vector2).x - blade) < 6.0, "no blade jump into the chain")
 
@@ -232,12 +234,20 @@ func _test_chain() -> void:
 	_tick(w.chain_windup + STEP)
 	_duel.call("_resolve_hits")
 	_check(_b.health < before, "the second swing lands")
+	for i: int in 240:
+		if _a.attack.chained == 2:
+			break
+		_tick(STEP)
+	_check(_a.attack.chained == 2, "a chain reaches a third swing")
+	_a.press(&"light")
+	_tick(w.chain_windup + STEP)
+	_duel.call("_resolve_hits")
 	stamina = _a.stamina
 	# Just past the second swing's active window, where a third would have started.
 	while _a.attack.time < w.chain_windup + w.light_active:
 		_tick(STEP)
 	_tick(STEP)
-	_check(_a.stamina == stamina and _a.attack.time > w.chain_windup, "a chain stops at two")
+	_check(_a.stamina == stamina and _a.attack.time > w.chain_windup, "a chain stops at three")
 
 	for case: String in ["miss", "heavy", "no stamina", "blocked"]:
 		_fresh()
@@ -804,3 +814,44 @@ func _test_state_look() -> void:
 	_a.stun(1.0)
 	_a.stagger.escapable = true
 	_check(StateLook.word(_a) == "PARRIED", "being parried has its own word")
+
+
+func _test_dodge_cut() -> void:
+	var t: Tuning = _a.tuning
+	var w: Loadout = _a.loadout
+	_fresh()
+	_a.press(&"dodge")
+	_tick(t.dodge_iframes)
+	_a.press(&"light")
+	_tick(STEP * 2.0)
+	_check(
+		_a.state == _a.attack and _a.attack.windup() == w.dodge_windup, "a dodge flows into a cut"
+	)
+
+	_fresh()
+	_a.press(&"dodge")
+	_tick(t.dodge_time + t.dodge_attack_window + STEP * 2.0)
+	_a.press(&"light")
+	_tick(STEP)
+	_check(_a.state == _a.attack and not _a.attack.from_dodge, "the quick cut window closes")
+
+	for weapon: Loadout in [_a.loadout, _b.loadout]:
+		_check(
+			weapon.light_active + weapon.chain_windup > t.hit_stagger,
+			"a chained cut can still be answered"
+		)
+
+
+func _test_punish() -> void:
+	var t: Tuning = _a.tuning
+	var damage: float = _a.loadout.light_damage * t.punish_damage_scale
+	for case: String in ["recovering", "exhausted"]:
+		_fresh()
+		if case == "exhausted":
+			_b.exhaustion = 1.0
+			_b.change(_b.exhausted)
+		else:
+			_swing(_b)
+			_b.attack.time = _b.attack.windup() + _b.attack.active()
+		_b.receive_hit(_a, false)
+		_check(is_equal_approx(_b.health, t.max_health - damage), "punish damage: " + case)

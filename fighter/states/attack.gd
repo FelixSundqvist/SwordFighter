@@ -9,12 +9,16 @@ var has_hit: bool = false
 ## The swing got past the guard.
 var landed: bool = false
 var extra_recovery: float = 0.0
-## True on the second swing of a light chain, which cuts back the other way.
-var chained: bool = false
+## Place in a light chain: 0 for the first swing. Every other one cuts back the other way.
+var chained: int = 0
 ## True on the counter after a parry. It can be blocked but not parried.
 var riposte: bool = false
 ## True on the attack out of a jump: a dive forward that only pays off against an open opponent.
 var leap: bool = false
+## True on the quick cut out of a dodge.
+var from_dodge: bool = false
+## The blow caught its target recovering or exhausted.
+var punished: bool = false
 ## The leap caught its target open.
 var opened: bool = false
 ## How high the jump was when the leap started.
@@ -31,7 +35,9 @@ func enter() -> void:
 	landed = false
 	extra_recovery = 0.0
 	_whiff_applied = false
-	chained = false
+	chained = 0
+	from_dodge = false
+	punished = false
 	riposte = false
 	leap = false
 	opened = false
@@ -39,12 +45,14 @@ func enter() -> void:
 
 
 func windup() -> float:
-	if chained:
+	if chained > 0:
 		return fighter.loadout.chain_windup
 	if riposte:
 		return fighter.loadout.riposte_windup
 	if leap:
 		return fighter.loadout.leap_windup
+	if from_dodge:
+		return fighter.loadout.dodge_windup
 	return fighter.loadout.heavy_windup if heavy else fighter.loadout.light_windup
 
 
@@ -115,7 +123,8 @@ func tick(delta: float) -> void:
 	# A second light press at any point of the swing is remembered.
 	# After a miss the press stays buffered, to start a new swing from idle.
 	var open: bool = landed or phase() != Phase.RECOVERY
-	if open and not heavy and not chained and not leap and fighter.buffered == &"light":
+	var room: bool = chained < int(fighter.loadout.chain_length) - 1
+	if open and room and not heavy and not leap and fighter.buffered == &"light":
 		_queued = true
 		fighter.consume()
 	if phase() == Phase.RECOVERY:
@@ -134,7 +143,7 @@ func tick(delta: float) -> void:
 
 ## The attack button came just before the jump button: take the swing back and leap.
 func _turns_into_leap() -> bool:
-	if leap or chained or riposte or time > fighter.tuning.leap_press_gap:
+	if leap or chained > 0 or riposte or time > fighter.tuning.leap_press_gap:
 		return false
 	if fighter.buffered != &"jump" or fighter.stamina <= 0.0:
 		return false
@@ -145,19 +154,22 @@ func _turns_into_leap() -> bool:
 
 func _chain() -> void:
 	var from: Vector2 = fighter.blade_pose()
+	var next: int = chained + 1
 	fighter.spend(fighter.loadout.light_cost)
 	fighter.change(fighter.attack)
-	chained = true
+	chained = next
 	swing_from = from
 
 
 func _kind() -> String:
 	if heavy:
 		return "heavy"
-	if chained:
-		return "chain"
+	if chained > 0:
+		return "chain %d" % (chained + 1)
 	if leap:
 		return "leap"
+	if from_dodge:
+		return "dodge cut"
 	return "riposte" if riposte else "light"
 
 

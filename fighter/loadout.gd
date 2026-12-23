@@ -19,6 +19,10 @@ extends Resource
 @export var light_block_drain: float = 8.0
 ## Wind-up of the second swing in a light chain.
 @export var chain_windup: float = 0.28
+## Swings in a light chain, the first included.
+@export var chain_length: float = 3.0
+## Wind-up of a light cut out of a dodge.
+@export var dodge_windup: float = 0.32
 ## Wind-up of the counter after a parry.
 @export var riposte_windup: float = 0.3
 

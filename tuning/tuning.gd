@@ -19,13 +19,16 @@ extends Resource
 ## Being parried locks you this long. Only a dodge gets out early.
 @export var parried_stagger: float = 0.45
 ## How long after being parried that dodge opens.
-@export var parried_dodge_delay: float = 0.2
+@export var parried_dodge_delay: float = 0.28
 ## Shorter than a normal dodge, so a late counter can still catch you.
-@export var parried_dodge_distance: float = 0.8
+@export var parried_dodge_distance: float = 0.6
 ## More than a normal dodge: the one who parried keeps an edge even if you escape.
 @export var parried_dodge_cost: float = 35.0
 @export var guard_break_stagger: float = 1.2
-@export var hit_stagger: float = 0.25
+## Ends just before a chained cut lands, so blocking or dodging it takes quick hands.
+@export var hit_stagger: float = 0.34
+## A blow on someone recovering from a swing or exhausted does this much more.
+@export var punish_damage_scale: float = 1.4
 ## Width of the front arc a block covers.
 @export var block_arc_degrees: float = 180.0
 
@@ -34,6 +37,8 @@ extends Resource
 @export var hit_stop: float = 0.03
 ## A heavy strike or guard break freezes longer and shakes the camera (strength in metres).
 @export var heavy_hit_stop: float = 0.08
+## A blow that punishes someone recovering or exhausted.
+@export var punish_hit_stop: float = 0.11
 ## A riposte that lands is felt more than any other blow.
 @export var riposte_hit_stop: float = 0.14
 ## A parry stands out from a block, and the blow that ends a round from everything else.
@@ -75,6 +80,8 @@ extends Resource
 ## Above 1 makes the dodge burst and then settle.
 @export var dodge_snap: float = 3.0
 @export var dodge_cooldown: float = 0.8
+## A light press this soon after a dodge ends is still the quick cut out of it.
+@export var dodge_attack_window: float = 0.2
 
 @export_group("Jump")
 @export var jump_cost: float = 15.0
@@ -115,7 +122,7 @@ extends Resource
 @export var ai_riposte_share: float = 0.6
 ## Share of those ripostes held back by the delay, to catch an early dodge.
 @export var ai_riposte_delay_share: float = 0.5
-@export var ai_riposte_delay: float = 0.12
+@export var ai_riposte_delay: float = 0.2
 ## How long the opponent presses on after you dodge out of its parry.
 @export var ai_chase_time: float = 1.0
 ## Share of your parries the opponent tries to dodge out of, up to the spread after it opens.

@@ -25,7 +25,9 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 
 ## Combat, first prototype
 - Attacks: light and heavy only, no directional aiming.
-- Chain: a second light press during a light swing or riposte that gets through (hit or guard break) follows with a quicker cut back. Two swings at most; a miss or a block cannot chain. The second swing is quicker than a normal light attack on purpose.
+- Chain: a light press during a light swing or riposte that gets through (hit or guard break) follows with a quicker cut, alternating sides. Three swings at most; a miss or a block cannot chain. The later swings are quicker than a normal light attack on purpose. After a hit, there is only a tiny moment to dodge or raise a fresh block before the next cut; a guard already held comes up by itself.
+- Quick cut: a light press at the end of a dodge, or just after it, has a shorter wind-up, to meet an opponent that steps in. Not after the dodge out of a parry.
+- Punish: a hit on someone recovering from a swing or exhausted does more damage and lands harder. A leap against an open target has its own bigger damage instead.
 - Jump: costs stamina, dodges nothing and cannot be steered. You cannot block or dodge until you have landed. On its own it is only a risk.
 - Leaping attack: press jump and attack together, or attack early in a jump, to dive forward with an overhead cut, like fumikomi in kendo. High risk, high reward: it always hurts more than a light attack, and does great damage if the target is open when it lands (in its own swing or recovery, in the air, staggered or exhausted). It can be blocked, parried or sidestepped. It cannot be cancelled, and unless it lands clean its long recovery leaves you open, longest if it hits nothing. A clean hit recovers very quickly, as the reward.
 - Breaking a guard with a leap counts as a clean hit. A riposte or the second swing of a chain cannot turn into a leap.

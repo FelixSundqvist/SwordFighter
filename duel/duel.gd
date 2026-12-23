@@ -190,6 +190,8 @@ func _show_result(attacker: Fighter, result: StringName, damage: float) -> void:
 	match result:
 		&"hit":
 			var open: String = "OPEN! " if attacker.attack.opened else ""
+			if attacker.attack.punished:
+				open = "PUNISH! "
 			target.show_event("%s-%.0f" % [open, damage], Color.RED)
 		&"blocked":
 			target.show_event("BLOCKED -%.0f" % damage, Color.LIGHT_GRAY)
@@ -208,7 +210,11 @@ func _impact(attacker: Fighter, heavy: bool, result: StringName) -> void:
 	var riposte: bool = attacker.attack.riposte
 	var big: bool = heavy or result == &"guard_break" or attacker.attack.opened
 	var final: bool = target.state == target.dead
+	var punished: bool = attacker.attack.punished
+	big = big or punished
 	var freeze: float = t.heavy_hit_stop if big else t.hit_stop
+	if punished:
+		freeze = t.punish_hit_stop
 	if final:
 		freeze = t.final_hit_stop
 	elif riposte:

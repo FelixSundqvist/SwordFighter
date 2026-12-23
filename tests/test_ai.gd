@@ -206,7 +206,7 @@ func _test_ai_chain() -> void:
 	_fresh()
 	_b.block_held = true
 	_swing(_a)
-	_a.attack.chained = true
+	_a.attack.chained = 1
 	_a.attack.time = 0.0
 	var guard: AiController = AiController.new(3)
 	guard.drive(_b, _a, STEP)

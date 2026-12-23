@@ -6,6 +6,8 @@ extends RefCounted
 const COLORS: Dictionary[String, Color] = {
 	"LIGHT": Color.YELLOW,
 	"SECOND CUT": Color.YELLOW,
+	"THIRD CUT": Color.YELLOW,
+	"QUICK CUT": Color.YELLOW,
 	"HEAVY": Color.DARK_ORANGE,
 	"LEAP": Color.ORANGE_RED,
 	"STRIKE": Color.RED,
@@ -54,6 +56,7 @@ static func _attack_word(attack: AttackState) -> String:
 		return "STRIKE"
 	if attack.leap:
 		return "LEAP"
-	if attack.chained:
-		return "SECOND CUT"
-	return "HEAVY" if attack.heavy else "LIGHT"
+	if attack.chained > 0:
+		return "SECOND CUT" if attack.chained == 1 else "THIRD CUT"
+	var light: String = "QUICK CUT" if attack.from_dodge else "LIGHT"
+	return "HEAVY" if attack.heavy else light

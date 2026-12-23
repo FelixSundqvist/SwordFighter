@@ -20,8 +20,9 @@ func tick(delta: float) -> void:
 	var before: float = travelled()
 	time += delta
 	fighter.velocity = direction * distance * (travelled() - before) / delta
-	# The end of a dodge flows into a jump.
-	if not invulnerable() and fighter.try_jump():
+	# The end of a dodge flows into a jump or a quick cut.
+	var cut: bool = fighter.buffered == &"light"
+	if not invulnerable() and (fighter.try_jump() or (cut and fighter.try_attack())):
 		return
 	if time >= fighter.tuning.dodge_time:
 		fighter.change(fighter.idle)

@@ -20,6 +20,8 @@ var health: float = 0.0
 var stamina: float = 0.0
 var clock: float = 0.0
 var dodge_ready_at: float = 0.0
+## Until then a light press is the quick cut out of a dodge.
+var quick_until: float = -1.0
 ## Time left to turn a parry into a riposte.
 var riposte_left: float = 0.0
 ## Seconds of exhaustion still to serve. Being hit does not shorten it.
@@ -90,6 +92,7 @@ func reset(spawn: Vector3) -> void:
 	velocity = Vector3.ZERO
 	clock = 0.0
 	dodge_ready_at = 0.0
+	quick_until = -1.0
 	block_released_at = -100.0
 	if opponent != null:
 		rotation.y = _yaw_to(Vector3(-spawn.x, 0.0, -spawn.z))
@@ -163,6 +166,9 @@ func try_attack() -> bool:
 		attack.riposte = true
 		# Cuts from wherever the blade is now: still in the guard, or on its way down.
 		attack.swing_from = Vector2(-_sword.rotation_degrees.y, _body.rotation_degrees.x)
+	elif not attack.heavy:
+		attack.from_dodge = clock <= quick_until
+	quick_until = -1.0
 	riposte_left = 0.0
 	return true
 
@@ -181,6 +187,8 @@ func try_dodge(escaping: bool = false) -> bool:
 	change(dodge)
 	if escaping:
 		dodge.distance = tuning.parried_dodge_distance
+	else:
+		quick_until = clock + tuning.dodge_time + tuning.dodge_attack_window
 	return true
 
 
@@ -291,6 +299,10 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 		attacker.attack.opened = attacker.attack.leap and is_open()
 		if attacker.attack.opened:
 			damage = weapon.leap_open_damage
+		var recovering: bool = state == attack and attack.phase() == AttackState.Phase.RECOVERY
+		if not attacker.attack.opened and (recovering or exhaustion > 0.0):
+			attacker.attack.punished = true
+			damage *= tuning.punish_damage_scale
 		health -= damage
 		stun(tuning.hit_stagger)
 	# Only a swing that got through can flow into a second.
@@ -303,6 +315,7 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 
 func stun(seconds: float) -> void:
 	riposte_left = 0.0
+	quick_until = -1.0
 	stagger.left = seconds
 	stagger.escapable = false
 	change(stagger)
@@ -436,7 +449,7 @@ func _swing_pose() -> Vector2:
 	var end: float = hit + loadout.follow_time
 	var t: float = attack.time
 	if t < swing_start:
-		var from: Vector2 = attack.swing_from if attack.chained or attack.riposte else rest
+		var from: Vector2 = attack.swing_from if attack.chained > 0 or attack.riposte else rest
 		return from.lerp(back, ease(t / swing_start, loadout.windup_ease))
 	if t < hit:
 		var into: float = inverse_lerp(swing_start, hit, t)
@@ -473,9 +486,9 @@ func _leap_pitch() -> float:
 	return down * attack.crouch()
 
 
-## 1 for a forehand cut, -1 for the chained cut back.
+## 1 for a forehand cut, -1 for a cut back.
 func _swing_side() -> float:
-	return -1.0 if attack.chained else 1.0
+	return -1.0 if attack.chained % 2 == 1 else 1.0
 
 
 ## Blade angle relative to the hand: trails into the hit, then flicks past it.
