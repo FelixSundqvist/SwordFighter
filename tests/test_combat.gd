@@ -221,8 +221,13 @@ func _test_chip() -> void:
 	_fresh()
 	_b.block_held = true
 	_tick(1.0)
+	_check(_b.stamina == _a.tuning.max_stamina, "blocking while still is free")
+	_b.move_dir = Vector3.RIGHT
+	_tick(1.0)
 	var lost: float = _a.tuning.max_stamina - _b.stamina
-	_check(absf(lost - _a.tuning.block_stamina_drain) < 0.2, "holding block drains slightly")
+	_check(
+		absf(lost - _a.tuning.block_stamina_drain) < 0.2, "moving while blocking drains slightly"
+	)
 	_b.stamina = 0.01
 	_tick(STEP)
 	_check(_b.state == _b.exhausted, "draining out while blocking exhausts")
@@ -584,7 +589,6 @@ func _test_heavy_impact() -> void:
 	_tick(STEP)
 	_b.block.can_parry = false
 	_swing(_a)
-	# Low only at contact, or the drain while holding drops the guard first.
 	_b.stamina = 1.0
 	_duel.call("_resolve_hits")
 	_check(_duel.get("hit_stop_left") == _a.tuning.heavy_hit_stop, "a guard break is big")
