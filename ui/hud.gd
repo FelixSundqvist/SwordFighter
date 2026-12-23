@@ -2,7 +2,7 @@ class_name Hud
 extends CanvasLayer
 ## Health and stamina bars, round score, messages and the debug overlay.
 
-const HELP: String = "WASD move  J/click light  K/right click heavy  L/Shift block  Space dodge  Q lock\n1 overlay  2 hitboxes  3 sliders  4 opponent mode  P pause  I step  O slow-mo  R restart"
+const HELP: String = "WASD move  J/click light  K/right click heavy  L/Shift block  Space dodge  Q lock\n1 overlay  2 hitboxes  3 sliders  4 opponent mode  5 your shield  6 their shield  P pause  I step  O slow-mo  R restart"
 
 var message: String = ""
 var show_debug: bool = false
@@ -54,12 +54,17 @@ func refresh(duel: Node) -> void:
 		_bars[i * 2 + 1].max_value = f.tuning.max_stamina
 		_bars[i * 2 + 1].value = f.stamina
 	var wins: Array = duel.get("wins")
-	_score.text = "You %d : %d Opponent" % [wins[0], wins[1]]
+	var ai: AiController = duel.get("ai")
+	var gear: Array[String] = []
+	for f: Fighter in fighters:
+		gear.append("sword + shield" if f.loadout.has_shield else "sword")
+	_score.text = "You %d : %d Opponent\n%s  vs  %s" % [wins[0], wins[1], gear[0], gear[1]]
+	if ai.mode != AiController.Mode.NORMAL:
+		_score.text += "\nopponent: %s" % AiController.Mode.keys()[ai.mode]
 	_message.text = message
 	_debug.visible = show_debug
 	if not show_debug:
 		return
-	var ai: AiController = duel.get("ai")
 	var lines: PackedStringArray = []
 	for f: Fighter in fighters:
 		lines.append("%s: %s %s | hp %.0f st %.0f" % [f.name, f.state_name(), f.state.info(), f.health, f.stamina])

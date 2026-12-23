@@ -12,6 +12,9 @@ func build(resources: Array[Resource]) -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(rows)
 	for resource: Resource in resources:
+		var header: Label = Label.new()
+		header.text = "--- %s ---" % resource.resource_path.get_file().get_basename()
+		rows.add_child(header)
 		for property: Dictionary in resource.get_property_list():
 			if property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and property.type == TYPE_FLOAT:
 				_add_row(rows, resource, property.name)
