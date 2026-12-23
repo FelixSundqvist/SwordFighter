@@ -170,20 +170,7 @@ func _run() -> void:
 		_check(_b.state != _b.attack, "opponent holds back at round start")
 
 	t.ai_defend_chance = 1.0
-	var results: Dictionary = {}
-	var defender: AiController = AiController.new(2)
-	for i: int in 100:
-		_fresh()
-		_a.press(&"light")
-		for frame: int in 60:
-			defender.drive(_b, _a, STEP)
-			_a.tick(STEP)
-			_b.tick(STEP)
-			if _a.can_hit(_b):
-				var result: StringName = _b.receive_hit(_a, false)
-				results[result] = results.get(result, 0) + 1
-				_a.attack.has_hit = result != &"dodged"
-				break
+	var results: Dictionary = _swing_at_ai(AiController.new(2), -0.7)
 	var parries: int = results.get(&"parried", 0)
 	var blocks: int = results.get(&"blocked", 0)
 	_check(parries > 5 and blocks > parries, "opponent parries some blocks, not most: %s" % results)
@@ -195,6 +182,9 @@ func _run() -> void:
 	_duel.call("toggle_loadout", _b)
 
 	_test_holding_block()
+	_test_guard_break_recovery()
+	_test_ai_cannot_dodge()
+	_test_slider_range()
 	_test_chip()
 	_test_blocking_rules()
 	_test_exhaustion()
@@ -335,15 +325,22 @@ func _test_shield_parry_rate() -> void:
 	(_duel.get("ai") as AiController).mode = AiController.Mode.NORMAL
 	_duel.call("toggle_loadout", _b)
 	_check(_b.loadout.has_shield, "testing the shield")
-	var results: Dictionary = {}
-	var defender: AiController = AiController.new(3)
 	_a.tuning.ai_defend_chance = 1.0
 	# A slow reaction puts a plain block inside the shield's parry window.
 	_a.tuning.ai_reaction = 0.3
+	# Far enough that the AI walks in and reacts late.
+	var results: Dictionary = _swing_at_ai(AiController.new(3), -1.45)
+	var parries: int = results.get(&"parried", 0)
+	var blocks: int = results.get(&"blocked", 0)
+	_check(parries > 5 and blocks > parries, "shield opponent parries only some: %s" % results)
+
+
+## Outcomes of 100 light swings against the AI standing at `distance_z`.
+func _swing_at_ai(defender: AiController, distance_z: float) -> Dictionary:
+	var results: Dictionary = {}
 	for i: int in 100:
 		_fresh()
-		# Far enough that the AI walks in and reacts late.
-		_b.position.z = -1.45
+		_b.position.z = distance_z
 		_a.press(&"light")
 		for frame: int in 60:
 			defender.drive(_b, _a, STEP)
@@ -354,6 +351,48 @@ func _test_shield_parry_rate() -> void:
 				results[result] = results.get(result, 0) + 1
 				_a.attack.has_hit = result != &"dodged"
 				break
-	var parries: int = results.get(&"parried", 0)
-	var blocks: int = results.get(&"blocked", 0)
-	_check(parries > 5 and blocks > parries, "shield opponent parries only some: %s" % results)
+	return results
+
+
+func _test_guard_break_recovery() -> void:
+	var t: Tuning = _a.tuning
+	_fresh()
+	_b.block_held = true
+	_tick(STEP)
+	_b.stamina = 1.0
+	_b.receive_hit(_a, false)
+	_tick(t.guard_break_stagger + 0.5)
+	_check(_b.state == _b.block and _b.stamina > 5.0, "can block again after a guard break")
+
+
+func _test_ai_cannot_dodge() -> void:
+	var t: Tuning = _a.tuning
+	var share: float = t.ai_dodge_share
+	var chance: float = t.ai_parry_chance
+	var defend: float = t.ai_defend_chance
+	t.ai_dodge_share = 1.0
+	t.ai_parry_chance = 0.0
+	t.ai_defend_chance = 1.0
+	_fresh()
+	_b.dodge_ready_at = 100.0
+	var defender: AiController = AiController.new(4)
+	_a.press(&"heavy")
+	for frame: int in 30:
+		defender.drive(_b, _a, STEP)
+		_a.tick(STEP)
+		_b.tick(STEP)
+	_check(_b.state == _b.block, "blocks when it cannot dodge")
+	t.ai_dodge_share = share
+	t.ai_parry_chance = chance
+	t.ai_defend_chance = defend
+
+
+func _test_slider_range() -> void:
+	var loadout: Loadout = Loadout.new()
+	loadout.move_speed = 0.2
+	var panel: TuningPanel = TuningPanel.new()
+	root.add_child(panel)
+	panel.build([loadout] as Array[Resource])
+	var sliders: Array[Node] = panel.find_children("*", "HSlider", true, false)
+	_check((sliders[0] as HSlider).max_value >= 4.5, "a low saved value keeps the slider range")
+	panel.free()
