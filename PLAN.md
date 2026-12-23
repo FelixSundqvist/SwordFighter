@@ -5,11 +5,13 @@ Remove an item when it is done; git keeps the history.
 
 ## Now
 - Play the riposte and adjust.
+- Test the gamepad controls; only keyboard has been available so far.
 
 ## Next (proposed, not yet agreed)
 1. Feints: make cancelling a heavy wind-up worth doing.
 
 ## Later (ideas)
+- Claymore loadout, and more damage for sword only (both agreed in DESIGN.md).
 - Opponents with different habits, then a ladder of five.
 - A second human player. Split screen or shared camera is still open.
 - Knockback on heavy strikes.

@@ -60,3 +60,9 @@ Format: decision, then reason and rejected options where they were given.
 - **Sliders sit in categories that start closed, and saving is confirmed,** because one long list was hard to search and saving gave no sign.
 - **Tuned by playing:** stamina returns after 0.85 s (was 0.5), dodge after a parry at 0.3 s (was 0.35), heavy shake 0.15 (was 0.12). Saved in `tuning/tuning.tres`.
 - **An opponent that passes on a riposte may still swing heavy.** It used to stand back for the whole window. Unused sound files are removed, and the swoosh lead is a tuning value.
+- **One owner per kind of fact,** listed in AGENTS.md. DESIGN.md is the game we want, with unbuilt lines marked, and no longer repeats tunable numbers. Rejected: DESIGN.md as only the game as built.
+- **Blocking a light hit drains 8 stamina, was 10,** so it costs less than attacking, as designed.
+- **A landed riposte may chain,** kept for flow.
+- **A ready riposte of the opponent has no screen text or bell,** only the gold blade.
+- **Each weapon setup is a style with trade-offs.** Sword only is a glass cannon (fast, strong, weak defence), sword and shield is balanced, and a claymore comes later (strong, middling defence, slow, longer reach and wider swing).
+- **The three weapon styles are categories.** Later weapon types fall into one of them, with slight adjustments.

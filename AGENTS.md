@@ -25,6 +25,19 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - After changing combat numbers or AI, look for lopsided results with computer against computer (start options work; 200 duels by default). It does not judge feel:
   `godot --headless --path . --script res://tools/balance.gd -- [duels] --you=shield --them=sword`
 
+## Sources of truth
+| Kind of fact | Owner |
+|---|---|
+| Intent and rules | DESIGN.md |
+| Tunable numbers | `.tres` files and their script defaults |
+| Why | DECISIONS.md (history, may be outdated) |
+| What is next | PLAN.md |
+| How to work here | this file and `tools/check.sh` |
+
+- Unmarked DESIGN.md lines describe the game now; if code or tests differ, that is a bug. `(not built)` lines are agreed but missing.
+- If intent is unclear or a rule looks wrong, report it and ask. Never silently change one side to match the other.
+- Only the user changes intent. Remove `(not built)` in the change that builds it.
+
 ## Folder structure
 ```
 fighter/          fighter scene, movement, attacks, stamina, health
@@ -50,6 +63,8 @@ tools/            check script, screenshot, swing capture and balance scripts, g
 ## Review
 Before reporting a feature as done, have a fresh agent (no prior context) review its diff against
 CODING_STANDARDS.md and DESIGN.md, then fix or report what it finds.
+The review also checks that the DESIGN.md rules the change touches still hold, `(not built)` markers are current,
+and finished items are gone from PLAN.md.
 
 ## Commits
 - Semantic commits: `type(scope): summary` (feat, fix, docs, chore, refactor, test).
