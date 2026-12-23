@@ -19,7 +19,7 @@ Read DECISIONS.md before changing something already settled.
 ## Folder structure
 ```
 fighter/          fighter scene, movement, attacks, stamina, health
-  states/         idle, attack, block, stagger (one script each)
+  states/         one script per fighter state
   loadouts/       sword_only.tres, sword_shield.tres
 input/            player control
 ai/               computer opponent
