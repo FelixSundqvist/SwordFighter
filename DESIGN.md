@@ -14,7 +14,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - Blocking takes minor chip damage.
 - Loadouts:
   - Sword only: more agile and offensive, stricter parry and defense timing, more chip damage when defending.
-  - Sword and shield: slower, less chip damage when defending.
+  - Sword and shield: slower movement and attacks, less chip damage, a more forgiving parry.
 
 ## Combat, first prototype
 - Attacks: light and heavy only, no directional aiming.
@@ -40,16 +40,16 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - A missed or blocked attack has a longer recovery (the opening).
 - Blocking a light hit costs less than attacking. A parry costs nothing and staggers the attacker.
 - Stamina returns quickly when idle, slowly while blocking.
-- At zero stamina you cannot attack or dodge, and a block breaks.
+- Running out of stamina: the current action finishes, then nothing works for 1 second. Being hit does not shorten it.
+- A block that loses its last stamina breaks instead (stagger, no extra exhaustion).
 - Against turtling: heavy attacks drain a lot of stamina from a blocker.
 - Tapping block repeatedly does not re-arm the parry.
 
 ## Debug tools (debug builds only)
-Keys 1 overlay, 2 hitboxes, 3 tuning sliders, 4 opponent mode (normal, frozen, attack only, block only), P pause, I step, O slow motion. State changes and hits are printed to the output log.
+Keys 1 overlay, 2 hitboxes, 3 tuning sliders, 4 opponent mode (normal, idle, attack only, block only), 5 your loadout, 6 opponent loadout, P pause, I step, O slow motion. State changes and hits are printed to the output log.
 
 ## Proposed, not decided
 - Start as 1v1.
-- Next: sword and shield loadout.
 
 ## Open
 - Other weapons than the sword.

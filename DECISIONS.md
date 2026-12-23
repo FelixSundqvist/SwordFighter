@@ -27,3 +27,5 @@ Format: decision, then reason and rejected options where they were given.
 - **Swing and dodge follow curves:** a build-up, a fast action, a soft finish. Constant speed felt off.
 - **Light wind-up 0.45 s, was 0.30.** 0.30 left no time to react.
 - **Opponent parries 25% of its blocks.** Before, its reaction time made every blocked light attack a parry.
+- **Running out of stamina locks you out for 1 second,** for now.
+- **Sword and shield added,** switchable per fighter while testing. Slower to move and attack.
