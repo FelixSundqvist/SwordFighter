@@ -136,6 +136,16 @@ func _run() -> void:
 			_b.position = Vector3(0.0, 0.0, -0.7)
 	_check(_b.state == _b.dead, "duel stops after two wins")
 
+	_fresh()
+	var ai: AiController = AiController.new(1)
+	ai.mode = AiController.Mode.ATTACK_ONLY
+	_a.clock = 0.0
+	_b.clock = 0.0
+	for i: int in roundi((t.ai_wait - 0.1) / STEP):
+		ai.drive(_b, _a, STEP)
+		_b.tick(STEP)
+		_check(_b.state != _b.attack, "opponent holds back at round start")
+
 	_duel.free()
 	if _failures == 0:
 		print("combat tests ok")

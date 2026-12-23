@@ -24,4 +24,6 @@ extends Resource
 @export var camera_shoulder: float = 1.5
 @export var ai_reaction: float = 0.22
 @export var ai_defend_chance: float = 0.6
-@export var ai_attack_rate: float = 1.2
+@export var ai_attack_rate: float = 0.8
+## Seconds the opponent holds back at round start and after it swings or is staggered.
+@export var ai_wait: float = 1.3

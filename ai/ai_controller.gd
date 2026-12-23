@@ -7,6 +7,7 @@ enum Mode { NORMAL, FROZEN, ATTACK_ONLY, BLOCK_ONLY }
 var mode: Mode = Mode.NORMAL
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
+var _wait: float = 0.0
 var _seen_for: float = 0.0
 var _decided: bool = false
 var _defence: StringName = &""
@@ -19,6 +20,9 @@ func _init(seed_value: int) -> void:
 func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 	me.move_dir = Vector3.ZERO
 	me.block_held = mode == Mode.BLOCK_ONLY
+	if me.state == me.attack or me.state == me.stagger or me.clock < delta * 2.0:
+		_wait = me.tuning.ai_wait
+	_wait -= delta
 	if mode == Mode.FROZEN or mode == Mode.BLOCK_ONLY or me.state == me.dead or foe.state == foe.dead:
 		return
 	var to: Vector3 = foe.position - me.position
@@ -30,7 +34,7 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 		me.move_dir = -to.normalized()
 	elif not in_range:
 		me.move_dir = to.normalized()
-	elif rng.randf() < me.tuning.ai_attack_rate * delta:
+	elif _wait <= 0.0 and rng.randf() < me.tuning.ai_attack_rate * delta:
 		me.press(&"heavy" if rng.randf() < 0.3 else &"light")
 
 
