@@ -407,10 +407,13 @@ func _test_slider_range() -> void:
 
 ## Degrees the blade moves over the `span` seconds that end at `time`.
 func _blade_travel(time: float, span: float) -> float:
+	return _blade_angle(time) - _blade_angle(time - span)
+
+
+## Where the blade points: the hand's angle plus the wrist's whip.
+func _blade_angle(time: float) -> float:
 	_a.attack.time = time
-	var to: float = (_a.call("_swing_pose") as Vector2).x
-	_a.attack.time = time - span
-	return to - (_a.call("_swing_pose") as Vector2).x
+	return (_a.call("_swing_pose") as Vector2).x + (_a.call("_whip") as float)
 
 
 func _test_snap() -> void:
