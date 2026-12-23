@@ -15,3 +15,10 @@ Format: decision, then reason and rejected options where they were given.
 - **Folders grouped by feature.** Listed in AGENTS.md.
 - **Design and decisions in separate files.** Replaces the single LOGBOOK.md. Rejected: one file per decision.
 - **Easy debugging is a requirement.**
+- **Light and heavy attacks only** in the first prototype. Rejected for now: directional attacks.
+- **Dodge step** with invulnerability frames, cooldown and stamina cost.
+- **Parry by blocking just before the hit.**
+- **Swings cancel only in early wind-up**, by dodge or block.
+- **Walled arena.** Ring-outs not for now.
+- **Lock-on camera by default,** free camera also available.
+- **Keyboard and gamepad both supported.**

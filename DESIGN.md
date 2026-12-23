@@ -16,6 +16,15 @@ Melee duel game prototype (working title: none yet). The game as currently desig
   - Sword only: more agile and offensive, stricter parry and defense timing, more chip damage when defending.
   - Sword and shield: slower, less chip damage when defending.
 
+## Combat, first prototype
+- Attacks: light and heavy only, no directional aiming.
+- Dodge: a step with invulnerability frames; costs stamina and has a cooldown.
+- Parry: press block just before the hit lands.
+- Commitment: a swing can be cancelled only during early wind-up, by dodging or blocking.
+- Arena: walled, no ring-outs.
+- Camera: locked on the opponent by default, can switch to free.
+- Controls: keyboard and mouse, and gamepad. Only keyboard is available for testing now.
+
 ## Constraints
 - Speed and other game values must be easy to change, in real time.
 - The game must be easy to debug.
