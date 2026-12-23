@@ -254,6 +254,20 @@ func _test_chain() -> void:
 		_to_recovery()
 		_check(not _a.attack.chained, "no chain: " + case)
 
+	# A landed riposte flows on like a light swing.
+	_parry()
+	_b.press(&"light")
+	_tick(STEP)
+	_tick(w.riposte_windup)
+	_check(_b.attack.riposte, "set-up riposte")
+	_b.press(&"light")
+	_duel.call("_resolve_hits")
+	for i: int in 240:
+		if _b.attack.chained:
+			break
+		_tick(STEP)
+	_check(_b.attack.chained, "a landed riposte chains")
+
 
 ## A light press late in a missed swing still starts the next one.
 func _test_press_after_miss() -> void:
