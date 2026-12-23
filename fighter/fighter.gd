@@ -255,7 +255,8 @@ func _swing_pose() -> Vector2:
 		var snap: float = inverse_lerp(snap_start, hit, t)
 		return back.lerp(through, lerpf(loadout.swing_share, 0.5, snap))
 	if t < end:
-		return back.lerp(through, lerpf(0.5, 1.0, ease(inverse_lerp(hit, end, t), 0.4)))
+		# Linear and short: the fastest part of the whole motion.
+		return back.lerp(through, lerpf(0.5, 1.0, inverse_lerp(hit, end, t)))
 	var done: float = hit + attack.active() + attack.recovery()
 	return through.lerp(rest, smoothstep(end, done, t))
 
