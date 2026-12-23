@@ -47,3 +47,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Opponent punishes a staggered or exhausted player,** skipping its wait.
 - **Darker blue sky** fading to light, replacing the light blue.
 - **Heavy strikes hit harder to the eye:** longer freeze and camera shake, for guard breaks too. No knockback, which would change spacing.
+- **Fast and flowing, with longer exchanges,** rather than slow duels decided by two or three mistakes. Current numbers are not yet tuned for this.
