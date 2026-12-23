@@ -23,7 +23,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - Chain: a second light press during a light swing that gets through (hit or guard break) follows with a quicker cut back. Two swings at most; a miss or a block cannot chain. The second swing is quicker than a normal light attack on purpose.
 - Dodge: a step with invulnerability frames; costs stamina and has a cooldown.
 - Parry: press block just before the hit lands.
-- Riposte: a light press within 1 s of a parry counters with a quicker cut. The parried fighter recovers fast enough to block it, but cannot parry it. Blocking is back first; dodging takes a moment longer (0.35 s after the parry).
+- Riposte: a light press within 1 s of a parry counters with a quicker cut. The parried fighter recovers fast enough to block it, but cannot parry it. Blocking is back first; dodging takes a moment longer (0.3 s after the parry).
 - While a riposte is ready the blade glows gold, the screen says so with a shrinking bar, and a bell rings. The counter itself keeps the glow, is named on screen, has its own swing and contact sounds, and on contact, blocked or not, gets the longest freeze and shake.
 - Commitment: a swing can be cancelled only during early wind-up, by dodging or blocking.
 - Arena: octagonal, 20 m across, walled, no ring-outs.
