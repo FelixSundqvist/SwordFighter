@@ -6,23 +6,18 @@ albedo_color = Color(0.35, 0.33, 0.3, 1)
 [sub_resource type="StandardMaterial3D" id="wall"]
 albedo_color = Color(0.22, 0.24, 0.28, 1)
 
-[sub_resource type="BoxMesh" id="m0"]
-size = Vector3(16, 1, 16)
+[sub_resource type="CylinderMesh" id="floor_mesh"]
+top_radius = 10.824
+bottom_radius = 10.824
+height = 1.0
+radial_segments = 8
+rings = 1
 
-[sub_resource type="BoxShape3D" id="s0"]
-size = Vector3(16, 1, 16)
+[sub_resource type="BoxMesh" id="wall_mesh"]
+size = Vector3(8.698, 1.2, 0.5)
 
-[sub_resource type="BoxMesh" id="m1"]
-size = Vector3(16.5, 1.2, 0.5)
-
-[sub_resource type="BoxShape3D" id="s1"]
-size = Vector3(16.5, 1.2, 0.5)
-
-[sub_resource type="BoxMesh" id="m2"]
-size = Vector3(0.5, 1.2, 16.5)
-
-[sub_resource type="BoxShape3D" id="s2"]
-size = Vector3(0.5, 1.2, 16.5)
+[sub_resource type="BoxShape3D" id="wall_shape"]
+size = Vector3(8.698, 1.2, 0.5)
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.36, 0.62, 0.92, 1)
@@ -41,55 +36,90 @@ ambient_light_color = Color(0.45, 0.47, 0.52, 1)
 
 [node name="Arena" type="Node3D"]
 
-[node name="Floor" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="Floor"]
-mesh = SubResource("m0")
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.923880, 0, 0.382683, 0, 1, 0, -0.382683, 0, 0.923880, 0, -0.5, 0)
+mesh = SubResource("floor_mesh")
 surface_material_override/0 = SubResource("floor")
 
-[node name="Shape" type="CollisionShape3D" parent="Floor"]
-shape = SubResource("s0")
+[node name="Wall1" type="StaticBody3D" parent="."]
+transform = Transform3D(1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, 1.000000, -0.000, 0.6, -10.250)
 
-[node name="North" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -8.25)
-
-[node name="Mesh" type="MeshInstance3D" parent="North"]
-mesh = SubResource("m1")
+[node name="Mesh" type="MeshInstance3D" parent="Wall1"]
+mesh = SubResource("wall_mesh")
 surface_material_override/0 = SubResource("wall")
 
-[node name="Shape" type="CollisionShape3D" parent="North"]
-shape = SubResource("s1")
+[node name="Shape" type="CollisionShape3D" parent="Wall1"]
+shape = SubResource("wall_shape")
 
-[node name="South" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 8.25)
+[node name="Wall2" type="StaticBody3D" parent="."]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, -7.248, 0.6, -7.248)
 
-[node name="Mesh" type="MeshInstance3D" parent="South"]
-mesh = SubResource("m1")
+[node name="Mesh" type="MeshInstance3D" parent="Wall2"]
+mesh = SubResource("wall_mesh")
 surface_material_override/0 = SubResource("wall")
 
-[node name="Shape" type="CollisionShape3D" parent="South"]
-shape = SubResource("s1")
+[node name="Shape" type="CollisionShape3D" parent="Wall2"]
+shape = SubResource("wall_shape")
 
-[node name="West" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.25, 0.6, 0)
+[node name="Wall3" type="StaticBody3D" parent="."]
+transform = Transform3D(0.000000, 0, 1.000000, 0, 1, 0, -1.000000, 0, 0.000000, -10.250, 0.6, -0.000)
 
-[node name="Mesh" type="MeshInstance3D" parent="West"]
-mesh = SubResource("m2")
+[node name="Mesh" type="MeshInstance3D" parent="Wall3"]
+mesh = SubResource("wall_mesh")
 surface_material_override/0 = SubResource("wall")
 
-[node name="Shape" type="CollisionShape3D" parent="West"]
-shape = SubResource("s2")
+[node name="Shape" type="CollisionShape3D" parent="Wall3"]
+shape = SubResource("wall_shape")
 
-[node name="East" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.25, 0.6, 0)
+[node name="Wall4" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, -0.707107, -7.248, 0.6, 7.248)
 
-[node name="Mesh" type="MeshInstance3D" parent="East"]
-mesh = SubResource("m2")
+[node name="Mesh" type="MeshInstance3D" parent="Wall4"]
+mesh = SubResource("wall_mesh")
 surface_material_override/0 = SubResource("wall")
 
-[node name="Shape" type="CollisionShape3D" parent="East"]
-shape = SubResource("s2")
+[node name="Shape" type="CollisionShape3D" parent="Wall4"]
+shape = SubResource("wall_shape")
+
+[node name="Wall5" type="StaticBody3D" parent="."]
+transform = Transform3D(-1.000000, 0, 0.000000, 0, 1, 0, -0.000000, 0, -1.000000, -0.000, 0.6, 10.250)
+
+[node name="Mesh" type="MeshInstance3D" parent="Wall5"]
+mesh = SubResource("wall_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Wall5"]
+shape = SubResource("wall_shape")
+
+[node name="Wall6" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, -0.707107, 7.248, 0.6, 7.248)
+
+[node name="Mesh" type="MeshInstance3D" parent="Wall6"]
+mesh = SubResource("wall_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Wall6"]
+shape = SubResource("wall_shape")
+
+[node name="Wall7" type="StaticBody3D" parent="."]
+transform = Transform3D(-0.000000, 0, -1.000000, 0, 1, 0, 1.000000, 0, -0.000000, 10.250, 0.6, 0.000)
+
+[node name="Mesh" type="MeshInstance3D" parent="Wall7"]
+mesh = SubResource("wall_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Wall7"]
+shape = SubResource("wall_shape")
+
+[node name="Wall8" type="StaticBody3D" parent="."]
+transform = Transform3D(0.707107, 0, -0.707107, 0, 1, 0, 0.707107, 0, 0.707107, 7.248, 0.6, -7.248)
+
+[node name="Mesh" type="MeshInstance3D" parent="Wall8"]
+mesh = SubResource("wall_mesh")
+surface_material_override/0 = SubResource("wall")
+
+[node name="Shape" type="CollisionShape3D" parent="Wall8"]
+shape = SubResource("wall_shape")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 8, 0)
