@@ -4,8 +4,6 @@ extends Node3D
 signal sound_played(sound: String)
 
 const WINS_NEEDED: int = 2
-## The swoosh starts this long before the hit.
-const SWOOSH_LEAD: float = 0.12
 const SPAWN: Vector3 = Vector3(0.0, 0.0, 3.0)
 const AI_SEED: int = 1
 const SWORD: Loadout = preload("res://fighter/loadouts/sword_only.tres")
@@ -75,8 +73,8 @@ func _physics_process(delta: float) -> void:
 func _swoosh(fighter: Fighter, delta: float) -> void:
 	if fighter.state != fighter.attack:
 		return
-	var at: float = fighter.attack.windup() - SWOOSH_LEAD
-	if fighter.attack.time >= at and fighter.attack.time - delta < at:
+	var at: float = maxf(0.0, fighter.attack.windup() - player.tuning.swoosh_lead)
+	if fighter.attack.time > at and fighter.attack.time - delta <= at:
 		_play("RiposteSwing" if fighter.attack.riposte else "Swing")
 
 

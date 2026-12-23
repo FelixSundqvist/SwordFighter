@@ -34,6 +34,8 @@ extends Resource
 @export var heavy_shake: float = 0.12
 @export var riposte_shake: float = 0.18
 @export var shake_time: float = 0.25
+## The swoosh starts this long before the hit, or with the swing if the wind-up is shorter.
+@export var swoosh_lead: float = 0.12
 ## Degrees the attacker's blade is knocked back by a block, and by a parry.
 @export var block_bounce: float = 55.0
 @export var parry_bounce: float = 125.0

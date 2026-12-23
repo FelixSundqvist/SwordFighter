@@ -16,6 +16,7 @@ func _tests() -> void:
 	_test_heavy_impact()
 	_test_riposte_cue()
 	_test_tuning_panel()
+	_test_short_windup_swoosh()
 
 
 func _test_slider_range() -> void:
@@ -186,6 +187,26 @@ func _test_tuning_panel() -> void:
 	var saved: Tuning = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
 	_check(saved != null and saved.camera_distance == 5.0, "the file holds the new value")
 	panel.free()
+
+
+func _test_short_windup_swoosh() -> void:
+	var ai: AiController = _duel.get("ai")
+	var sounds: Array[String] = []
+	var record: Callable = func(sound: String) -> void: sounds.append(sound)
+	_duel.connect("sound_played", record)
+	ai.mode = AiController.Mode.IDLE
+	var windup: float = _a.loadout.light_windup
+	for length: float in [0.05, windup]:
+		_a.loadout.light_windup = length
+		_fresh()
+		sounds.clear()
+		_a.press(&"light")
+		for i: int in 60:
+			_duel.call("_physics_process", STEP)
+		_check(sounds.count("Swing") == 1, "one swoosh with a %.2f s wind-up" % length)
+	_a.loadout.light_windup = windup
+	ai.mode = AiController.Mode.NORMAL
+	_duel.disconnect("sound_played", record)
 
 
 ## Degrees the blade moves over the `span` seconds that end at `time`.
