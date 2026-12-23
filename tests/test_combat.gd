@@ -194,6 +194,9 @@ func _run() -> void:
 	_test_negative_slider()
 	_test_late_block()
 	_test_heavy_impact()
+	_test_chain()
+	_test_press_after_miss()
+	_test_ai_chain()
 	_test_stale_bounce()
 	for sound: String in ["Swing", "Hit", "Blocked", "Parried", "GuardBreak"]:
 		var player: AudioStreamPlayer = _duel.get_node("Audio/" + sound)
@@ -602,3 +605,85 @@ func _test_heavy_impact() -> void:
 	_duel.call("_resolve_hits")
 	_check(_a.health < _a.tuning.max_health and _b.health < _b.tuning.max_health, "both land")
 	_check(_duel.get("hit_stop_left") == _a.tuning.heavy_hit_stop, "the longer freeze wins")
+
+
+## Ticks until the attacker's current swing is in recovery or has chained.
+func _to_recovery() -> void:
+	for i: int in 240:
+		if _a.state != _a.attack or _a.attack.chained:
+			return
+		if _a.attack.phase() == AttackState.Phase.RECOVERY:
+			return
+		_tick(STEP)
+
+
+## A light press late in a missed swing still starts the next one.
+func _test_press_after_miss() -> void:
+	_fresh()
+	_swing(_a)
+	_tick(_a.attack.active() + _a.attack.recovery())
+	_a.press(&"light")
+	_tick(0.1)
+	_check(_a.state == _a.attack and not _a.attack.chained, "a press after a miss is kept")
+
+
+func _test_ai_chain() -> void:
+	var share: float = _b.tuning.ai_chain_share
+	_b.tuning.ai_chain_share = 1.0
+	_fresh()
+	_swing(_b)
+	_b.attack.has_hit = true
+	AiController.new(3).drive(_b, _a, STEP)
+	_check(_b.buffered == &"light", "the opponent follows up a landed swing")
+	_b.tuning.ai_chain_share = share
+
+	_fresh()
+	_b.block_held = true
+	_swing(_a)
+	_a.attack.chained = true
+	_a.attack.time = 0.0
+	var guard: AiController = AiController.new(3)
+	guard.drive(_b, _a, STEP)
+	_check(_b.block_held, "the opponent keeps its guard up into a chain")
+
+
+func _test_chain() -> void:
+	var w: Loadout = _a.loadout
+	_fresh()
+	_swing(_a)
+	_a.press(&"light")
+	_duel.call("_resolve_hits")
+	var before: float = _b.health
+	var stamina: float = _a.stamina
+	var blade: float = 0.0
+	for i: int in 240:
+		if _a.attack.chained:
+			break
+		blade = (_a.call("blade_pose") as Vector2).x
+		_tick(STEP)
+	_check(_a.attack.chained and _a.attack.windup() == w.chain_windup, "a landed swing chains")
+	_check(_a.stamina == stamina - w.light_cost, "the second swing costs stamina")
+	_check(absf((_a.call("blade_pose") as Vector2).x - blade) < 6.0, "no blade jump into the chain")
+
+	_a.press(&"light")
+	_tick(w.chain_windup + STEP)
+	_duel.call("_resolve_hits")
+	_check(_b.health < before, "the second swing lands")
+	stamina = _a.stamina
+	# Just past the second swing's active window, where a third would have started.
+	while _a.attack.time < w.chain_windup + w.light_active:
+		_tick(STEP)
+	_tick(STEP)
+	_check(_a.stamina == stamina and _a.attack.time > w.chain_windup, "a chain stops at two")
+
+	for case: String in ["miss", "heavy", "no stamina"]:
+		_fresh()
+		if case == "no stamina":
+			_a.stamina = w.light_cost
+		_swing(_a, case == "heavy")
+		_a.press(&"light")
+		if case != "miss":
+			_duel.call("_resolve_hits")
+		_tick(STEP)
+		_to_recovery()
+		_check(not _a.attack.chained, "no chain: " + case)
