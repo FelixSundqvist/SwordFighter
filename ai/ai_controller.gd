@@ -3,12 +3,25 @@ extends RefCounted
 ## Simple opponent: closes in, attacks, and reacts to swings after a delay.
 
 ## RIPOSTE never attacks first: it parries every swing it can and always counters.
-enum Mode { NORMAL, IDLE, ATTACK_ONLY, BLOCK_ONLY, RIPOSTE }
+## EXHAUSTED and GUARD_BROKEN hold it helpless until hit; CHAIN and HEAVY_ONLY only throw that.
+enum Mode {
+	NORMAL,
+	IDLE,
+	ATTACK_ONLY,
+	BLOCK_ONLY,
+	RIPOSTE,
+	EXHAUSTED,
+	GUARD_BROKEN,
+	CHAIN,
+	HEAVY_ONLY,
+}
 
 var mode: Mode = Mode.NORMAL
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 var _wait: float = 0.0
+## Seconds on its feet before a practice mode puts it down again.
+var _gap: float = 0.0
 var _seen_for: float = 0.0
 var _exposed_for: float = 0.0
 var _decided: bool = false
@@ -39,6 +52,9 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 		_chase = 0.0
 	_wait -= delta
 	if mode == Mode.IDLE or mode == Mode.BLOCK_ONLY or me.state == me.dead or foe.state == foe.dead:
+		return
+	if mode == Mode.EXHAUSTED or mode == Mode.GUARD_BROKEN:
+		_hold_helpless(me, delta)
 		return
 	_consider_chain(me)
 	var to: Vector3 = foe.position - me.position
@@ -76,7 +92,33 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 	):
 		# A light press while a riposte is ready would counter after all, so only heavies then.
 		var heavy: bool = me.riposte_left > 0.0 or rng.randf() < me.tuning.ai_heavy_share
+		if mode == Mode.CHAIN or mode == Mode.HEAVY_ONLY:
+			heavy = mode == Mode.HEAVY_ONLY
 		me.press(&"heavy" if heavy else &"light")
+
+
+## Practice only, so it sets the state itself instead of sending commands.
+func _hold_helpless(me: Fighter, delta: float) -> void:
+	var t: Tuning = me.tuning
+	var down: bool = me.state == me.exhausted or (me.state == me.stagger and me.stagger.long)
+	if down:
+		_gap = t.ai_practice_gap
+		if me.state == me.exhausted:
+			me.exhaustion = t.exhausted_time
+		else:
+			me.stagger.left = t.guard_break_stagger
+		return
+	if me.state != me.idle:
+		return
+	_gap -= delta
+	if _gap > 0.0:
+		return
+	if mode == Mode.EXHAUSTED:
+		me.stamina = 0.0
+		me.exhaustion = t.exhausted_time
+		me.change(me.exhausted)
+	else:
+		me.stun(t.guard_break_stagger)
 
 
 ## Decides once per landed swing whether to follow it up.
@@ -85,7 +127,7 @@ func _consider_chain(me: Fighter) -> void:
 		_chain_rolled = false
 	elif not _chain_rolled:
 		_chain_rolled = true
-		if rng.randf() < me.tuning.ai_chain_share:
+		if rng.randf() < me.tuning.ai_chain_share or mode == Mode.CHAIN:
 			me.press(&"light")
 
 

@@ -28,6 +28,7 @@ func _tests() -> void:
 	_test_punish()
 	_test_against_a_jump()
 	_test_ai_chain()
+	_test_held_modes()
 	_test_riposte_mode()
 	_test_shield_parry_rate()
 
@@ -364,3 +365,23 @@ func _test_against_a_jump() -> void:
 		t.ai_defend_chance = defend
 		t.ai_attack_rate = rate
 	_b.loadout = sword
+
+
+func _test_held_modes() -> void:
+	for held: AiController.Mode in [AiController.Mode.EXHAUSTED, AiController.Mode.GUARD_BROKEN]:
+		_fresh()
+		var ai: AiController = AiController.new(3)
+		ai.mode = held
+		var state: FighterState = _b.exhausted
+		if held == AiController.Mode.GUARD_BROKEN:
+			state = _b.stagger
+		for hit: int in 2:
+			for i: int in 240:
+				ai.drive(_b, _a, STEP)
+				_b.tick(STEP)
+			_check(_b.state == state, "practice mode %d holds, round %d" % [held, hit])
+			_b.receive_hit(_a, false)
+			for i: int in 30:
+				ai.drive(_b, _a, STEP)
+				_b.tick(STEP)
+			_check(_b.state == _b.idle, "a hit releases it, mode %d" % held)

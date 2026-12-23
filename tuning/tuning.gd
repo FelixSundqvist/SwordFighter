@@ -114,6 +114,8 @@ extends Resource
 @export var camera_shoulder: float = 1.5
 
 @export_group("Opponent")
+## In the practice modes, how long it stands before it is exhausted or broken again.
+@export var ai_practice_gap: float = 1.5
 @export var ai_reaction: float = 0.22
 @export var ai_defend_chance: float = 0.6
 ## Share of the opponent's blocks that are timed as parries.
