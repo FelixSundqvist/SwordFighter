@@ -35,3 +35,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Holding block drains stamina slightly** (3 per second). Replaces slow recovery while blocking.
 - **The blade snaps into the hit:** a gathering swing, then a fast last stretch. A single even strike lacked punch.
 - **Hit-stop on contact,** and a faster follow-through, for more weight and snap.
+- **One continuous sword curve, 120 physics ticks a second, shorter hit-stop (0.04 s).** The staged swing with a 0.07 s freeze felt choppy. Replaces the separate swing and snap stages.
