@@ -54,3 +54,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Riposte that can be blocked,** so a parry keeps the exchange going. The parried stagger drops from 1.0 s to 0.2 s; a guaranteed hit was rejected.
 - **A blocked attack costs the attacker double,** and a block ends the chain. Over-attacking into a guard should hurt.
 - **Loud riposte cue** (glowing blade, screen text, bell). A tint alone went unnoticed.
+- **Riposte window is 1 s, was 0.5 s,** which was too short to react to.
