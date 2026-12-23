@@ -24,6 +24,16 @@
 [ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_plate_heavy_003.ogg" id="22_qel1e"]
 [ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_plate_heavy_004.ogg" id="23_eqda0"]
 [ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_bell_heavy_000.ogg" id="24_bell"]
+[ext_resource type="AudioStream" path="res://assets/kenney_rpg_audio/draw_knife2.ogg" id="25_draw"]
+[ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_bell_heavy_002.ogg" id="26_gong"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rswing"]
+streams_count = 1
+stream_0/stream = ExtResource("25_draw")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rhit"]
+streams_count = 1
+stream_0/stream = ExtResource("26_gong")
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_riposte"]
 streams_count = 1
@@ -91,3 +101,9 @@ max_polyphony = 2
 
 [node name="Riposte" type="AudioStreamPlayer" parent="."]
 stream = SubResource("AudioStreamRandomizer_riposte")
+
+[node name="RiposteSwing" type="AudioStreamPlayer" parent="."]
+stream = SubResource("AudioStreamRandomizer_rswing")
+
+[node name="RiposteHit" type="AudioStreamPlayer" parent="."]
+stream = SubResource("AudioStreamRandomizer_rhit")
