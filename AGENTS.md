@@ -20,6 +20,8 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - After a visual change, take a screenshot and look at it (opens a window briefly, 120 physics frames = 1 s):
   `godot --path . --script res://tools/screenshot.gd -- build/shot.png [frames] [panel]`
 - Start a chosen fight (also works after the screenshot arguments): `godot --path . -- --opponent=riposte --you=shield --them=sword --distance=2 --seed=7`
+- After changing swing motion, hit, block or parry, capture one swing and look at it (opens a window; `light` or `heavy`, then start options):
+  `godot --path . --fixed-fps 120 --script res://tools/capture_swing.gd -- build/swing.png light --opponent=block_only`
 
 ## Folder structure
 ```
@@ -36,7 +38,7 @@ ui/               health and stamina bars, menus
 tuning/           shared game values, live slider panel
 assets/           third-party only, one folder per pack with its license
 tests/            combat, opponent (AI) and presentation suites
-tools/            check script, screenshot script, git hooks
+tools/            check script, screenshot and swing capture scripts, git hooks
 ```
 
 - Player and AI drive the same fighter: `input/` and `ai/` only send commands.
