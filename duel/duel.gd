@@ -1,6 +1,8 @@
 extends Node3D
 ## Runs a duel: drives both fighters, resolves hits, counts rounds. First to 2 wins.
 
+signal sound_played(sound: String)
+
 const WINS_NEEDED: int = 2
 ## The swoosh starts this long before the hit.
 const SWOOSH_LEAD: float = 0.12
@@ -75,14 +77,16 @@ func _swoosh(fighter: Fighter, delta: float) -> void:
 		return
 	var at: float = fighter.attack.windup() - SWOOSH_LEAD
 	if fighter.attack.time >= at and fighter.attack.time - delta < at:
-		_play("Swing")
+		_play("RiposteSwing" if fighter.attack.riposte else "Swing")
 
 
 func _play(sound: String) -> void:
+	# Looked up before the headless skip, so a renamed player fails the checks too.
+	var player_node: AudioStreamPlayer = $Audio.get_node(sound)
+	sound_played.emit(sound)
 	# Headless checks have no ears, and Godot reports sounds cut off at quit as leaks.
-	if DisplayServer.get_name() == "headless":
-		return
-	($Audio.get_node(sound) as AudioStreamPlayer).play()
+	if DisplayServer.get_name() != "headless":
+		player_node.play()
 
 
 ## Both swings are collected before either lands, so neither side gets priority.
@@ -101,16 +105,21 @@ func _resolve_hits() -> void:
 				# The player parried: ring for the riposte.
 				if result == &"parried" and attacker == enemy:
 					_play("Riposte")
-				_impact(swing[1] or result == &"guard_break")
+				if attacker.attack.riposte:
+					_play("RiposteHit")
+				_impact(swing[1] or result == &"guard_break", attacker.attack.riposte)
 			print("%s -> %s: %s" % [attacker.name, attacker.opponent.name, result])
 
 
 ## How hard a landed blow is felt.
-func _impact(big: bool) -> void:
+func _impact(big: bool, riposte: bool) -> void:
 	var t: Tuning = player.tuning
+	var freeze: float = t.heavy_hit_stop if big else t.hit_stop
 	# The longer freeze wins when both blades land at once.
-	hit_stop_left = maxf(hit_stop_left, t.heavy_hit_stop if big else t.hit_stop)
-	if big:
+	hit_stop_left = maxf(hit_stop_left, t.riposte_hit_stop if riposte else freeze)
+	if riposte:
+		camera.shake(t.riposte_shake, t.shake_time)
+	elif big:
 		camera.shake(t.heavy_shake, t.shake_time)
 
 
