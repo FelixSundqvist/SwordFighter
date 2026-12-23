@@ -189,6 +189,9 @@ func _run() -> void:
 	_test_snap()
 	_test_hit_stop()
 	_test_bounce()
+	for sound: String in ["Swing", "Hit", "Blocked", "Parried", "GuardBreak"]:
+		var player: AudioStreamPlayer = _duel.get_node("Audio/" + sound)
+		_check((player.stream as AudioStreamRandomizer).streams_count > 0, sound + " has audio")
 	_test_chip()
 	_test_blocking_rules()
 	_test_exhaustion()
