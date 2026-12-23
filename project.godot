@@ -684,3 +684,8 @@ debug_loadout_enemy={
 "script": null
 )]
 }
+
+[physics]
+
+; Fighters and camera move once per tick, so match 120 Hz displays.
+common/physics_ticks_per_second=120
