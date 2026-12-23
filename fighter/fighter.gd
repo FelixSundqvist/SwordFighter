@@ -21,6 +21,8 @@ var dodge_ready_at: float = 0.0
 var exhaustion: float = 0.0
 var block_released_at: float = -100.0
 var show_hitbox: bool = false
+## How far this blade was knocked back off the other fighter's guard, in degrees.
+var bounce: float = 0.0
 
 var idle: IdleState = IdleState.new()
 var block: BlockState = BlockState.new()
@@ -79,6 +81,8 @@ func change(next: FighterState) -> void:
 	# The action that used the last stamina finishes first.
 	if exhaustion > 0.0 and (next == idle or next == block):
 		next = exhausted
+	if next == idle or next == attack:
+		bounce = 0.0
 	state.exit()
 	state = next
 	state.enter()
@@ -171,11 +175,13 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 	if state == block and _within(attacker, tuning.block_arc_degrees):
 		if block.parry_open():
 			attacker.stun(tuning.parried_stagger)
+			attacker.bounce = tuning.parry_bounce
 			return &"parried"
 		spend(weapon.heavy_block_drain if heavy else weapon.light_block_drain)
 		# Chip damage never kills: only a clean hit can.
 		health = maxf(minf(health, 1.0), health - damage * loadout.chip_fraction)
 		attacker.attack.extra_recovery += weapon.blocked_recovery
+		attacker.bounce = tuning.block_bounce
 		result = &"blocked"
 		if stamina <= 0.0:
 			# The guard break is the punishment; no exhaustion on top.
@@ -220,6 +226,9 @@ func _pose(delta: float) -> void:
 		lean = -25.0
 	elif state == stagger:
 		tint = Color.MAGENTA
+		if bounce > 0.0:
+			# Parried: the sword stays knocked away.
+			angle = -bounce
 	elif state == dodge:
 		squash = 1.0 - 0.25 * sin(dodge.travelled() * PI)
 		if dodge.invulnerable():
@@ -254,10 +263,18 @@ func _swing_pose() -> Vector2:
 	if t < hit:
 		var into: float = inverse_lerp(swing_start, hit, t)
 		return back.lerp(through, 0.5 * pow(into, loadout.snap_power))
+	var done: float = hit + attack.active() + attack.recovery()
+	if bounce > 0.0:
+		# Blocked: the blade stops at the guard and springs back the way it came.
+		var knocked: Vector2 = Vector2(-bounce, 8.0)
+		var away: float = ease(clampf(inverse_lerp(hit, end, t), 0.0, 1.0), 0.3)
+		var contact: Vector2 = back.lerp(through, 0.5)
+		if t < end:
+			return contact.lerp(knocked, away)
+		return knocked.lerp(rest, smoothstep(end, done, t))
 	if t < end:
 		var out: float = inverse_lerp(hit, end, t)
 		return back.lerp(through, 1.0 - 0.5 * pow(1.0 - out, loadout.follow_power))
-	var done: float = hit + attack.active() + attack.recovery()
 	return through.lerp(rest, smoothstep(end, done, t))
 
 

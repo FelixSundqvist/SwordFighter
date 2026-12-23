@@ -18,6 +18,9 @@ extends Resource
 @export var hit_stagger: float = 0.35
 ## Both fighters freeze this long when a blow lands, is blocked or is parried.
 @export var hit_stop: float = 0.04
+## Degrees the attacker's blade is knocked back by a block, and by a parry.
+@export var block_bounce: float = 55.0
+@export var parry_bounce: float = 125.0
 @export var dodge_cost: float = 25.0
 @export var dodge_time: float = 0.35
 @export var dodge_iframes: float = 0.22
