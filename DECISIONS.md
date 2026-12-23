@@ -43,3 +43,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Stamina recovers 38 per second, was 30.**
 - **Light blue gradient sky,** replacing flat grey.
 - **The first sounds are rejected.** Replacements still to be chosen.
+- **Octagonal arena, 20 m across,** replacing the 16 m square.

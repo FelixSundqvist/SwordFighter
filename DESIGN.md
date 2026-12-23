@@ -22,7 +22,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - Dodge: a step with invulnerability frames; costs stamina and has a cooldown.
 - Parry: press block just before the hit lands.
 - Commitment: a swing can be cancelled only during early wind-up, by dodging or blocking.
-- Arena: walled, no ring-outs.
+- Arena: octagonal, 20 m across, walled, no ring-outs.
 - Camera: locked on the opponent by default, can switch to free.
 - Controls: keyboard and mouse, and gamepad. Only keyboard is available for testing now.
 
