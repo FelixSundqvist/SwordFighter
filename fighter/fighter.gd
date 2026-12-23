@@ -39,6 +39,7 @@ var _material: StandardMaterial3D = StandardMaterial3D.new()
 
 @onready var _body: MeshInstance3D = $Body
 @onready var _sword: Node3D = $SwordPivot
+@onready var _wrist: Node3D = $SwordPivot/Wrist
 @onready var _shield: MeshInstance3D = $Shield
 @onready var _hitbox: MeshInstance3D = $Hitbox
 
@@ -243,6 +244,7 @@ func _pose(delta: float) -> void:
 	var blend: float = 1.0 if state == attack else 1.0 - exp(-25.0 * delta)
 	_sword.rotation_degrees.y = lerpf(_sword.rotation_degrees.y, yaw, blend)
 	var tilt: float = 90.0 if state == dead else lean
+	_wrist.rotation_degrees.y = -_whip() if state == attack else 0.0
 	_body.rotation_degrees.x = lerpf(_body.rotation_degrees.x, tilt, blend)
 	_body.scale.y = squash
 	_body.position.y = 0.4 if state == dead else 0.9 * squash
@@ -276,6 +278,20 @@ func _swing_pose() -> Vector2:
 		var out: float = inverse_lerp(hit, end, t)
 		return back.lerp(through, 1.0 - 0.5 * pow(1.0 - out, loadout.follow_power))
 	return through.lerp(rest, smoothstep(end, done, t))
+
+
+## Blade angle relative to the hand: trails into the hit, then flicks past it.
+## Zero at the moment of the hit, so contact stays where the hit is judged.
+func _whip() -> float:
+	var hit: float = attack.windup()
+	var swing_start: float = maxf(0.01, hit - loadout.swing_time)
+	var end: float = hit + loadout.follow_time
+	if attack.time <= swing_start or attack.time >= end or (bounce > 0.0 and attack.time > hit):
+		return 0.0
+	if attack.time < hit:
+		var into: float = inverse_lerp(swing_start, hit, attack.time)
+		return -loadout.whip_degrees * sin(PI * into * into)
+	return loadout.whip_degrees * 0.6 * sin(PI * inverse_lerp(hit, end, attack.time))
 
 
 ## Debug view: attack reach and arc (red while it can hit) and the hurt radius.

@@ -52,8 +52,11 @@ mesh = SubResource("visor")
 [node name="SwordPivot" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 
-[node name="Blade" type="MeshInstance3D" parent="SwordPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+[node name="Wrist" type="Node3D" parent="SwordPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.4)
+
+[node name="Blade" type="MeshInstance3D" parent="SwordPivot/Wrist"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
 mesh = SubResource("blade")
 
 [node name="Hitbox" type="MeshInstance3D" parent="."]

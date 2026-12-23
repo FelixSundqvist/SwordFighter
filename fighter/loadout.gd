@@ -8,11 +8,13 @@ extends Resource
 @export var reach: float = 1.8
 ## The strike speeds up into the hit, peaks just after it, then brakes to a stop.
 @export var swing_time: float = 0.2
-@export var follow_time: float = 0.14
+@export var follow_time: float = 0.12
 ## Above 1: the higher, the later and sharper the snap into the hit.
-@export var snap_power: float = 3.0
+@export var snap_power: float = 4.0
 ## Above 1: the higher, the faster the blade leaves the hit.
-@export var follow_power: float = 2.5
+@export var follow_power: float = 3.5
+## Degrees the blade trails behind the hand before it cracks forward, like a whip.
+@export var whip_degrees: float = 30.0
 ## ease() curve of the pull-back: negative starts and stops gently.
 @export var windup_ease: float = -1.8
 @export var arc_degrees: float = 100.0
