@@ -11,8 +11,12 @@ scripts=$(find . -name '*.gd' -not -path './.godot/*')
 gdlint $scripts || fail=1
 gdformat --check $scripts || fail=1
 run() {
-	out=$(godot --headless --path . "$@" 2>&1) || fail=1
-	case $out in *ERROR*) fail=1; printf '%s\n' "$out" ;; esac
+	out=$(godot --headless --path . "$@" 2>&1)
+	status=$?
+	case $out in *ERROR*) status=1 ;; esac
+	[ $status = 0 ] && return
+	fail=1
+	printf 'godot %s failed (%s)\n%s\n' "$*" "$status" "$out"
 }
 run --import
 # --quit-after stops a script that crashed before reaching quit().
