@@ -7,6 +7,11 @@ extends Resource
 @export var max_stamina: float = 100.0
 @export var stamina_regen: float = 38.0
 @export var regen_delay: float = 0.5
+## Recovery starts at this share of stamina_regen and builds to the full share over the ramp time.
+## Both shares at 1 give a steady rate.
+@export var regen_start_scale: float = 0.5
+@export var regen_full_scale: float = 1.5
+@export var regen_ramp_time: float = 1.0
 ## Time you can do nothing after running out of stamina.
 @export var exhausted_time: float = 1.0
 ## Stamina per second lost by moving while blocking.

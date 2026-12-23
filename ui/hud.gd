@@ -102,8 +102,9 @@ func refresh(duel: Node) -> void:
 	var lines: PackedStringArray = []
 	for f: Fighter in fighters:
 		var note: String = " | riposte ready" if f.riposte_left > 0.0 else ""
-		var values: Array = [f.name, f.state_name(), f.state.info(), f.health, f.stamina, note]
-		lines.append("%s: %s %s | hp %.0f st %.0f%s" % values)
+		var values: Array = [f.name, f.state_name(), f.state.info(), f.health, f.stamina]
+		values.append_array([f.regen_scale, note])
+		lines.append("%s: %s %s | hp %.0f st %.0f regen x%.2f%s" % values)
 	lines.append("opponent: %s  seed %d" % [AiController.Mode.keys()[ai.mode], ai.rng.seed])
 	lines.append(
 		(

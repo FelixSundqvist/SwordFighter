@@ -48,8 +48,16 @@ var dead: DeadState = DeadState.new()
 var exhausted: ExhaustedState = ExhaustedState.new()
 var state: FighterState = idle
 
+## How far up its curve recovery is, as a share of stamina_regen.
+var regen_scale: float:
+	get:
+		var ramp: float = clampf(_recovering_for / maxf(0.01, tuning.regen_ramp_time), 0.0, 1.0)
+		return lerpf(tuning.regen_start_scale, tuning.regen_full_scale, ramp)
+
 var _buffer_left: float = 0.0
 var _regen_wait: float = 0.0
+## Seconds spent recovering since stamina was last spent. Guarding pauses it.
+var _recovering_for: float = 0.0
 var _word: Label3D
 var _event: Label3D
 var _event_left: float = 0.0
@@ -98,6 +106,7 @@ func reset(spawn: Vector3) -> void:
 	velocity = Vector3.ZERO
 	clock = 0.0
 	dodge_ready_at = 0.0
+	_recovering_for = 0.0
 	quick_until = -1.0
 	block_released_at = -100.0
 	if opponent != null:
@@ -149,7 +158,9 @@ func _regen(delta: float) -> void:
 	# Staggered counts too, or a guard break leaves nothing to block with.
 	if _regen_wait > 0.0 or (state != idle and state != exhausted and state != stagger):
 		return
-	stamina = minf(tuning.max_stamina, stamina + tuning.stamina_regen * delta)
+	_recovering_for += delta
+	var rate: float = tuning.stamina_regen * regen_scale
+	stamina = minf(tuning.max_stamina, stamina + rate * delta)
 
 
 func spend(amount: float) -> void:
@@ -159,6 +170,7 @@ func spend(amount: float) -> void:
 		riposte_left = 0.0
 	stamina = maxf(0.0, stamina - amount)
 	_regen_wait = tuning.regen_delay
+	_recovering_for = 0.0
 
 
 func try_attack() -> bool:
@@ -316,6 +328,8 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 			# One punish only. Stamina starts back at once, or there is nothing to defend with.
 			exhaustion = 0.0
 			_regen_wait = 0.0
+			# Mid-curve, so there is enough to defend with.
+			_recovering_for = tuning.regen_ramp_time * 0.5
 		stun(tuning.hit_stagger)
 		if released:
 			var away: Vector3 = position - attacker.position

@@ -135,6 +135,7 @@ func _tests() -> void:
 	_test_blocking_rules()
 	_test_dodge_cut()
 	_test_punish()
+	_test_regen_curve()
 	_test_exhaustion()
 	_test_real_hits()
 	await _test_paused_input()
@@ -880,3 +881,19 @@ func _test_punish() -> void:
 	_b.receive_hit(_a, false)
 	_tick(STEP)
 	_check(_b.velocity.is_zero_approx(), "a plain hit does not")
+
+
+func _test_regen_curve() -> void:
+	var t: Tuning = _a.tuning
+	_fresh()
+	_a.spend(99.0)
+	_tick(t.regen_delay + STEP)
+	var from: float = _a.stamina
+	_tick(0.25)
+	var early: float = _a.stamina - from
+	_tick(t.regen_ramp_time)
+	from = _a.stamina
+	_tick(0.25)
+	_check(_a.stamina - from > early, "recovery speeds up")
+	_a.spend(1.0)
+	_check(_a.regen_scale == t.regen_start_scale, "spending starts the curve again")

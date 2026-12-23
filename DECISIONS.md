@@ -98,3 +98,4 @@ Format: decision, then reason and rejected options where they were given.
 - **One punish per exhaustion:** a clean hit ends it and stamina starts to return, replaces "being hit does not shorten it". A full chain on an exhausted fighter was too costly.
 - **A release knocks back 2.2 m** (first tried 1.2 m), after exhaustion, a parry or a guard break, so it is clear the fighter is out. The first real knockback: follow-up cuts from the same spot miss.
 - **Practice modes hold the opponent** exhausted or guard broken, or make it only chain or only swing heavy, because those states were hard to set up by playing.
+- **Stamina recovery speeds up,** from half the old rate to one and a half times it over 1 s, replaces a steady rate, which gave no reason to disengage for longer than needed. The first second gives the same total as before. After a punish it starts mid-curve.
