@@ -191,6 +191,9 @@ func _run() -> void:
 	_test_bounce()
 	await _test_walls()
 	_test_punish()
+	_test_negative_slider()
+	_test_late_block()
+	_test_stale_bounce()
 	for sound: String in ["Swing", "Hit", "Blocked", "Parried", "GuardBreak"]:
 		var player: AudioStreamPlayer = _duel.get_node("Audio/" + sound)
 		_check((player.stream as AudioStreamRandomizer).streams_count > 0, sound + " has audio")
@@ -518,3 +521,42 @@ func _test_punish() -> void:
 			_b.state == _b.attack and _b.attack.heavy == heavy,
 			"opponent punishes %s of %.1fs" % [case[0], opening]
 		)
+
+
+func _test_negative_slider() -> void:
+	# The first such slider belongs to the sword-only loadout.
+	var sword: Loadout = load("res://fighter/loadouts/sword_only.tres")
+	var shown: float = INF
+	for label: Label in _duel.get_node("TuningPanel").find_children("*", "Label", true, false):
+		if label.text.begins_with("windup_ease"):
+			shown = (label.get_parent().get_child(label.get_index() + 1) as HSlider).value
+			break
+	_check(is_equal_approx(shown, sword.windup_ease), "a slider shows a negative value")
+
+
+func _test_late_block() -> void:
+	_fresh()
+	_swing(_a)
+	_a.attack.time = _a.loadout.light_windup + 0.06
+	var hand: float = (_a.call("_swing_pose") as Vector2).x
+	var wrist: float = _a.call("_whip")
+	_b.change(_b.block)
+	_b.block.can_parry = false
+	_check(_b.receive_hit(_a, false) == &"blocked", "the late swing is blocked")
+	_check(absf((_a.call("_swing_pose") as Vector2).x - hand) < 1.0, "a late block moves no hand")
+	_check(absf((_a.call("_whip") as float) - wrist) < 1.0, "a late block moves no wrist")
+
+
+func _test_stale_bounce() -> void:
+	_fresh()
+	_a.stamina = _a.loadout.light_cost
+	_swing(_a)
+	_b.change(_b.block)
+	_b.block.can_parry = false
+	_b.receive_hit(_a, false)
+	for i: int in 240:
+		if _a.state != _a.exhausted:
+			_tick(STEP)
+	_check(_a.state == _a.exhausted, "the blocked swing exhausts")
+	_a.receive_hit(_b, false)
+	_check(_a.bounce == 0.0, "an old block does not show as a parry on a later hit")
