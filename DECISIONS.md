@@ -83,3 +83,4 @@ Format: decision, then reason and rejected options where they were given.
 - **A leap that lands clean recovers in 0.1 s** (was 0.6), as the reward for a risky move: you act before the target does. Blocked and missed leaps stay long.
 - **Playtest first.** Changes go to the user after the quick checks; tests, documents and captures wait until a change is kept, and a review happens once per larger feature. Replaces a review before every feature is reported. The old way took too long to get to playing.
 - **State words, state colours and blow results** stand in for animations, sounds and effects while prototyping. Colours are grouped by meaning (threat, protected, open, counter), not one per state.
+- **A struck fighter recoils,** because the target sells a blow more than a longer freeze does. Drawn only, so distances and balance stay the same. From COMBAT_FEEL.md: ordinary blows grow in size, rare blows in time.

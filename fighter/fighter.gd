@@ -34,6 +34,7 @@ var bounce: float = 0.0
 var bounce_contact: Vector2 = Vector2.ZERO
 var bounce_time: float = 0.0
 var bounce_whip: float = 0.0
+var recoil: Recoil = Recoil.new()
 
 var idle: IdleState = IdleState.new()
 var block: BlockState = BlockState.new()
@@ -52,6 +53,8 @@ var _event: Label3D
 var _event_left: float = 0.0
 var _lift: float = 0.0
 var _sunk: float = 0.0
+var _tilt: float = 0.0
+var _kick: float = 0.0
 var _material: StandardMaterial3D = StandardMaterial3D.new()
 
 @onready var _body: MeshInstance3D = $Body
@@ -76,6 +79,7 @@ func _ready() -> void:
 func reset(spawn: Vector3) -> void:
 	exhaustion = 0.0
 	riposte_left = 0.0
+	recoil.degrees = 0.0
 	change(idle)
 	position = spawn
 	health = tuning.max_health
@@ -394,11 +398,17 @@ func _pose(delta: float) -> void:
 	_sword.rotation_degrees.x = lerpf(_sword.rotation_degrees.x, raised, blend)
 	_sunk = lerpf(_sunk, attack.crouch() if state == attack else 0.0, blend)
 	_sword.position.y = _sword_height + _lift - 0.5 * _sunk
-	var tilt: float = 90.0 if state == dead else lean
+	_tilt = lerpf(_tilt, 90.0 if state == dead else lean, blend)
+	_kick = lerpf(_kick, recoil.left(clock), 1.0 - exp(-50.0 * delta))
+	# Tips over the feet, taking the sword and shield along.
+	var tip: float = sin(deg_to_rad(_kick))
+	_sword.position.z = _sword_height * tip
+	_shield.position.z += _shield.position.y * tip
 	_wrist.rotation_degrees.y = -_whip() if state == attack else 0.0
-	_body.rotation_degrees.x = lerpf(_body.rotation_degrees.x, tilt, blend)
+	_body.rotation_degrees.x = _tilt + _kick
 	_body.scale.y = lerpf(_body.scale.y, squash, blend)
 	_body.position.y = (0.4 if state == dead else 0.9 * _body.scale.y) + _lift
+	_body.position.z = 0.9 * tip
 
 
 ## Where the blade is mid-swing: angle including the wrist, and body lean.

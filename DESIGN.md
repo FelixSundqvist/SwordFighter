@@ -64,6 +64,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - Sound: a swoosh per swing, and distinct sounds for a hit, block, parry and guard break.
 - A landed, blocked or parried blow freezes both fighters briefly (hit-stop).
 - Heavy strikes and guard breaks freeze longer and shake the camera.
+- A struck fighter is visibly knocked off balance, further by heavy strikes, counters and guard breaks. Only drawn: it never changes distance.
 
 ## Stamina, starting rules (implemented, to be tuned by playing)
 - Attacks cost stamina; heavy attacks cost more.

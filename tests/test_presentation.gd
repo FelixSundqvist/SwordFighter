@@ -14,6 +14,7 @@ func _tests() -> void:
 	_test_hit_stop()
 	_test_negative_slider()
 	_test_heavy_impact()
+	_test_recoil()
 	_test_riposte_cue()
 	_test_tuning_panel()
 	_test_short_windup_swoosh()
@@ -118,6 +119,34 @@ func _test_heavy_impact() -> void:
 	_duel.call("_resolve_hits")
 	_check(_a.health < _a.tuning.max_health and _b.health < _b.tuning.max_health, "both land")
 	_check(_duel.get("hit_stop_left") == _a.tuning.heavy_hit_stop, "the longer freeze wins")
+
+
+func _test_recoil() -> void:
+	var t: Tuning = _a.tuning
+	for heavy: bool in [false, true]:
+		_fresh()
+		_swing(_a, heavy)
+		var stood: Vector3 = _b.position
+		_duel.call("_resolve_hits")
+		var expected: float = t.heavy_recoil if heavy else t.recoil
+		_check(_b.recoil.left(_b.clock) == expected, "heavy %s tips the target" % heavy)
+		_check(_a.recoil.left(_a.clock) == 0.0, "the one who lands a blow stays steady")
+		_tick((t.heavy_recoil_time if heavy else t.recoil_time) + STEP)
+		_check(_b.recoil.left(_b.clock) == 0.0, "the target steadies again")
+		_check(_b.position.distance_to(stood) < 0.001, "recoil is only drawn")
+
+	_fresh()
+	_b.rotation.y += PI
+	_b.recoil.start(_b, t.recoil, t.recoil_time)
+	_check(_b.recoil.left(_b.clock) == -t.recoil, "struck from behind, it tips forwards")
+
+	_fresh()
+	_b.block_held = true
+	_tick(STEP)
+	_b.block.can_parry = false
+	_swing(_a)
+	_duel.call("_resolve_hits")
+	_check(_b.recoil.left(_b.clock) == 0.0, "a block does not tip anyone")
 
 
 func _test_riposte_cue() -> void:

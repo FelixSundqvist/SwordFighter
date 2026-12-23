@@ -183,6 +183,8 @@ func _resolve_hits() -> void:
 					swing[1] or result == &"guard_break" or attacker.attack.opened,
 					attacker.attack.riposte
 				)
+				if result == &"hit" or result == &"guard_break":
+					_knock(attacker, swing[1] or result == &"guard_break")
 			var note: String = " while open" if attacker.attack.opened else ""
 			print("%s -> %s: %s%s" % [attacker.name, attacker.opponent.name, result, note])
 
@@ -201,6 +203,16 @@ func _show_result(attacker: Fighter, result: StringName, damage: float) -> void:
 			target.show_event("PARRY!", Color.GOLD)
 		&"dodged":
 			target.show_event("DODGED", Color.CYAN)
+
+
+## The one struck is thrown off balance, further by a bigger blow.
+func _knock(attacker: Fighter, big: bool) -> void:
+	var t: Tuning = player.tuning
+	var target: Fighter = attacker.opponent
+	if big or attacker.attack.riposte or attacker.attack.opened:
+		target.recoil.start(target, t.heavy_recoil, t.heavy_recoil_time)
+	else:
+		target.recoil.start(target, t.recoil, t.recoil_time)
 
 
 ## How hard a landed blow is felt.

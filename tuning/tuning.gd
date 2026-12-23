@@ -36,6 +36,12 @@ extends Resource
 @export var heavy_hit_stop: float = 0.08
 ## A riposte that lands is felt more than any other blow.
 @export var riposte_hit_stop: float = 0.14
+## Degrees a struck fighter is knocked off balance, and seconds to recover. Only drawn.
+@export var recoil: float = 14.0
+@export var recoil_time: float = 0.25
+## The same for a heavy strike, counter or guard break.
+@export var heavy_recoil: float = 28.0
+@export var heavy_recoil_time: float = 0.5
 @export var heavy_shake: float = 0.12
 @export var riposte_shake: float = 0.18
 @export var shake_time: float = 0.25
