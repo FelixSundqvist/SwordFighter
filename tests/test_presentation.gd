@@ -1,0 +1,199 @@
+extends "res://tests/duel_test.gd"
+## What is seen and heard, and the tuning panel.
+
+
+func _tests() -> void:
+	for sound: String in [
+		"Swing", "Hit", "Blocked", "Parried", "GuardBreak", "Riposte", "RiposteSwing", "RiposteHit"
+	]:
+		var player: AudioStreamPlayer = _duel.get_node("Audio/" + sound)
+		_check((player.stream as AudioStreamRandomizer).streams_count > 0, sound + " has audio")
+
+	_test_slider_range()
+	_test_snap()
+	_test_hit_stop()
+	_test_negative_slider()
+	_test_heavy_impact()
+	_test_riposte_cue()
+	_test_tuning_panel()
+
+
+func _test_slider_range() -> void:
+	var loadout: Loadout = Loadout.new()
+	loadout.move_speed = 0.2
+	var panel: TuningPanel = TuningPanel.new()
+	root.add_child(panel)
+	panel.build([loadout] as Array[Resource])
+	var sliders: Array[Node] = panel.find_children("*", "HSlider", true, false)
+	_check((sliders[0] as HSlider).max_value >= 4.5, "a low saved value keeps the slider range")
+	panel.free()
+
+
+func _test_snap() -> void:
+	_fresh()
+	_a.press(&"light")
+	_tick(STEP)
+	var w: Loadout = _a.loadout
+	var hit: float = w.light_windup
+	var span: float = 0.02
+	var early: float = _blade_travel(hit - w.swing_time * 0.5, span)
+	var into: float = _blade_travel(hit, span)
+	var after: float = _blade_travel(hit + span, span)
+	_check(into > early * 2.0, "the blade snaps into the hit")
+	_check(after > into, "the blade is fastest after the hit")
+	_a.attack.time = hit
+	_check(
+		absf((_a.call("_swing_pose") as Vector2).x) < 1.0, "the hit lands as the blade is in front"
+	)
+
+	# Choppiness is a sudden change of speed from one frame to the next.
+	var worst: float = 0.0
+	var last: float = 0.0
+	var step: float = 1.0 / 120.0
+	for i: int in range(1, int((hit + w.light_active + w.light_recovery) / step)):
+		var travel: float = _blade_travel(i * step, step)
+		worst = maxf(worst, absf(travel - last))
+		last = travel
+	_check(worst < 6.0, "blade speed changes gradually, worst step %.1f degrees" % worst)
+
+
+func _test_hit_stop() -> void:
+	(_duel.get("ai") as AiController).mode = AiController.Mode.IDLE
+	_fresh()
+	_a.press(&"light")
+	for i: int in 60:
+		_duel.call("_physics_process", STEP)
+		if _b.health < _b.tuning.max_health:
+			break
+	var frozen_at: float = _a.attack.time
+	_duel.call("_physics_process", STEP)
+	_check(_a.attack.time == frozen_at, "a landed blow freezes both fighters")
+	_frames(_a.tuning.hit_stop)
+	_check(_a.attack.time > frozen_at, "the freeze ends")
+
+
+func _test_negative_slider() -> void:
+	# The first such slider belongs to the sword-only loadout.
+	var sword: Loadout = load("res://fighter/loadouts/sword_only.tres")
+	var shown: float = INF
+	for label: Label in _duel.get_node("TuningPanel").find_children("*", "Label", true, false):
+		if label.text.begins_with("windup_ease"):
+			shown = (label.get_parent().get_child(label.get_index() + 1) as HSlider).value
+			break
+	_check(is_equal_approx(shown, sword.windup_ease), "a slider shows a negative value")
+
+
+func _test_heavy_impact() -> void:
+	var camera: DuelCamera = _duel.get_node("Camera")
+	for heavy: bool in [false, true]:
+		_fresh()
+		camera._process(1.0)
+		_swing(_a, heavy)
+		_duel.call("_resolve_hits")
+		var freeze: float = _a.tuning.heavy_hit_stop if heavy else _a.tuning.hit_stop
+		_check(_duel.get("hit_stop_left") == freeze, "heavy %s freezes for %.2f" % [heavy, freeze])
+		camera._process(STEP)
+		var moved: bool = camera.h_offset != 0.0 or camera.v_offset != 0.0
+		_check(moved == heavy, "only a heavy strike moves the picture: %s" % heavy)
+		camera._process(1.0)
+		_check(camera.h_offset == 0.0 and camera.v_offset == 0.0, "the shake ends")
+
+	# A light swing that breaks a guard counts as big.
+	_fresh()
+	_b.block_held = true
+	_tick(STEP)
+	_b.block.can_parry = false
+	_swing(_a)
+	_b.stamina = 1.0
+	_duel.call("_resolve_hits")
+	_check(_duel.get("hit_stop_left") == _a.tuning.heavy_hit_stop, "a guard break is big")
+
+	# Heavy and light landing together keep the longer freeze.
+	_fresh()
+	_a.press(&"heavy")
+	_tick(STEP)
+	_tick(_a.loadout.heavy_windup - _a.loadout.light_windup)
+	_swing(_b)
+	_duel.call("_resolve_hits")
+	_check(_a.health < _a.tuning.max_health and _b.health < _b.tuning.max_health, "both land")
+	_check(_duel.get("hit_stop_left") == _a.tuning.heavy_hit_stop, "the longer freeze wins")
+
+
+func _test_riposte_cue() -> void:
+	var hud: Node = _duel.get_node("Hud")
+	var label: Label = hud.get("_riposte")
+	_fresh()
+	hud.call("refresh", _duel)
+	_check(not label.visible, "no riposte cue without a parry")
+	_a.riposte_left = _a.tuning.riposte_window
+	hud.call("refresh", _duel)
+	_a.call("_pose", STEP)
+	_check(label.visible, "the screen says a riposte is ready")
+	var blade: MeshInstance3D = _a.get_node("SwordPivot/Wrist/Blade")
+	_check(blade.material_override == Fighter.RIPOSTE_GLOW, "the blade glows")
+	_check(blade.scale.x > 1.0, "the blade is thicker")
+	var bar: ProgressBar = hud.get("_riposte_bar")
+	_a.riposte_left = _a.tuning.riposte_window / 2.0
+	hud.call("refresh", _duel)
+	_check(bar.visible and absf(bar.ratio - 0.5) < 0.05, "the bar shrinks with the window")
+	_a.spend(_a.stamina)
+	hud.call("refresh", _duel)
+	_a.call("_pose", STEP)
+	_check(not label.visible and not bar.visible, "exhaustion withdraws the riposte")
+	_check(blade.material_override == null and blade.scale == Vector3.ONE, "the glow clears")
+
+
+func _test_tuning_panel() -> void:
+	# A throwaway resource, so saving does not touch the game's files.
+	var scratch: Tuning = Tuning.new()
+	var path: String = "user://tuning_panel_test.tres"
+	# A file left by an earlier run must not pass for a fresh save.
+	DirAccess.remove_absolute(path)
+	scratch.take_over_path(path)
+	var panel: TuningPanel = TuningPanel.new()
+	root.add_child(panel)
+	panel.build([scratch] as Array[Resource])
+	var status: Label = panel.get("_status")
+
+	var sliders: Array[Node] = panel.find_children("*", "HSlider", true, false)
+	var hidden: int = 0
+	for slider: HSlider in sliders:
+		if not (slider.get_parent() as Control).visible:
+			hidden += 1
+	_check(sliders.size() > 0 and hidden == sliders.size(), "every slider is in a closed category")
+
+	_check(
+		not panel.find_children("*", "Button", true, false).any(
+			func(b: Button) -> bool: return b.text == "+ Resource"
+		),
+		"no empty engine category"
+	)
+
+	var toggle: Button
+	var save: Button
+	for button: Button in panel.find_children("*", "Button", true, false):
+		if button.text == "+ Camera":
+			toggle = button
+		elif button.text == "Save to files":
+			save = button
+	toggle.button_pressed = true
+	var section: Control = toggle.get_parent().get_child(toggle.get_index() + 1)
+	_check(section.visible and toggle.text == "- Camera", "a category opens")
+	(section.get_child(1) as HSlider).value = 5.0
+	_check(status.text == "Unsaved changes", "a change is flagged: " + status.text)
+	save.pressed.emit()
+	_check(status.text.begins_with("Saved at "), "saving says so: " + status.text)
+	var saved: Tuning = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
+	_check(saved != null and saved.camera_distance == 5.0, "the file holds the new value")
+	panel.free()
+
+
+## Degrees the blade moves over the `span` seconds that end at `time`.
+func _blade_travel(time: float, span: float) -> float:
+	return _blade_angle(time) - _blade_angle(time - span)
+
+
+## Where the blade points: the hand's angle plus the wrist's whip.
+func _blade_angle(time: float) -> float:
+	_a.attack.time = time
+	return (_a.call("_swing_pose") as Vector2).x + (_a.call("_whip") as float)

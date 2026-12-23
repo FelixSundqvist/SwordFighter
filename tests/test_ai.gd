@@ -1,0 +1,187 @@
+extends "res://tests/duel_test.gd"
+## The computer opponent.
+
+
+func _tests() -> void:
+	var t: Tuning = _a.tuning
+	_fresh()
+	var ai: AiController = AiController.new(1)
+	ai.mode = AiController.Mode.ATTACK_ONLY
+	_a.clock = 0.0
+	_b.clock = 0.0
+	for i: int in roundi((t.ai_wait - 0.1) / STEP):
+		ai.drive(_b, _a, STEP)
+		_b.tick(STEP)
+		_check(_b.state != _b.attack, "opponent holds back at round start")
+
+	t.ai_defend_chance = 1.0
+	var results: Dictionary = _swing_at_ai(AiController.new(2), -0.7)
+	var parries: int = results.get(&"parried", 0)
+	var blocks: int = results.get(&"blocked", 0)
+	_check(parries > 5 and blocks > parries, "opponent parries some blocks, not most: %s" % results)
+
+	_test_ai_cannot_dodge()
+	_test_punish()
+	_test_ai_chain()
+	_test_riposte_mode()
+	_test_shield_parry_rate()
+
+
+func _test_ai_cannot_dodge() -> void:
+	var t: Tuning = _a.tuning
+	var share: float = t.ai_dodge_share
+	var chance: float = t.ai_parry_chance
+	var defend: float = t.ai_defend_chance
+	t.ai_dodge_share = 1.0
+	t.ai_parry_chance = 0.0
+	t.ai_defend_chance = 1.0
+	_fresh()
+	_b.dodge_ready_at = 100.0
+	var defender: AiController = AiController.new(4)
+	_a.press(&"heavy")
+	for frame: int in 30:
+		defender.drive(_b, _a, STEP)
+		_a.tick(STEP)
+		_b.tick(STEP)
+	_check(_b.state == _b.block, "blocks when it cannot dodge")
+	t.ai_dodge_share = share
+	t.ai_parry_chance = chance
+	t.ai_defend_chance = defend
+
+
+func _test_punish() -> void:
+	for case: Array in [["stagger", 1.0, true], ["exhausted", 1.0, true], ["stagger", 0.5, false]]:
+		_fresh()
+		var opening: float = case[1]
+		if case[0] == "stagger":
+			_a.stun(opening)
+		else:
+			_a.exhaustion = opening
+			_a.change(_a.idle)
+		var punisher: AiController = AiController.new(5)
+		# Long enough to react, well inside the usual waiting time.
+		for frame: int in roundi((_b.tuning.ai_reaction + 0.05) / STEP):
+			punisher.drive(_b, _a, STEP)
+			_a.tick(STEP)
+			_b.tick(STEP)
+		var heavy: bool = case[2]
+		_check(
+			_b.state == _b.attack and _b.attack.heavy == heavy,
+			"opponent punishes %s of %.1fs" % [case[0], opening]
+		)
+
+
+func _test_ai_chain() -> void:
+	var share: float = _b.tuning.ai_chain_share
+	_b.tuning.ai_chain_share = 1.0
+	_fresh()
+	_swing(_b)
+	_b.attack.landed = true
+	AiController.new(3).drive(_b, _a, STEP)
+	_check(_b.buffered == &"light", "the opponent follows up a landed swing")
+	_b.tuning.ai_chain_share = share
+
+	_fresh()
+	_b.block_held = true
+	_swing(_a)
+	_a.attack.chained = true
+	_a.attack.time = 0.0
+	var guard: AiController = AiController.new(3)
+	guard.drive(_b, _a, STEP)
+	_check(_b.block_held, "the opponent keeps its guard up into a chain")
+
+
+## The practice mode, played through the duel: get parried, then countered.
+func _test_riposte_mode() -> void:
+	var ai: AiController = _duel.get("ai")
+	var hud: Node = _duel.get_node("Hud")
+	var label: Label = hud.get("_riposte")
+	var camera: DuelCamera = _duel.get_node("Camera")
+	var sounds: Array[String] = []
+	var record: Callable = func(sound: String) -> void: sounds.append(sound)
+	_duel.connect("sound_played", record)
+	ai.mode = AiController.Mode.RIPOSTE
+	# Only the mode may cause the counter, and any dodge roll would show.
+	var tuning: Tuning = _b.tuning
+	var riposte_share: float = tuning.ai_riposte_share
+	var dodge_share: float = tuning.ai_dodge_share
+	tuning.ai_riposte_share = 0.0
+	tuning.ai_dodge_share = 1.0
+	tuning.ai_defend_chance = 1.0
+
+	_fresh()
+	for i: int in 300:
+		_duel.call("_physics_process", STEP)
+	_check(not sounds.has("Swing"), "riposte mode never attacks first")
+
+	for heavy: bool in [false, true, false]:
+		_fresh()
+		sounds.clear()
+		camera._process(1.0)
+		_a.press(&"heavy" if heavy else &"light")
+		var announced: bool = false
+		var glowed: bool = false
+		var froze: float = 0.0
+		var shook: float = 0.0
+		for i: int in 240:
+			_duel.call("_physics_process", STEP)
+			shook = maxf(shook, camera.get("_shake_strength") if sounds.has("RiposteHit") else 0.0)
+			if _b.state == _b.attack and _b.attack.riposte:
+				hud.call("refresh", _duel)
+				_b.call("_pose", STEP)
+				announced = announced or label.text == "OPPONENT RIPOSTE!"
+				var blade: MeshInstance3D = _b.get_node("SwordPivot/Wrist/Blade")
+				glowed = glowed or blade.material_override == Fighter.RIPOSTE_GLOW
+				froze = maxf(froze, _duel.get("hit_stop_left"))
+		_check(sounds.has("Parried"), "riposte mode parries, heavy %s" % heavy)
+		_check(announced and glowed, "the counter is announced and glows")
+		_check(sounds.has("RiposteSwing") and sounds.has("RiposteHit"), "the counter has sounds")
+		_check(froze == _a.tuning.riposte_hit_stop, "a landed riposte freezes longest: %f" % froze)
+		_check(shook == tuning.riposte_shake, "a riposte shakes hardest: %f" % shook)
+
+	tuning.ai_riposte_share = riposte_share
+	tuning.ai_dodge_share = dodge_share
+
+	# The player's own counter is named differently.
+	_fresh()
+	_a.riposte_left = tuning.riposte_window
+	_a.press(&"light")
+	_tick(STEP)
+	hud.call("refresh", _duel)
+	_check(label.text == "COUNTER!", "your counter is named: " + label.text)
+
+	ai.mode = AiController.Mode.NORMAL
+	_duel.disconnect("sound_played", record)
+
+
+func _test_shield_parry_rate() -> void:
+	(_duel.get("ai") as AiController).mode = AiController.Mode.NORMAL
+	_duel.call("toggle_loadout", _b)
+	_check(_b.loadout.has_shield, "testing the shield")
+	_a.tuning.ai_defend_chance = 1.0
+	# A slow reaction puts a plain block inside the shield's parry window.
+	_a.tuning.ai_reaction = 0.3
+	# Far enough that the AI walks in and reacts late.
+	var results: Dictionary = _swing_at_ai(AiController.new(3), -1.45)
+	var parries: int = results.get(&"parried", 0)
+	var blocks: int = results.get(&"blocked", 0)
+	_check(parries > 5 and blocks > parries, "shield opponent parries only some: %s" % results)
+
+
+## Outcomes of 100 light swings against the AI standing at `distance_z`.
+func _swing_at_ai(defender: AiController, distance_z: float) -> Dictionary:
+	var results: Dictionary = {}
+	for i: int in 100:
+		_fresh()
+		_b.position.z = distance_z
+		_a.press(&"light")
+		for frame: int in 60:
+			defender.drive(_b, _a, STEP)
+			_a.tick(STEP)
+			_b.tick(STEP)
+			if _a.can_hit(_b):
+				var result: StringName = _b.receive_hit(_a, false)
+				results[result] = results.get(result, 0) + 1
+				_a.attack.has_hit = result != &"dodged"
+				break
+	return results
