@@ -19,6 +19,7 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
   Needs `uv tool install 'gdtoolkit==4.*'`; fix formatting with `gdformat <file>`.
 - After a visual change, take a screenshot and look at it (opens a window briefly, 120 physics frames = 1 s):
   `godot --path . --script res://tools/screenshot.gd -- build/shot.png [frames] [panel]`
+- Start a chosen fight (also works after the screenshot arguments): `godot --path . -- --opponent=riposte --you=shield --them=sword --distance=2 --seed=7`
 
 ## Folder structure
 ```

@@ -134,6 +134,7 @@ func _tests() -> void:
 	_test_exhaustion()
 	_test_real_hits()
 	await _test_paused_input()
+	_test_start_options()
 
 
 func _test_holding_block() -> void:
@@ -521,3 +522,39 @@ func _parry() -> void:
 	_tick(STEP)
 	_check(_b.receive_hit(_a, false) == &"parried", "set-up parry")
 	_b.block_held = false
+
+
+func _test_start_options() -> void:
+	var ai: AiController = _duel.get("ai")
+	var spawn: Vector3 = _duel.get("spawn")
+	_duel.call("apply_options", PackedStringArray(["build/shot.png", "60"]))
+	_check(_duel.get("spawn") == spawn and spawn.z == 3.0, "default distance is unchanged")
+	var sword: Loadout = _a.loadout
+
+	var good: PackedStringArray = [
+		"--opponent=attack_only", "--you=shield", "--them=sword", "--distance=2", "--seed=7"
+	]
+	_check((_duel.call("apply_options", good) as PackedStringArray).is_empty(), "options accepted")
+	var bad: PackedStringArray = [
+		"--opponent=bogus",
+		"--you=axe",
+		"--them",
+		"--distance=0.5",
+		"--distance=50",
+		"--distance=nan",
+		"--seed=1.5",
+		"--speed=2",
+	]
+	var problems: PackedStringArray = _duel.call("apply_options", bad)
+	_check(problems.size() == bad.size(), "every bad option is reported: %s" % problems)
+	# Applied by the good set and untouched by the bad one.
+	_duel.call("restart")
+	_check(ai.mode == AiController.Mode.ATTACK_ONLY and ai.rng.seed == 7, "mode and seed apply")
+	_check(_a.loadout.has_shield and not _b.loadout.has_shield, "loadouts apply")
+	_check(_a.position.distance_to(_b.position) == 2.0, "distance applies after a restart")
+
+	ai.mode = AiController.Mode.NORMAL
+	ai.rng.seed = 1
+	_a.loadout = sword
+	_b.loadout = sword
+	_duel.set("spawn", spawn)

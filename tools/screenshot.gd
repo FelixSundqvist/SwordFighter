@@ -1,6 +1,6 @@
 extends SceneTree
 ## Runs the duel briefly with debug views on and saves a picture.
-## godot --path . --script res://tools/screenshot.gd -- <file.png> [frames] [panel]
+## godot --path . --script res://tools/screenshot.gd -- <file.png> [frames] [panel] [start options]
 
 
 func _initialize() -> void:
@@ -8,7 +8,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var args: PackedStringArray = OS.get_cmdline_user_args()
+	# The duel reads the "--" start options itself.
+	var args: Array = Array(OS.get_cmdline_user_args()).filter(
+		func(arg: String) -> bool: return not arg.begins_with("--")
+	)
 	var duel: Node = (load("res://duel/duel.tscn") as PackedScene).instantiate()
 	root.add_child(duel)
 	(duel.get_node("Hud") as Hud).show_debug = true

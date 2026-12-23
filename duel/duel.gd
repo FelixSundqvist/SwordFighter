@@ -6,6 +6,9 @@ signal sound_played(sound: String)
 const WINS_NEEDED: int = 2
 const SPAWN: Vector3 = Vector3(0.0, 0.0, 3.0)
 const AI_SEED: int = 1
+## Range for --distance: fighters apart, and both inside the 20 m arena.
+const MIN_DISTANCE: float = 1.0
+const MAX_DISTANCE: float = 19.0
 const SWORD: Loadout = preload("res://fighter/loadouts/sword_only.tres")
 const SHIELD: Loadout = preload("res://fighter/loadouts/sword_shield.tres")
 
@@ -15,6 +18,8 @@ var paused: bool = false
 var step_once: bool = false
 var hit_stop_left: float = 0.0
 var ai: AiController = AiController.new(AI_SEED)
+## Where the player starts each round; the opponent starts opposite.
+var spawn: Vector3 = SPAWN
 
 @onready var player: Fighter = $Player
 @onready var enemy: Fighter = $Enemy
@@ -27,6 +32,8 @@ func _ready() -> void:
 	player.opponent = enemy
 	enemy.opponent = player
 	panel.build([player.tuning, SWORD, SHIELD] as Array[Resource])
+	for problem: String in apply_options(OS.get_cmdline_user_args()):
+		push_error(problem)
 	_new_round()
 	camera.follow(player, enemy, 1.0)
 
@@ -34,9 +41,58 @@ func _ready() -> void:
 func _new_round() -> void:
 	round_over_for = -1.0
 	hit_stop_left = 0.0
-	player.reset(SPAWN)
-	enemy.reset(-SPAWN)
+	player.reset(spawn)
+	enemy.reset(-spawn)
 	hud.message = ""
+
+
+## Applies start options such as --opponent=riposte and returns what was wrong with them.
+## A bad setting is left as it was. Arguments without "--" belong to someone else.
+func apply_options(args: PackedStringArray) -> PackedStringArray:
+	var problems: PackedStringArray = []
+	var modes: Array = AiController.Mode.keys().map(func(k: String) -> String: return k.to_lower())
+	var loadouts: Dictionary[String, Loadout] = {"sword": SWORD, "shield": SHIELD}
+	for arg: String in args:
+		if not arg.begins_with("--"):
+			continue
+		var option: String = arg.get_slice("=", 0)
+		var value: String = arg.trim_prefix(option).trim_prefix("=")
+		var accepted: String = ""
+		match option:
+			"--opponent":
+				if value in modes:
+					ai.mode = modes.find(value) as AiController.Mode
+				else:
+					accepted = ", ".join(modes)
+			"--you", "--them":
+				if value in loadouts:
+					(player if option == "--you" else enemy).loadout = loadouts[value]
+				else:
+					accepted = ", ".join(loadouts.keys())
+			"--distance":
+				var metres: float = value.to_float()
+				if value.is_valid_float() and metres >= MIN_DISTANCE and metres <= MAX_DISTANCE:
+					spawn = Vector3(0.0, 0.0, metres / 2.0)
+				else:
+					accepted = "a number from %.0f to %.0f" % [MIN_DISTANCE, MAX_DISTANCE]
+			"--seed":
+				if value.is_valid_int():
+					ai.rng.seed = value.to_int()
+				else:
+					accepted = "a whole number"
+			_:
+				(
+					problems
+					. append(
+						(
+							"unknown option %s, expected --opponent, --you, --them, --distance or --seed"
+							% arg
+						)
+					)
+				)
+		if accepted != "":
+			problems.append("bad %s, expected %s" % [arg, accepted])
+	return problems
 
 
 func restart() -> void:
