@@ -18,6 +18,10 @@ extends Resource
 @export var hit_stagger: float = 0.35
 ## Both fighters freeze this long when a blow lands, is blocked or is parried.
 @export var hit_stop: float = 0.04
+## A heavy strike or guard break freezes longer and shakes the camera (strength in metres).
+@export var heavy_hit_stop: float = 0.11
+@export var heavy_shake: float = 0.12
+@export var shake_time: float = 0.25
 ## Degrees the attacker's blade is knocked back by a block, and by a parry.
 @export var block_bounce: float = 55.0
 @export var parry_bounce: float = 125.0
