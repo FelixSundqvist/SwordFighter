@@ -23,3 +23,5 @@ Format: decision, then reason and rejected options where they were given.
 - **Lock-on camera by default,** free camera also available.
 - **Keyboard and gamepad both supported.**
 - **First arena built with the starting stamina rules,** sword only. Shield comes after the fight feels right.
+- **Opponent waits between attacks,** so the player has time to act.
+- **Swing and dodge follow curves:** a build-up, a fast action, a soft finish. Constant speed felt off.
