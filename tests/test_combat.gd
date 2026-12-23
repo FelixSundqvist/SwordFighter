@@ -185,6 +185,7 @@ func _run() -> void:
 	_test_guard_break_recovery()
 	_test_ai_cannot_dodge()
 	_test_slider_range()
+	_test_snap()
 	_test_chip()
 	_test_blocking_rules()
 	_test_exhaustion()
@@ -396,3 +397,26 @@ func _test_slider_range() -> void:
 	var sliders: Array[Node] = panel.find_children("*", "HSlider", true, false)
 	_check((sliders[0] as HSlider).max_value >= 4.5, "a low saved value keeps the slider range")
 	panel.free()
+
+
+## Degrees the blade moves over the `span` seconds that end at `time`.
+func _blade_travel(time: float, span: float) -> float:
+	_a.attack.time = time
+	var to: float = (_a.call("_swing_pose") as Vector2).x
+	_a.attack.time = time - span
+	return to - (_a.call("_swing_pose") as Vector2).x
+
+
+func _test_snap() -> void:
+	_fresh()
+	_a.press(&"light")
+	_tick(STEP)
+	var w: Loadout = _a.loadout
+	var hit: float = w.light_windup
+	var snap: float = _blade_travel(hit - 0.001, w.snap_time * 0.9)
+	var swing: float = _blade_travel(hit - w.snap_time, w.snap_time * 0.9)
+	_check(snap > swing * 2.0, "the blade snaps into the hit")
+	_a.attack.time = hit
+	_check(
+		absf((_a.call("_swing_pose") as Vector2).x) < 1.0, "the hit lands as the blade is in front"
+	)
