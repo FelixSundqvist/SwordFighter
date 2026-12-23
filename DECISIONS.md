@@ -22,3 +22,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Walled arena.** Ring-outs not for now.
 - **Lock-on camera by default,** free camera also available.
 - **Keyboard and gamepad both supported.**
+- **First arena built with the starting stamina rules,** sword only. Shield comes after the fight feels right.
