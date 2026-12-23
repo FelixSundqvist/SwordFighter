@@ -1,0 +1,68 @@
+class_name Hud
+extends CanvasLayer
+## Health and stamina bars, round score, messages and the debug overlay.
+
+const HELP: String = "WASD move  J/click light  K/right click heavy  L/Shift block  Space dodge  Q lock\n1 overlay  2 hitboxes  3 sliders  4 opponent mode  P pause  I step  O slow-mo  R restart"
+
+var message: String = ""
+var show_debug: bool = false
+
+var _bars: Array[ProgressBar] = []
+var _score: Label
+var _message: Label
+var _debug: Label
+
+
+func _ready() -> void:
+	for side: int in 2:
+		var x: float = 20.0 if side == 0 else 832.0
+		_bars.append(_bar(Vector2(x, 20.0), Color.FIREBRICK))
+		_bars.append(_bar(Vector2(x, 44.0), Color.SEA_GREEN))
+	_score = _label(Vector2(540.0, 20.0))
+	_message = _label(Vector2(440.0, 180.0))
+	_message.add_theme_font_size_override("font_size", 28)
+	_debug = _label(Vector2(20.0, 80.0))
+	_label(Vector2(20.0, 596.0)).text = HELP
+
+
+func _bar(at: Vector2, fill: Color) -> ProgressBar:
+	var bar: ProgressBar = ProgressBar.new()
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = fill
+	bar.add_theme_stylebox_override("fill", style)
+	bar.show_percentage = false
+	bar.position = at
+	bar.size = Vector2(300.0, 18.0)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bar)
+	return bar
+
+
+func _label(at: Vector2) -> Label:
+	var label: Label = Label.new()
+	label.position = at
+	add_child(label)
+	return label
+
+
+func refresh(duel: Node) -> void:
+	var fighters: Array[Fighter] = [duel.get("player") as Fighter, duel.get("enemy") as Fighter]
+	for i: int in 2:
+		var f: Fighter = fighters[i]
+		_bars[i * 2].max_value = f.tuning.max_health
+		_bars[i * 2].value = f.health
+		_bars[i * 2 + 1].max_value = f.tuning.max_stamina
+		_bars[i * 2 + 1].value = f.stamina
+	var wins: Array = duel.get("wins")
+	_score.text = "You %d : %d Opponent" % [wins[0], wins[1]]
+	_message.text = message
+	_debug.visible = show_debug
+	if not show_debug:
+		return
+	var ai: AiController = duel.get("ai")
+	var lines: PackedStringArray = []
+	for f: Fighter in fighters:
+		lines.append("%s: %s %s | hp %.0f st %.0f" % [f.name, f.state_name(), f.state.info(), f.health, f.stamina])
+	lines.append("opponent: %s  seed %d" % [AiController.Mode.keys()[ai.mode], ai.rng.seed])
+	lines.append("paused: %s  speed x%.2f  fps %d" % [duel.get("paused"), Engine.time_scale, Engine.get_frames_per_second()])
+	_debug.text = "\n".join(lines)
