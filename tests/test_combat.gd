@@ -10,6 +10,7 @@ func _tests() -> void:
 	_check(_a.can_hit(_b), "active swing reaches an opponent in range")
 	_check(_b.receive_hit(_a, false) == &"hit", "unguarded hit")
 	_check(_b.health == t.max_health - w.light_damage, "hit damage")
+	_check(w.light_block_drain < w.light_cost, "blocking a light hit costs less than attacking")
 
 	_fresh()
 	_b.block_held = true

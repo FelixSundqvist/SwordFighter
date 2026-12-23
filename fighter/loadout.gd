@@ -16,7 +16,7 @@ extends Resource
 @export var light_recovery: float = 0.25
 @export var light_damage: float = 15.0
 @export var light_cost: float = 10.0
-@export var light_block_drain: float = 10.0
+@export var light_block_drain: float = 8.0
 ## Wind-up of the second swing in a light chain.
 @export var chain_windup: float = 0.28
 ## Wind-up of the counter after a parry.
