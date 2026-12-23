@@ -57,3 +57,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Riposte window is 1 s, was 0.5 s,** which was too short to react to.
 - **The riposte has its own look, sound and impact,** because nobody could tell when one happened. A riposte practice mode for the opponent makes it testable from the receiving end.
 - **A short delay before a parried fighter can dodge** (0.35 s). Dodging out of a riposte is good, but was available at once.
+- **Sliders sit in categories that start closed, and saving is confirmed,** because one long list was hard to search and saving gave no sign.

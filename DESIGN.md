@@ -60,7 +60,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - Only a fresh press of block can parry. Holding it through an attack or dodge does not, and tapping repeatedly does not re-arm it.
 
 ## Debug tools (debug builds only)
-Keys 1 overlay, 2 hitboxes, 3 tuning sliders, 4 opponent mode (normal, idle, attack only, block only, riposte: never attacks first, parries and counters), 5 your loadout, 6 opponent loadout, P pause, I step, O slow motion. State changes and hits are printed to the output log.
+Keys 1 overlay, 2 hitboxes, 3 tuning sliders (in categories that open on click; a message confirms saving), 4 opponent mode (normal, idle, attack only, block only, riposte: never attacks first, parries and counters), 5 your loadout, 6 opponent loadout, P pause, I step, O slow motion. State changes and hits are printed to the output log.
 
 ## Proposed, not decided
 - Start as 1v1.
