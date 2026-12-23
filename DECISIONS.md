@@ -48,3 +48,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Darker blue sky** fading to light, replacing the light blue.
 - **Heavy strikes hit harder to the eye:** longer freeze and camera shake, for guard breaks too. No knockback, which would change spacing.
 - **Fast and flowing, with longer exchanges,** rather than slow duels decided by two or three mistakes. Current numbers are not yet tuned for this.
+- **First tuning for the faster pace (trial):** more health (100 to 150), shorter recoveries, stagger and freezes, cheaper attacks, and an opponent that waits less. Wind-ups unchanged.
