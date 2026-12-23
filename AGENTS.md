@@ -1,6 +1,6 @@
 # Melee duel prototype
 
-Godot 4.8, GDScript. Read DESIGN.md first. On each new decision, update DESIGN.md and add an entry to DECISIONS.md.
+Godot 4.8, GDScript. Read DESIGN.md first. When a decision is kept, update DESIGN.md and add an entry to DECISIONS.md.
 Read DECISIONS.md before changing something already settled.
 PLAN.md holds what is next: read it before starting work, and update it when work is done, added or dropped.
 
@@ -17,12 +17,12 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - Make behaviour visible: show new fighter state in the debug overlay, `push_error` on impossible states, seed randomness so a fight can be replayed.
 - Run `tools/check.sh` before saying a change works. It does not test how the game feels.
   Needs `uv tool install 'gdtoolkit==4.*'`; fix formatting with `gdformat <file>`.
-- After a visual change, take a screenshot and look at it (opens a window briefly, 120 physics frames = 1 s):
+- To check a visual change (step 3 of Playtest first), take a screenshot and look at it (opens a window briefly, 120 physics frames = 1 s):
   `godot --path . --script res://tools/screenshot.gd -- build/shot.png [frames] [panel]`
 - Start a chosen fight (also works after the screenshot arguments): `godot --path . -- --opponent=riposte --you=shield --them=sword --distance=2 --seed=7`
-- After changing swing motion, hit, block or parry, capture one swing and look at it (opens a window; `light`, `heavy` or `leap`, then start options):
+- To check swing motion, hit, block or parry (step 3), capture one swing and look at it (opens a window; `light`, `heavy` or `leap`, then start options):
   `godot --path . --fixed-fps 120 --script res://tools/capture_swing.gd -- build/swing.png light --opponent=block_only`
-- After changing combat numbers or AI, look for lopsided results with computer against computer (start options work; 200 duels by default). It does not judge feel:
+- To check combat numbers or AI (step 3), look for lopsided results with computer against computer (start options work; 200 duels by default). It does not judge feel:
   `godot --headless --path . --script res://tools/balance.gd -- [duels] --you=shield --them=sword`
 
 ## Sources of truth
@@ -60,11 +60,17 @@ tools/            check script, screenshot, swing capture and balance scripts, g
 - Loadouts are data files, not copies of the fighter code.
 - Create a folder when its first file needs it.
 
+## Playtest first
+The user judges changes by playing, so get each one to them quickly.
+1. Build the smallest version that can be played, run `tools/check.sh`, and hand over the start command with a line or two on what to try.
+   No screenshots, swing captures, balance runs, simulations or review yet, unless something looks broken or the user asks.
+2. Adjust from what they say, the same quick way.
+3. When they want to keep it: add the missing tests, update DESIGN.md, DECISIONS.md and PLAN.md, look at visual changes, then commit.
+
 ## Review
-Before reporting a feature as done, have a fresh agent (no prior context) review its diff against
-CODING_STANDARDS.md and DESIGN.md, then fix or report what it finds.
-The review also checks that the DESIGN.md rules the change touches still hold, `(not built)` markers are current,
-and finished items are gone from PLAN.md.
+A fresh agent (no prior context) reviews only a finished larger feature, once, at step 3, or when the user asks. Not tuning, small changes or fixes.
+It checks the diff against CODING_STANDARDS.md and DESIGN.md: the rules the change touches still hold, `(not built)` markers are current,
+and finished items are gone from PLAN.md. Fix or report what it finds.
 
 ## Commits
 - Semantic commits: `type(scope): summary` (feat, fix, docs, chore, refactor, test).

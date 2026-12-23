@@ -81,3 +81,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Jump and attack pressed together are one leap,** in either order. Only one press was remembered, so pressing both lost one of them. The leap's wind-up is 0.5 s (was 0.45), as the pause between the two presses is gone.
 - **A dodge can be cut short by a jump** after its invulnerability, so dodging back and leaping in is one motion.
 - **A leap that lands clean recovers in 0.1 s** (was 0.6), as the reward for a risky move: you act before the target does. Blocked and missed leaps stay long.
+- **Playtest first.** Changes go to the user after the quick checks; tests, documents and captures wait until a change is kept, and a review happens once per larger feature. Replaces a review before every feature is reported. The old way took too long to get to playing.
