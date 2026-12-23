@@ -82,3 +82,4 @@ Format: decision, then reason and rejected options where they were given.
 - **A dodge can be cut short by a jump** after its invulnerability, so dodging back and leaping in is one motion.
 - **A leap that lands clean recovers in 0.1 s** (was 0.6), as the reward for a risky move: you act before the target does. Blocked and missed leaps stay long.
 - **Playtest first.** Changes go to the user after the quick checks; tests, documents and captures wait until a change is kept, and a review happens once per larger feature. Replaces a review before every feature is reported. The old way took too long to get to playing.
+- **State words, state colours and blow results** stand in for animations, sounds and effects while prototyping. Colours are grouped by meaning (threat, protected, open, counter), not one per state.

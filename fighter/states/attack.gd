@@ -125,6 +125,7 @@ func tick(delta: float) -> void:
 			return
 		if not has_hit and not _whiff_applied:
 			_whiff_applied = true
+			fighter.show_event("MISSED", Color.LIGHT_GRAY)
 			var weapon: Loadout = fighter.loadout
 			extra_recovery += weapon.leap_whiff_recovery if leap else weapon.whiff_recovery
 		if left() <= 0.0:

@@ -35,6 +35,7 @@ var spawn: Vector3 = SPAWN
 func _ready() -> void:
 	player.opponent = enemy
 	enemy.opponent = player
+	player.label_height = 0.5
 	panel.build([player.tuning, SWORD, SHIELD] as Array[Resource])
 	for problem: String in apply_options(OS.get_cmdline_user_args()):
 		push_error(problem)
@@ -158,7 +159,9 @@ func _resolve_hits() -> void:
 			swings.append([attacker, attacker.attack.heavy])
 	for swing: Array in swings:
 		var attacker: Fighter = swing[0]
+		var health: float = attacker.opponent.health
 		var result: StringName = attacker.opponent.receive_hit(attacker, swing[1])
+		_show_result(attacker, result, health - attacker.opponent.health)
 		blow_resolved.emit(attacker, result)
 		if result != &"dodged":
 			attacker.attack.has_hit = true
@@ -175,6 +178,22 @@ func _resolve_hits() -> void:
 				)
 			var note: String = " while open" if attacker.attack.opened else ""
 			print("%s -> %s: %s%s" % [attacker.name, attacker.opponent.name, result, note])
+
+
+func _show_result(attacker: Fighter, result: StringName, damage: float) -> void:
+	var target: Fighter = attacker.opponent
+	match result:
+		&"hit":
+			var open: String = "OPEN! " if attacker.attack.opened else ""
+			target.show_event("%s-%.0f" % [open, damage], Color.RED)
+		&"blocked":
+			target.show_event("BLOCKED -%.0f" % damage, Color.LIGHT_GRAY)
+		&"guard_break":
+			target.show_event("GUARD BROKEN -%.0f" % damage, Color.RED)
+		&"parried":
+			target.show_event("PARRY!", Color.GOLD)
+		&"dodged":
+			target.show_event("DODGED", Color.CYAN)
 
 
 ## How hard a landed blow is felt.

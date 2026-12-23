@@ -129,6 +129,7 @@ func _tests() -> void:
 	_test_riposte()
 	_test_blocked_cost()
 	await _test_leap()
+	_test_state_look()
 	_test_parried_dodge()
 	_test_stale_bounce()
 	_test_chip()
@@ -780,3 +781,27 @@ func _test_leap() -> void:
 	)
 	_check(absf(4.0 - _a.position.z - w.leap_distance) < 0.05, "leaps forward: %s" % _a.position)
 	_check(absf(_a.position.x) < 0.01, "a leap does not follow a sidestep")
+
+
+func _test_state_look() -> void:
+	_fresh()
+	_check(StateLook.word(_a) == "", "no word when idle")
+	var seen: Array[String] = []
+	for press: String in ["light", "heavy", "block", "dodge", "jump"]:
+		_fresh()
+		_a.press(StringName(press))
+		_a.block_held = press == "block"
+		for i: int in roundi(1.5 / STEP):
+			_tick(STEP)
+			var word: String = StateLook.word(_a)
+			if word != "" and word not in seen:
+				seen.append(word)
+				_check(StateLook.COLORS.has(word), "has a colour: " + word)
+	for word: String in [
+		"LIGHT", "HEAVY", "STRIKE", "RECOVERING", "PARRY", "BLOCK", "DODGE", "JUMP"
+	]:
+		_check(word in seen, "shown: " + word)
+	_fresh()
+	_a.stun(1.0)
+	_a.stagger.escapable = true
+	_check(StateLook.word(_a) == "PARRIED", "being parried has its own word")

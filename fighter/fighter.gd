@@ -26,6 +26,8 @@ var riposte_left: float = 0.0
 var exhaustion: float = 0.0
 var block_released_at: float = -100.0
 var show_hitbox: bool = false
+## Where the state word floats. Low for the player, whose head is in front of the opponent.
+var label_height: float = 2.3
 ## How far this blade was knocked back off the other fighter's guard, in degrees.
 var bounce: float = 0.0
 ## Where and when a blocked blade met the guard.
@@ -45,6 +47,9 @@ var state: FighterState = idle
 
 var _buffer_left: float = 0.0
 var _regen_wait: float = 0.0
+var _word: Label3D
+var _event: Label3D
+var _event_left: float = 0.0
 var _lift: float = 0.0
 var _sunk: float = 0.0
 var _material: StandardMaterial3D = StandardMaterial3D.new()
@@ -62,6 +67,8 @@ func _ready() -> void:
 	for s: FighterState in [idle, block, attack, dodge, jump, stagger, dead, exhausted]:
 		s.fighter = self
 	_body.material_override = _material
+	_word = _floating_label(64)
+	_event = _floating_label(80)
 	health = tuning.max_health
 	stamina = tuning.max_stamina
 
@@ -306,8 +313,39 @@ func bounce_off(degrees: float) -> void:
 	bounce = degrees
 
 
+func _floating_label(font_size: int) -> Label3D:
+	var label: Label3D = Label3D.new()
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.font_size = font_size
+	label.outline_size = 20
+	label.visible = OS.is_debug_build()
+	add_child(label)
+	return label
+
+
+## Shows what just happened to this fighter, briefly.
+func show_event(text: String, tint: Color) -> void:
+	_event.text = text
+	_event.modulate = tint
+	_event_left = 0.9
+
+
+func _draw_labels(delta: float) -> void:
+	var word: String = StateLook.word(self)
+	_word.text = word
+	_word.modulate = StateLook.COLORS.get(word, Color.WHITE)
+	_word.position.y = label_height
+	_event_left = maxf(0.0, _event_left - delta)
+	_event.modulate.a = minf(1.0, _event_left / 0.3)
+	_event.outline_modulate.a = _event.modulate.a
+	# Rises as it fades.
+	_event.position.y = label_height + 0.8 - 0.4 * _event_left
+
+
 func _process(delta: float) -> void:
 	_pose(delta)
+	_draw_labels(delta)
 	_draw_hitbox()
 
 
@@ -318,7 +356,6 @@ func _pose(delta: float) -> void:
 	if state == attack:
 		height = attack.height()
 	_lift = lerpf(_lift, height, 1.0 if state == jump else blend)
-	var tint: Color = color
 	var angle: float = -30.0
 	var lean: float = 0.0
 	var squash: float = 1.0
@@ -330,31 +367,22 @@ func _pose(delta: float) -> void:
 			squash = 1.0 - 0.4 * attack.crouch()
 		angle = pose.x
 		lean = pose.y
-		if attack.phase() == AttackState.Phase.WINDUP:
-			tint = color.lerp(Color.ORANGE if attack.heavy or attack.leap else Color.YELLOW, 0.5)
 	elif state == block:
 		angle = 80.0
-		tint = color.lerp(Color.WHITE, 0.8 if block.parry_open() else 0.3)
 	elif state == exhausted:
-		tint = color.lerp(Color.DIM_GRAY, 0.75)
 		lean = -25.0
-	elif state == stagger:
-		tint = Color.MAGENTA
-		if bounce > 0.0:
-			# Parried: the sword stays knocked away.
-			angle = -bounce
+	elif state == stagger and bounce > 0.0:
+		# Parried: the sword stays knocked away.
+		angle = -bounce
 	elif state == dodge:
 		squash = 1.0 - 0.25 * sin(dodge.travelled() * PI)
-		if dodge.invulnerable():
-			tint = color.lerp(Color.CYAN, 0.7)
 	# Gold from the moment a riposte is ready until the counter is over.
 	var gold: bool = riposte_left > 0.0 or (state == attack and attack.riposte)
-	if gold:
-		tint = color.lerp(Color.GOLD, 0.9)
 	_blade.material_override = RIPOSTE_GLOW if gold else null
 	# A thicker blade reads from behind, where the colour alone was missed.
 	_blade.scale = Vector3(2.5, 2.5, 1.0) if gold else Vector3.ONE
-	_material.albedo_color = tint
+	# Nearly the full colour: the word above says who does what.
+	_material.albedo_color = color.lerp(StateLook.COLORS.get(StateLook.word(self), color), 0.85)
 	_shield.visible = loadout.has_shield and state != dead
 	# Held at the left side, brought to the front while blocking.
 	_shield.position = Vector3(0.0, 1.1, -0.6) if state == block else Vector3(-0.5, 1.0, -0.2)
