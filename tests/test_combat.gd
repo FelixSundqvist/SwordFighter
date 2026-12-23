@@ -93,6 +93,20 @@ func _run() -> void:
 	_check(_a.state == _a.idle, "no attack without stamina")
 
 	_fresh()
+	_a.stamina = 1.0
+	_a.press(&"light")
+	_tick(STEP)
+	_check(_a.state == _a.attack, "the last attack still happens")
+	_tick(w.light_windup + w.light_active + w.light_recovery + w.whiff_recovery + STEP * 2.0)
+	_check(_a.state == _a.exhausted, "running out of stamina exhausts")
+	_a.press(&"dodge")
+	_a.block_held = true
+	_tick(STEP)
+	_check(_a.state == _a.exhausted, "nothing works while exhausted")
+	_tick(t.exhausted_time)
+	_check(_a.state != _a.exhausted and _a.stamina > 0.0, "exhaustion ends with some stamina back")
+
+	_fresh()
 	_b.press(&"dodge")
 	_tick(STEP)
 	_check(_b.receive_hit(_a, false) == &"dodged", "dodge is invulnerable at the start")

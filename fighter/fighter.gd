@@ -17,6 +17,8 @@ var health: float = 0.0
 var stamina: float = 0.0
 var clock: float = 0.0
 var dodge_ready_at: float = 0.0
+## Seconds of exhaustion still to serve. Being hit does not shorten it.
+var exhaustion: float = 0.0
 var block_released_at: float = -100.0
 var show_hitbox: bool = false
 
@@ -26,6 +28,7 @@ var attack: AttackState = AttackState.new()
 var dodge: DodgeState = DodgeState.new()
 var stagger: StaggerState = StaggerState.new()
 var dead: DeadState = DeadState.new()
+var exhausted: ExhaustedState = ExhaustedState.new()
 var state: FighterState = idle
 
 var _buffer_left: float = 0.0
@@ -38,7 +41,7 @@ var _material: StandardMaterial3D = StandardMaterial3D.new()
 
 
 func _ready() -> void:
-	for s: FighterState in [idle, block, attack, dodge, stagger, dead]:
+	for s: FighterState in [idle, block, attack, dodge, stagger, dead, exhausted]:
 		s.fighter = self
 	_body.material_override = _material
 	health = tuning.max_health
@@ -46,6 +49,7 @@ func _ready() -> void:
 
 
 func reset(spawn: Vector3) -> void:
+	exhaustion = 0.0
 	change(idle)
 	position = spawn
 	health = tuning.max_health
@@ -71,6 +75,9 @@ func consume() -> void:
 
 
 func change(next: FighterState) -> void:
+	# The action that used the last stamina finishes first.
+	if exhaustion > 0.0 and (next == idle or next == block):
+		next = exhausted
 	state.exit()
 	state = next
 	state.enter()
@@ -93,13 +100,15 @@ func tick(delta: float) -> void:
 
 func _regen(delta: float) -> void:
 	_regen_wait -= delta
-	if _regen_wait > 0.0 or (state != idle and state != block):
+	if _regen_wait > 0.0 or (state != idle and state != block and state != exhausted):
 		return
 	var scale_by: float = tuning.block_regen_scale if state == block else 1.0
 	stamina = minf(tuning.max_stamina, stamina + tuning.stamina_regen * scale_by * delta)
 
 
 func spend(amount: float) -> void:
+	if stamina > 0.0 and stamina <= amount:
+		exhaustion = tuning.exhausted_time
 	stamina = maxf(0.0, stamina - amount)
 	_regen_wait = tuning.regen_delay
 
@@ -167,6 +176,8 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 		attacker.attack.extra_recovery += weapon.blocked_recovery
 		result = &"blocked"
 		if stamina <= 0.0:
+			# The guard break is the punishment; no exhaustion on top.
+			exhaustion = 0.0
 			stun(tuning.guard_break_stagger)
 			result = &"guard_break"
 	else:
@@ -202,6 +213,9 @@ func _pose() -> void:
 	elif state == block:
 		angle = 80.0
 		tint = color.lerp(Color.WHITE, 0.8 if block.parry_open() else 0.3)
+	elif state == exhausted:
+		tint = color.lerp(Color.DIM_GRAY, 0.75)
+		lean = -25.0
 	elif state == stagger:
 		tint = Color.MAGENTA
 	elif state == dodge:

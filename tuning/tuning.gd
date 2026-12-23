@@ -7,6 +7,8 @@ extends Resource
 @export var stamina_regen: float = 30.0
 @export var block_regen_scale: float = 0.3
 @export var regen_delay: float = 0.5
+## Time you can do nothing after running out of stamina.
+@export var exhausted_time: float = 1.0
 @export var parry_rearm: float = 0.35
 @export var parried_stagger: float = 1.0
 @export var guard_break_stagger: float = 1.2
