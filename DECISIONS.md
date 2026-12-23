@@ -55,3 +55,4 @@ Format: decision, then reason and rejected options where they were given.
 - **A blocked attack costs the attacker double,** and a block ends the chain. Over-attacking into a guard should hurt.
 - **Loud riposte cue** (glowing blade, screen text, bell). A tint alone went unnoticed.
 - **Riposte window is 1 s, was 0.5 s,** which was too short to react to.
+- **The riposte has its own look, sound and impact,** because nobody could tell when one happened. A riposte practice mode for the opponent makes it testable from the receiving end.

@@ -24,7 +24,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - Dodge: a step with invulnerability frames; costs stamina and has a cooldown.
 - Parry: press block just before the hit lands.
 - Riposte: a light press within 1 s of a parry counters with a quicker cut. The parried fighter recovers fast enough to block it, but cannot parry it.
-- While a riposte is ready the blade glows gold, the screen says so with a shrinking bar, and a bell rings.
+- While a riposte is ready the blade glows gold, the screen says so with a shrinking bar, and a bell rings. The counter itself keeps the glow, is named on screen, has its own swing and contact sounds, and on contact, blocked or not, gets the longest freeze and shake.
 - Commitment: a swing can be cancelled only during early wind-up, by dodging or blocking.
 - Arena: octagonal, 20 m across, walled, no ring-outs.
 - Camera: locked on the opponent by default, can switch to free.
@@ -60,7 +60,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - Only a fresh press of block can parry. Holding it through an attack or dodge does not, and tapping repeatedly does not re-arm it.
 
 ## Debug tools (debug builds only)
-Keys 1 overlay, 2 hitboxes, 3 tuning sliders, 4 opponent mode (normal, idle, attack only, block only), 5 your loadout, 6 opponent loadout, P pause, I step, O slow motion. State changes and hits are printed to the output log.
+Keys 1 overlay, 2 hitboxes, 3 tuning sliders, 4 opponent mode (normal, idle, attack only, block only, riposte: never attacks first, parries and counters), 5 your loadout, 6 opponent loadout, P pause, I step, O slow motion. State changes and hits are printed to the output log.
 
 ## Proposed, not decided
 - Start as 1v1.
