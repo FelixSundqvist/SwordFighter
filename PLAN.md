@@ -4,7 +4,7 @@ What to do next, in order. The design is in DESIGN.md, the reasons in DECISIONS.
 Remove an item when it is done; git keeps the history.
 
 ## Now
-- Play the faster tuning and the light chain, and adjust. Watch whether the opponent is too aggressive.
+- Nothing agreed. The faster tuning and the light chain feel good after first play.
 
 ## Next (proposed, not yet agreed)
 1. Riposte: a fast counter after a parry.
