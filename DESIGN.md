@@ -32,11 +32,12 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 
 ## Pacing and motion
 - The opponent holds back between attacks, so the player has time to act.
+- It does not hold back when you are staggered or exhausted: it closes in and punishes.
 - Light attacks must be slow enough to react to (wind-up 0.45 s).
 - The opponent parries only some of the attacks it blocks (25%).
 - Swings and dodges are not constant speed: build-up, fast action, soft finish. The curves are tunable.
 - The blade whips: it trails behind the hand, then cracks forward into the hit.
-- Light blue gradient sky.
+- Gradient sky, dark blue above to light at the horizon.
 - A sword attack reads as wind-up, swing, then a snap right before the hit. The blade is fastest just after it.
 - A blade that meets a guard bounces back, further on a parry.
 - Sound: a swoosh per swing, and distinct sounds for a hit, block, parry and guard break.

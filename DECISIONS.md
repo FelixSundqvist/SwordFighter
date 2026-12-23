@@ -44,3 +44,5 @@ Format: decision, then reason and rejected options where they were given.
 - **Light blue gradient sky,** replacing flat grey.
 - **The first sounds are rejected.** Replacements still to be chosen.
 - **Octagonal arena, 20 m across,** replacing the 16 m square.
+- **Opponent punishes a staggered or exhausted player,** skipping its wait.
+- **Darker blue sky** fading to light, replacing the light blue.
