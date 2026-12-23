@@ -10,6 +10,8 @@ extends Resource
 ## Time you can do nothing after running out of stamina.
 @export var exhausted_time: float = 1.0
 @export var parry_rearm: float = 0.35
+## Width of the front arc a block covers.
+@export var block_arc_degrees: float = 180.0
 @export var parried_stagger: float = 1.0
 @export var guard_break_stagger: float = 1.2
 @export var hit_stagger: float = 0.35
@@ -33,5 +35,10 @@ extends Resource
 ## Share of the opponent's blocks that are timed as parries.
 @export var ai_parry_chance: float = 0.25
 @export var ai_attack_rate: float = 0.8
+@export var ai_heavy_share: float = 0.3
+## Share of the opponent's defences that are dodges.
+@export var ai_dodge_share: float = 0.25
+## When the opponent presses a parry: this share of the parry window before the hit.
+@export var ai_parry_timing: float = 0.5
 ## Seconds the opponent holds back at round start and after it swings or is staggered.
 @export var ai_wait: float = 1.3
