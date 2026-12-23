@@ -8,6 +8,24 @@ const STICK_SPEED: float = 2.5
 var yaw: float = 0.0
 var pitch: float = -0.35
 
+var _shake_strength: float = 0.0
+var _shake_time: float = 0.0
+var _shake_left: float = 0.0
+
+
+func shake(strength: float, seconds: float) -> void:
+	_shake_strength = strength
+	_shake_time = seconds
+	_shake_left = seconds
+
+
+# Runs through hit-stop, and only offsets the picture, so aiming and movement are unaffected.
+func _process(delta: float) -> void:
+	_shake_left = maxf(0.0, _shake_left - delta)
+	var amount: float = _shake_strength * _shake_left / maxf(_shake_time, 0.001)
+	h_offset = amount * sin(_shake_left * 90.0)
+	v_offset = amount * cos(_shake_left * 70.0)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
