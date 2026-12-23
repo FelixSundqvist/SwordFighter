@@ -200,8 +200,11 @@ func _run() -> void:
 	_test_riposte()
 	_test_blocked_cost()
 	_test_riposte_cue()
+	_test_riposte_mode()
 	_test_stale_bounce()
-	for sound: String in ["Swing", "Hit", "Blocked", "Parried", "GuardBreak", "Riposte"]:
+	for sound: String in [
+		"Swing", "Hit", "Blocked", "Parried", "GuardBreak", "Riposte", "RiposteSwing", "RiposteHit"
+	]:
 		var player: AudioStreamPlayer = _duel.get_node("Audio/" + sound)
 		_check((player.stream as AudioStreamRandomizer).streams_count > 0, sound + " has audio")
 	_test_chip()
@@ -803,3 +806,65 @@ func _test_blocked_cost() -> void:
 	_b.stamina = 1.0
 	_check(_b.receive_hit(_a, false) == &"guard_break", "set-up guard break")
 	_check(_a.attack.landed, "a guard break can chain")
+
+
+## The practice mode, played through the duel: get parried, then countered.
+func _test_riposte_mode() -> void:
+	var ai: AiController = _duel.get("ai")
+	var hud: Node = _duel.get_node("Hud")
+	var label: Label = hud.get("_riposte")
+	var camera: DuelCamera = _duel.get_node("Camera")
+	var sounds: Array[String] = []
+	var record: Callable = func(sound: String) -> void: sounds.append(sound)
+	_duel.connect("sound_played", record)
+	ai.mode = AiController.Mode.RIPOSTE
+	# Only the mode may cause the counter, and any dodge roll would show.
+	var tuning: Tuning = _b.tuning
+	var riposte_share: float = tuning.ai_riposte_share
+	var dodge_share: float = tuning.ai_dodge_share
+	tuning.ai_riposte_share = 0.0
+	tuning.ai_dodge_share = 1.0
+
+	_fresh()
+	for i: int in 300:
+		_duel.call("_physics_process", STEP)
+	_check(not sounds.has("Swing"), "riposte mode never attacks first")
+
+	for heavy: bool in [false, true, false]:
+		_fresh()
+		sounds.clear()
+		camera._process(1.0)
+		_a.press(&"heavy" if heavy else &"light")
+		var announced: bool = false
+		var glowed: bool = false
+		var froze: float = 0.0
+		var shook: float = 0.0
+		for i: int in 240:
+			_duel.call("_physics_process", STEP)
+			shook = maxf(shook, camera.get("_shake_strength") if sounds.has("RiposteHit") else 0.0)
+			if _b.state == _b.attack and _b.attack.riposte:
+				hud.call("refresh", _duel)
+				_b.call("_pose", STEP)
+				announced = announced or label.text == "OPPONENT RIPOSTE!"
+				var blade: MeshInstance3D = _b.get_node("SwordPivot/Wrist/Blade")
+				glowed = glowed or blade.material_override == Fighter.RIPOSTE_GLOW
+				froze = maxf(froze, _duel.get("hit_stop_left"))
+		_check(sounds.has("Parried"), "riposte mode parries, heavy %s" % heavy)
+		_check(announced and glowed, "the counter is announced and glows")
+		_check(sounds.has("RiposteSwing") and sounds.has("RiposteHit"), "the counter has sounds")
+		_check(froze == _a.tuning.riposte_hit_stop, "a landed riposte freezes longest: %f" % froze)
+		_check(shook == tuning.riposte_shake, "a riposte shakes hardest: %f" % shook)
+
+	tuning.ai_riposte_share = riposte_share
+	tuning.ai_dodge_share = dodge_share
+
+	# The player's own counter is named differently.
+	_fresh()
+	_a.riposte_left = tuning.riposte_window
+	_a.press(&"light")
+	_tick(STEP)
+	hud.call("refresh", _duel)
+	_check(label.text == "COUNTER!", "your counter is named: " + label.text)
+
+	ai.mode = AiController.Mode.NORMAL
+	_duel.disconnect("sound_played", record)
