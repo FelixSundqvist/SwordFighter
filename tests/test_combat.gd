@@ -189,6 +189,7 @@ func _run() -> void:
 	_test_snap()
 	_test_hit_stop()
 	_test_bounce()
+	await _test_walls()
 	for sound: String in ["Swing", "Hit", "Blocked", "Parried", "GuardBreak"]:
 		var player: AudioStreamPlayer = _duel.get_node("Audio/" + sound)
 		_check((player.stream as AudioStreamRandomizer).streams_count > 0, sound + " has audio")
@@ -477,3 +478,20 @@ func _test_bounce() -> void:
 	_check(_a.bounce == _a.tuning.parry_bounce, "a parry knocks the blade further")
 	_tick(_a.tuning.parried_stagger + STEP * 2.0)
 	_check(_a.bounce == 0.0, "the blade recovers")
+
+
+## Walks into each of the eight walls; no gap may let a fighter out.
+func _test_walls() -> void:
+	for i: int in 16:
+		_fresh()
+		_b.position = Vector3(0.0, 0.0, 100.0)
+		_a.position = Vector3.ZERO
+		var heading: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 16.0)
+		_a.locked_on = false
+		for frame: int in 300:
+			await physics_frame
+			_a.move_dir = heading
+			_a.tick(STEP)
+		var far: float = _a.position.length()
+		_check(far > 9.0 and far < 10.9, "wall holds at heading %d, reached %.2f" % [i, far])
+	_a.locked_on = true
