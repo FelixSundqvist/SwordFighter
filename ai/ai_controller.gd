@@ -2,7 +2,7 @@ class_name AiController
 extends RefCounted
 ## Simple opponent: closes in, attacks, and reacts to swings after a delay.
 
-enum Mode { NORMAL, FROZEN, ATTACK_ONLY, BLOCK_ONLY }
+enum Mode { NORMAL, IDLE, ATTACK_ONLY, BLOCK_ONLY }
 
 var mode: Mode = Mode.NORMAL
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -24,7 +24,7 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 	if me.state == me.attack or me.state == me.stagger or me.clock < delta * 2.0:
 		_wait = me.tuning.ai_wait
 	_wait -= delta
-	if mode == Mode.FROZEN or mode == Mode.BLOCK_ONLY or me.state == me.dead or foe.state == foe.dead:
+	if mode == Mode.IDLE or mode == Mode.BLOCK_ONLY or me.state == me.dead or foe.state == foe.dead:
 		return
 	var to: Vector3 = foe.position - me.position
 	var in_range: bool = to.length() <= me.loadout.reach
