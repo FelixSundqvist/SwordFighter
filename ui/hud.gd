@@ -15,6 +15,8 @@ var _bars: Array[ProgressBar] = []
 var _score: Label
 var _message: Label
 var _debug: Label
+var _riposte: Label
+var _riposte_bar: ProgressBar
 
 
 func _ready() -> void:
@@ -26,6 +28,12 @@ func _ready() -> void:
 	_message = _label(Vector2(440.0, 180.0))
 	_message.add_theme_font_size_override("font_size", 28)
 	_debug = _label(Vector2(20.0, 80.0))
+	_riposte = _label(Vector2(441.0, 470.0))
+	_riposte.text = "RIPOSTE!  J / click"
+	_riposte.add_theme_font_size_override("font_size", 32)
+	_riposte.add_theme_color_override("font_color", Color.GOLD)
+	# Shrinks as the window runs out.
+	_riposte_bar = _bar(Vector2(426.0, 520.0), Color.GOLD)
 	_label(Vector2(20.0, 596.0)).text = HELP
 
 
@@ -69,6 +77,11 @@ func refresh(duel: Node) -> void:
 		_score.text += "\nopponent: %s" % AiController.Mode.keys()[ai.mode]
 	if not fighters[0].locked_on:
 		_score.text += "\nfree camera: mouse or arrow keys"
+	var window: float = fighters[0].riposte_left
+	_riposte.visible = window > 0.0
+	_riposte_bar.visible = window > 0.0
+	_riposte_bar.max_value = fighters[0].tuning.riposte_window
+	_riposte_bar.value = window
 	_message.text = message
 	_debug.visible = show_debug
 	if not show_debug:
