@@ -70,6 +70,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A parry has its own longer freeze and a small shake. The blades flash and spark where they meet, and the attacker is thrown off balance further than by any hit (only drawn).
 - The blow that ends a round freezes longest. Then the loser is thrown back and lands on the ground.
 - A struck fighter is visibly knocked off balance, further by heavy strikes, counters and guard breaks. Only drawn: it never changes distance.
+- A hit that takes a fighter out of exhaustion, a parry or a guard break does knock them back, with a purple burst and a longer freeze.
 - What is drawn matches the rules: the blade reaches as far as a hit does, a guard lies across the body, a helpless fighter lets the sword drop, and the shield moves and falls with the body.
 
 ## Stamina, starting rules (implemented, to be tuned by playing)
@@ -77,7 +78,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A missed or blocked attack has a longer recovery (the opening).
 - Blocking a light hit costs less than attacking. A parry costs nothing and staggers the attacker.
 - Stamina returns after a short delay while idle, staggered or exhausted. Blocking while still is free; moving while blocking drains it very slightly, and running out this way exhausts.
-- Running out of stamina: the current action finishes, then nothing works for a moment. Being hit does not shorten it.
+- Running out of stamina: the current action finishes, then nothing works for a moment. A clean hit ends it, so it is punished only once, and stamina starts to return at once.
 - A block that loses its last stamina breaks instead (stagger, no extra exhaustion).
 - A blocked attack costs the attacker the same stamina again, unless it breaks the guard.
 - Against turtling: heavy attacks drain a lot of stamina from a blocker.

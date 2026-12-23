@@ -1,9 +1,11 @@
 class_name Clash
 extends CPUParticles3D
-## Flash and sparks where blade meets guard: white for a parry, small and orange for a block.
+## Flash and sparks of a contact: white for a parry, orange for a block, purple for a release.
 
 const TINT: Color = Color(1.0, 0.97, 0.88)
 const BLOCK_TINT: Color = Color(1.0, 0.65, 0.25)
+## The colour family of the open states it ends.
+const RELEASE_TINT: Color = Color(0.85, 0.45, 1.0)
 
 var _left: float = 0.0
 var _time: float = 1.0
@@ -39,14 +41,13 @@ func _ready() -> void:
 	add_child(_light)
 
 
-## Sparks spray from the guard towards the fighter whose blade was stopped.
-func burst(attacker: Fighter, parried: bool) -> void:
-	var t: Tuning = attacker.tuning
-	var strength: float = 1.0 if parried else t.block_spark_scale
-	var guard: Vector3 = attacker.opponent.position
-	position = guard.lerp(attacker.position, 0.5) + Vector3.UP * 1.3
-	direction = (attacker.position - guard).normalized() + Vector3.UP * 0.6
-	_glow.albedo_color = TINT if parried else BLOCK_TINT
+## Sparks spray from between the two towards `toward`.
+func burst(toward: Fighter, tint: Color, strength: float) -> void:
+	var t: Tuning = toward.tuning
+	var guard: Vector3 = toward.opponent.position
+	position = guard.lerp(toward.position, 0.5) + Vector3.UP * 1.3
+	direction = (toward.position - guard).normalized() + Vector3.UP * 0.6
+	_glow.albedo_color = tint
 	_light.light_color = _glow.albedo_color
 	initial_velocity_min = t.spark_speed * strength * 0.3
 	initial_velocity_max = t.spark_speed * strength

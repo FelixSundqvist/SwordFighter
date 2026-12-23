@@ -95,3 +95,5 @@ Format: decision, then reason and rejected options where they were given.
 - **A quick cut out of a dodge,** so dodging and striking as the other steps in works.
 - **Hits on a recovering or exhausted fighter do 1.4 times the damage** and are felt more, to reward punishing an opening. Not added on top of an open leap.
 - **The drawing matches the rules,** because the guard left the body open and hits landed through air. The guard crosses the body, the blade is as long as the reach, helpless fighters drop the sword, the shield follows the body and falls with it.
+- **One punish per exhaustion:** a clean hit ends it and stamina starts to return, replaces "being hit does not shorten it". A full chain on an exhausted fighter was too costly.
+- **A release knocks back 2.2 m** (first tried 1.2 m), after exhaustion, a parry or a guard break, so it is clear the fighter is out. The first real knockback: follow-up cuts from the same spot miss.

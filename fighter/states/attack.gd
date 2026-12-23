@@ -19,6 +19,8 @@ var leap: bool = false
 var from_dodge: bool = false
 ## The blow caught its target recovering or exhausted.
 var punished: bool = false
+## The blow knocked its target out of a long stagger or exhaustion.
+var released: bool = false
 ## The leap caught its target open.
 var opened: bool = false
 ## How high the jump was when the leap started.
@@ -38,6 +40,7 @@ func enter() -> void:
 	chained = 0
 	from_dodge = false
 	punished = false
+	released = false
 	riposte = false
 	leap = false
 	opened = false

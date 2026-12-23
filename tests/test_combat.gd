@@ -515,7 +515,7 @@ func _test_exhaustion() -> void:
 	_tick(t.dodge_time + STEP * 2.0)
 	_a.receive_hit(_b, false)
 	_tick(t.hit_stagger + STEP * 2.0)
-	_check(_a.state == _a.exhausted, "being hit does not shorten exhaustion")
+	_check(_a.state == _a.idle, "a clean hit ends exhaustion")
 
 	_fresh()
 	_b.block_held = true
@@ -855,3 +855,28 @@ func _test_punish() -> void:
 			_b.attack.time = _b.attack.windup() + _b.attack.active()
 		_b.receive_hit(_a, false)
 		_check(is_equal_approx(_b.health, t.max_health - damage), "punish damage: " + case)
+
+	_fresh()
+	_b.stamina = 1.0
+	_b.spend(1.0)
+	_b.change(_b.exhausted)
+	_b.receive_hit(_a, false)
+	var health: float = _b.health
+	_tick(t.hit_stagger + STEP)
+	_check(_b.state == _b.idle and _b.stamina > 0.0, "a punish ends exhaustion")
+	_b.receive_hit(_a, false)
+	_check(is_equal_approx(health - _b.health, _a.loadout.light_damage), "only one punish")
+
+	_fresh()
+	_b.stun(t.guard_break_stagger)
+	_b.receive_hit(_a, false)
+	var pushed: float = 0.0
+	while _b.state == _b.stagger:
+		_tick(STEP)
+		pushed += _b.velocity.length() * STEP
+	_check(absf(pushed - t.knockback_distance) < 0.1, "a release knocks back: %f" % pushed)
+
+	_fresh()
+	_b.receive_hit(_a, false)
+	_tick(STEP)
+	_check(_b.velocity.is_zero_approx(), "a plain hit does not")

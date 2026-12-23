@@ -37,6 +37,8 @@ extends Resource
 @export var hit_stop: float = 0.03
 ## A heavy strike or guard break freezes longer and shakes the camera (strength in metres).
 @export var heavy_hit_stop: float = 0.08
+## A hit that takes someone out of a long stagger or exhaustion knocks them this far (metres).
+@export var knockback_distance: float = 2.2
 ## A block of a light blow: felt, but less than a parry.
 @export var block_hit_stop: float = 0.08
 @export var block_shake: float = 0.06

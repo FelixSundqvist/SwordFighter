@@ -24,7 +24,7 @@ var dodge_ready_at: float = 0.0
 var quick_until: float = -1.0
 ## Time left to turn a parry into a riposte.
 var riposte_left: float = 0.0
-## Seconds of exhaustion still to serve. Being hit does not shorten it.
+## Seconds of exhaustion still to serve. A clean hit ends it.
 var exhaustion: float = 0.0
 var block_released_at: float = -100.0
 var show_hitbox: bool = false
@@ -310,7 +310,17 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 			attacker.attack.punished = true
 			damage *= tuning.punish_damage_scale
 		health -= damage
+		var released: bool = exhaustion > 0.0 or (state == stagger and stagger.long)
+		attacker.attack.released = released
+		if exhaustion > 0.0:
+			# One punish only. Stamina starts back at once, or there is nothing to defend with.
+			exhaustion = 0.0
+			_regen_wait = 0.0
 		stun(tuning.hit_stagger)
+		if released:
+			var away: Vector3 = position - attacker.position
+			away.y = 0.0
+			stagger.push = away.normalized() * tuning.knockback_distance
 	# Only a swing that got through can flow into a second.
 	attacker.attack.landed = result != &"blocked"
 	if health <= 0.0:
@@ -324,6 +334,8 @@ func stun(seconds: float) -> void:
 	quick_until = -1.0
 	stagger.left = seconds
 	stagger.escapable = false
+	stagger.long = seconds > tuning.hit_stagger
+	stagger.push = Vector3.ZERO
 	change(stagger)
 
 
