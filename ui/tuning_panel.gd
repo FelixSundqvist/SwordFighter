@@ -42,7 +42,8 @@ func _add_row(rows: VBoxContainer, resource: Resource, key: String, default: flo
 	var slider: HSlider = HSlider.new()
 	# From the built-in default too, so saving a low value does not shrink the range.
 	slider.max_value = maxf(1.0, maxf(default, value) * 3.0)
-	slider.min_value = 0.01
+	# Some curves are negative.
+	slider.min_value = minf(0.01, minf(default, value) * 3.0)
 	slider.step = 0.01
 	slider.value = value
 	slider.focus_mode = Control.FOCUS_NONE
