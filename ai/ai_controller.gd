@@ -53,9 +53,8 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 		return
 	_consider_chase(me, foe, delta)
 	var in_range: bool = to.length() <= me.loadout.reach
-	# A staggered or exhausted opponent cannot answer: press the advantage.
-	var exposed: bool = foe.state == foe.stagger or foe.state == foe.exhausted
-	_exposed_for = _exposed_for + delta if exposed else 0.0
+	# An opponent that cannot answer: press the advantage.
+	_exposed_for = _exposed_for + delta if _opening(foe) > 0.0 else 0.0
 	if mode == Mode.NORMAL and _exposed_for >= me.tuning.ai_reaction and me.stamina > 0.0:
 		_punish(me, foe, to)
 		return
@@ -151,24 +150,36 @@ func _consider_escape(me: Fighter, delta: float) -> void:
 		me.press(&"dodge")
 
 
+## Seconds the other cannot answer for.
+func _opening(foe: Fighter) -> float:
+	if foe.state == foe.stagger:
+		return foe.stagger.left
+	if foe.state == foe.jump:
+		return foe.jump.left()
+	if foe.state == foe.attack and foe.attack.leap:
+		return foe.attack.left() if foe.attack.phase() == AttackState.Phase.RECOVERY else 0.0
+	return foe.exhaustion if foe.state == foe.exhausted else 0.0
+
+
 ## No waiting and no retreating; a heavy swing if the opening lasts long enough for one.
 func _punish(me: Fighter, foe: Fighter, to: Vector3) -> void:
 	if to.length() > me.loadout.reach:
 		me.move_dir = to.normalized()
 		return
-	if me.state == me.attack:
+	# A swing at someone who can still leap would be the opening they want.
+	if me.state == me.attack or (foe.state == foe.jump and foe.jump.can_leap()):
 		return
-	var opening: float = foe.stagger.left if foe.state == foe.stagger else foe.exhaustion
 	# A light press here would be the counter it just passed on.
 	var declined: bool = me.riposte_left > 0.0 and not _countering
-	me.press(&"heavy" if declined or opening >= me.loadout.heavy_windup else &"light")
+	me.press(&"heavy" if declined or _opening(foe) >= me.loadout.heavy_windup else &"light")
 
 
 ## Returns true while the AI is busy answering the opponent's swing.
 func _defend(me: Fighter, foe: Fighter, delta: float) -> bool:
 	# The opponent's swing lands further out than its reach, by our own radius.
 	var threatened: bool = (
-		me.position.distance_to(foe.position) <= foe.loadout.reach + Fighter.RADIUS
+		me.position.distance_to(foe.position)
+		<= foe.loadout.reach + Fighter.RADIUS + foe.attack.leap_left()
 	)
 	if (
 		foe.state != foe.attack
@@ -215,4 +226,5 @@ func _defend(me: Fighter, foe: Fighter, delta: float) -> bool:
 	me.block_held = _defence == &"block" and (due or not _parrying)
 	if me.block_held and _parrying and me.state != me.block:
 		me.press(&"block")
-	return _defence != &""
+	# Never swings into a leap it has seen: that is the opening the leap needs.
+	return _defence != &"" or foe.attack.leap

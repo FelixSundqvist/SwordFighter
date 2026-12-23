@@ -56,6 +56,18 @@ extends Resource
 @export var dodge_snap: float = 3.0
 @export var dodge_cooldown: float = 0.8
 
+@export_group("Jump")
+@export var jump_cost: float = 15.0
+@export var jump_time: float = 0.5
+## Stuck on the ground this long after a jump without an attack.
+@export var jump_landing: float = 0.5
+## How long into a jump the leaping attack can still start.
+@export var jump_attack_window: float = 0.35
+## Jump this soon after an attack press turns the swing into a leap.
+@export var leap_press_gap: float = 0.1
+## Only drawn: a jump does not carry you over a swing.
+@export var jump_height: float = 0.7
+
 @export_group("Controls and rounds")
 @export var input_buffer: float = 0.15
 @export var turn_speed: float = 10.0

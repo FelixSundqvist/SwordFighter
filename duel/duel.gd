@@ -169,8 +169,12 @@ func _resolve_hits() -> void:
 					_play("Riposte")
 				if attacker.attack.riposte:
 					_play("RiposteHit")
-				_impact(swing[1] or result == &"guard_break", attacker.attack.riposte)
-			print("%s -> %s: %s" % [attacker.name, attacker.opponent.name, result])
+				_impact(
+					swing[1] or result == &"guard_break" or attacker.attack.opened,
+					attacker.attack.riposte
+				)
+			var note: String = " while open" if attacker.attack.opened else ""
+			print("%s -> %s: %s%s" % [attacker.name, attacker.opponent.name, result, note])
 
 
 ## How hard a landed blow is felt.

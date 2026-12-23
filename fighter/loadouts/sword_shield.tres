@@ -14,3 +14,5 @@ riposte_windup = 0.36
 light_recovery = 0.3
 heavy_windup = 0.72
 heavy_recovery = 0.55
+leap_windup = 0.57
+leap_recovery = 0.7

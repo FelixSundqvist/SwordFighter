@@ -3,7 +3,8 @@ extends CanvasLayer
 ## Health and stamina bars, round score, messages and the debug overlay.
 
 const HELP: String = (
-	"WASD move  J/click light  K/right click heavy  L/Shift block  Space dodge  Q lock\n"
+	"WASD move  J/click light  K/E heavy  L/right click block  Shift dodge  "
+	+ "Space jump, with attack to leap  Q lock\n"
 	+ "1 overlay  2 hitboxes  3 sliders  4 opponent mode  5 your shield  6 their shield  "
 	+ "P pause  I step  O slow-mo  R restart"
 )

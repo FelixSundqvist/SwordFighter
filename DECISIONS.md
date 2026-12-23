@@ -73,3 +73,11 @@ Format: decision, then reason and rejected options where they were given.
 - **Dodging out of a parry costs 35 stamina, a normal dodge 25.** The one who parried keeps the advantage even when the other escapes.
 - **The opponent plays the parry exchange:** it holds back half its ripostes by 0.12 s, chases after an escape, and tries to dodge out of 60% of your parries. Before, an early dodge always worked and nothing followed it.
 - **Fights do not depend on the frame rate,** or players on different machines would play different games once there is online play. Rules run only in the fixed 120 Hz step; the step is part of the balance, so it is never a player setting. `tools/check.sh` compares a fight at 30 and 144 fps.
+- **Jump and leaping attack,** a high-risk, high-reward move after fumikomi. Full damage (45, a heavy does 30) only against an open target, otherwise 15. Open means committed or helpless: swinging, in the air, staggered or exhausted. Standing still is not open, so the move rewards reading the opponent, not surprise.
+- **A jump evades nothing.** Its height is only drawn; the rules stay on the ground plane.
+- **Space jumps, Shift dodges, right click blocks, E is heavy** (J, K and L unchanged). Replaces Space for dodge, Shift for block and right click for heavy.
+- **A leap that hits nothing adds 0.3 s of recovery** (other attacks 0.15), so a miss leaves you open long enough for any opponent to punish.
+- **A leap always does more than a light attack:** 25 against anyone who is not open (was 15), still 45 against an open target.
+- **Jump and attack pressed together are one leap,** in either order. Only one press was remembered, so pressing both lost one of them. The leap's wind-up is 0.5 s (was 0.45), as the pause between the two presses is gone.
+- **A dodge can be cut short by a jump** after its invulnerability, so dodging back and leaping in is one motion.
+- **A leap that lands clean recovers in 0.1 s** (was 0.6), as the reward for a risky move: you act before the target does. Blocked and missed leaps stay long.

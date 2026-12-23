@@ -30,6 +30,20 @@ extends Resource
 @export var heavy_cost: float = 24.0
 @export var heavy_block_drain: float = 40.0
 
+@export_group("Leaping attack")
+@export var leap_windup: float = 0.5
+@export var leap_active: float = 0.12
+@export var leap_recovery: float = 0.6
+## After a clean hit instead: the reward for the risk.
+@export var leap_clean_recovery: float = 0.1
+## Added when a leap hits nothing.
+@export var leap_whiff_recovery: float = 0.3
+@export var leap_damage: float = 25.0
+## Against an open opponent.
+@export var leap_open_damage: float = 45.0
+@export var leap_cost: float = 20.0
+@export var leap_distance: float = 2.2
+
 @export_group("Openings and penalties")
 @export var cancel_fraction: float = 0.5
 @export var whiff_recovery: float = 0.15

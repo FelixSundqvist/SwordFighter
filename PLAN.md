@@ -4,7 +4,8 @@ What to do next, in order. The design is in DESIGN.md, the reasons in DECISIONS.
 Remove an item when it is done; git keeps the history.
 
 ## Now
-- Play the parry exchange against the normal opponent and adjust: the lock, the escape dodge, held ripostes and the chase. The first playtest showed no held riposte and no chase.
+- Play the jump and leaping attack and adjust. If it stays, teach the opponent to leap.
+- On hold: play the parry exchange against the normal opponent and adjust: the lock, the escape dodge, held ripostes and the chase. The first playtest showed no held riposte and no chase.
 - Test the gamepad controls; only keyboard has been available so far.
 
 ## Next (proposed, not yet agreed)

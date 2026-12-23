@@ -30,7 +30,7 @@ func tick(delta: float) -> void:
 	fighter.velocity = (
 		fighter.move_dir * fighter.loadout.move_speed * fighter.loadout.block_move_scale
 	)
-	if fighter.try_attack() or fighter.try_dodge():
+	if fighter.try_attack() or fighter.try_dodge() or fighter.try_jump():
 		return
 	if not fighter.block_held:
 		fighter.change(fighter.idle)

@@ -26,6 +26,13 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 ## Combat, first prototype
 - Attacks: light and heavy only, no directional aiming.
 - Chain: a second light press during a light swing or riposte that gets through (hit or guard break) follows with a quicker cut back. Two swings at most; a miss or a block cannot chain. The second swing is quicker than a normal light attack on purpose.
+- Jump: costs stamina, dodges nothing and cannot be steered. You cannot block or dodge until you have landed. On its own it is only a risk.
+- Leaping attack: press jump and attack together, or attack early in a jump, to dive forward with an overhead cut, like fumikomi in kendo. High risk, high reward: it always hurts more than a light attack, and does great damage if the target is open when it lands (in its own swing or recovery, in the air, staggered or exhausted). It can be blocked, parried or sidestepped. It cannot be cancelled, and unless it lands clean its long recovery leaves you open, longest if it hits nothing. A clean hit recovers very quickly, as the reward.
+- Breaking a guard with a leap counts as a clean hit. A riposte or the second swing of a chain cannot turn into a leap.
+- A leap ends in a low crouch, then the fighter stands up.
+- The opponent punishes a jump without an attack, and a failed leap, if it is close enough. Once it has seen you jump, it does not swing while a leap can still come, nor into a leap it has seen.
+- The opponent leaps itself. (not built)
+- A dodge flows into a jump or leap once its invulnerability is over.
 - Dodge: a step with invulnerability frames; costs stamina and has a cooldown.
 - Parry: press block just before the hit lands. The window is tight, so a parry feels earned.
 - Riposte: a light press shortly after a parry counters with a quicker cut. It cannot be parried.
@@ -37,7 +44,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A block only covers attacks from the front.
 - Arena: octagonal, 20 m across, walled, no ring-outs.
 - Camera: locked on the opponent by default, can switch to free. With the free camera your fighter faces where it moves, not the opponent.
-- Controls: keyboard and mouse, and gamepad.
+- Controls: keyboard and mouse, and gamepad. Space jumps, Shift dodges, right click or L blocks, E or K is the heavy attack.
 
 ## Constraints
 - Speed and other game values must be easy to change, in real time.

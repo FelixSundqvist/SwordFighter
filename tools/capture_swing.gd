@@ -1,7 +1,7 @@
 extends SceneTree
 ## Saves one picture of a swing: frames around the moment it lands, is blocked or is parried.
 ## godot --path . --fixed-fps 120 --script res://tools/capture_swing.gd --
-##     <file.png> [light|heavy] [start options]
+##     <file.png> [light|heavy|leap] [start options]
 ## Without options the opponent stands idle and in reach.
 
 ## Physics ticks from contact, denser where the blade is fastest.
@@ -12,6 +12,8 @@ const TILE: Vector2i = Vector2i(480, 400)
 ## Ticks before the press, so a blocking opponent has its guard up.
 const SETTLE: int = 30
 const TIMEOUT: int = 600
+## Ticks between the jump and the attack that makes it a leap.
+const LEAP_PRESS: int = 12
 
 
 func _initialize() -> void:
@@ -24,8 +26,8 @@ func _run() -> void:
 		func(arg: String) -> bool: return not arg.begins_with("--")
 	)
 	var kind: String = args[1] if args.size() > 1 else "light"
-	if args.is_empty() or kind not in ["light", "heavy"]:
-		_fail("usage: capture_swing.gd -- <file.png> [light|heavy] [start options]")
+	if args.is_empty() or kind not in ["light", "heavy", "leap"]:
+		_fail("usage: capture_swing.gd -- <file.png> [light|heavy|leap] [start options]")
 		return
 	var duel: Node = (load("res://duel/duel.tscn") as PackedScene).instantiate()
 	# Defaults, set before the duel reads the start options so that those win.
@@ -50,7 +52,9 @@ func _run() -> void:
 	var process: int = 0
 	for tick: int in TIMEOUT:
 		if tick == SETTLE:
-			player.press(StringName(kind))
+			player.press(&"jump" if kind == "leap" else StringName(kind))
+		if kind == "leap" and tick == SETTLE + LEAP_PRESS:
+			player.press(&"light")
 		# The next tick has not run yet, so this shows the last one, posed by its frame.
 		await physics_frame
 		if tick > SETTLE and Engine.get_process_frames() != process + 1:

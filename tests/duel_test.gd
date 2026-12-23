@@ -44,6 +44,15 @@ func _swing(who: Fighter, heavy: bool = false) -> void:
 	_tick(who.attack.windup() + STEP)
 
 
+## Puts `who` into the landing of a leaping attack.
+func _leap(who: Fighter) -> void:
+	who.press(&"jump")
+	_tick(STEP)
+	who.press(&"light")
+	_tick(STEP)
+	_tick(who.attack.windup() + STEP)
+
+
 func _run() -> void:
 	_duel = (load("res://duel/duel.tscn") as PackedScene).instantiate()
 	root.add_child(_duel)

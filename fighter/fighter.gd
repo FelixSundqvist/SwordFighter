@@ -3,6 +3,8 @@ extends CharacterBody3D
 ## One duellist. Player and AI both drive it through move_dir, block_held and press().
 
 const RADIUS: float = 0.4
+## Presses that combine: a jump with any of the others is one leap.
+const LEAP_PRESSES: Array[StringName] = [&"jump", &"light", &"heavy", &"leap"]
 const RIPOSTE_GLOW: Material = preload("res://fighter/riposte_glow.tres")
 
 @export var tuning: Tuning
@@ -36,16 +38,20 @@ var block: BlockState = BlockState.new()
 var attack: AttackState = AttackState.new()
 var dodge: DodgeState = DodgeState.new()
 var stagger: StaggerState = StaggerState.new()
+var jump: JumpState = JumpState.new()
 var dead: DeadState = DeadState.new()
 var exhausted: ExhaustedState = ExhaustedState.new()
 var state: FighterState = idle
 
 var _buffer_left: float = 0.0
 var _regen_wait: float = 0.0
+var _lift: float = 0.0
+var _sunk: float = 0.0
 var _material: StandardMaterial3D = StandardMaterial3D.new()
 
 @onready var _body: MeshInstance3D = $Body
 @onready var _sword: Node3D = $SwordPivot
+@onready var _sword_height: float = _sword.position.y
 @onready var _wrist: Node3D = $SwordPivot/Wrist
 @onready var _blade: MeshInstance3D = $SwordPivot/Wrist/Blade
 @onready var _shield: MeshInstance3D = $Shield
@@ -53,7 +59,7 @@ var _material: StandardMaterial3D = StandardMaterial3D.new()
 
 
 func _ready() -> void:
-	for s: FighterState in [idle, block, attack, dodge, stagger, dead, exhausted]:
+	for s: FighterState in [idle, block, attack, dodge, jump, stagger, dead, exhausted]:
 		s.fighter = self
 	_body.material_override = _material
 	health = tuning.max_health
@@ -79,6 +85,10 @@ func reset(spawn: Vector3) -> void:
 
 
 func press(action: StringName) -> void:
+	# In either order, and further presses do not undo it.
+	var both: bool = buffered in LEAP_PRESSES and action in LEAP_PRESSES and buffered != action
+	if both and (buffered in [&"jump", &"leap"] or action == &"jump"):
+		action = &"leap"
 	buffered = action
 	_buffer_left = tuning.input_buffer
 
@@ -163,6 +173,46 @@ func try_dodge(escaping: bool = false) -> bool:
 	return true
 
 
+func try_jump() -> bool:
+	if (buffered != &"jump" and buffered != &"leap") or stamina <= 0.0:
+		return false
+	var leaping: bool = buffered == &"leap"
+	consume()
+	spend(tuning.jump_cost)
+	# An attack in the air is a leap, so stop offering the counter.
+	riposte_left = 0.0
+	change(jump)
+	if leaping:
+		_leap()
+	return true
+
+
+## The attack out of a jump.
+func try_leap() -> bool:
+	if buffered not in LEAP_PRESSES or buffered == &"jump":
+		return false
+	# Pressed right after the jump is one move, even if the jump took the last stamina.
+	if stamina <= 0.0 and jump.time > tuning.leap_press_gap:
+		return false
+	_leap()
+	return true
+
+
+func _leap() -> void:
+	consume()
+	spend(loadout.leap_cost)
+	riposte_left = 0.0
+	attack.heavy = false
+	attack.leap_from = jump.height()
+	change(attack)
+	attack.leap = true
+
+
+## Committed or helpless: a leaping attack does its full damage.
+func is_open() -> bool:
+	return state in [attack, jump, stagger, exhausted]
+
+
 func turn(delta: float) -> void:
 	var dir: Vector3 = move_dir
 	if locked_on and opponent != null:
@@ -197,6 +247,8 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 		return &"dodged"
 	var weapon: Loadout = attacker.loadout
 	var damage: float = weapon.heavy_damage if heavy else weapon.light_damage
+	if attacker.attack.leap:
+		damage = weapon.leap_damage
 	var result: StringName = &"hit"
 	if state == block and _within(attacker, tuning.block_arc_degrees):
 		if block.parry_open() and not attacker.attack.riposte:
@@ -221,8 +273,13 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 			result = &"guard_break"
 		else:
 			var cost: float = weapon.heavy_cost if heavy else weapon.light_cost
+			if attacker.attack.leap:
+				cost = weapon.leap_cost
 			attacker.spend(cost * weapon.blocked_extra_cost)
 	else:
+		attacker.attack.opened = attacker.attack.leap and is_open()
+		if attacker.attack.opened:
+			damage = weapon.leap_open_damage
 		health -= damage
 		stun(tuning.hit_stagger)
 	# Only a swing that got through can flow into a second.
@@ -255,16 +312,26 @@ func _process(delta: float) -> void:
 
 
 func _pose(delta: float) -> void:
+	# The swing is followed exactly; changes between states are blended so nothing pops.
+	var blend: float = 1.0 if state == attack else 1.0 - exp(-25.0 * delta)
+	var height: float = jump.height() if state == jump else 0.0
+	if state == attack:
+		height = attack.height()
+	_lift = lerpf(_lift, height, 1.0 if state == jump else blend)
 	var tint: Color = color
 	var angle: float = -30.0
 	var lean: float = 0.0
 	var squash: float = 1.0
 	if state == attack:
 		var pose: Vector2 = _swing_pose()
+		if attack.leap:
+			var dive: float = -20.0 * clampf(attack.time / attack.windup(), 0.0, 1.0)
+			pose = Vector2(0.0, dive * (1.0 - attack.settled()))
+			squash = 1.0 - 0.4 * attack.crouch()
 		angle = pose.x
 		lean = pose.y
 		if attack.phase() == AttackState.Phase.WINDUP:
-			tint = color.lerp(Color.ORANGE if attack.heavy else Color.YELLOW, 0.5)
+			tint = color.lerp(Color.ORANGE if attack.heavy or attack.leap else Color.YELLOW, 0.5)
 	elif state == block:
 		angle = 80.0
 		tint = color.lerp(Color.WHITE, 0.8 if block.parry_open() else 0.3)
@@ -291,16 +358,19 @@ func _pose(delta: float) -> void:
 	_shield.visible = loadout.has_shield and state != dead
 	# Held at the left side, brought to the front while blocking.
 	_shield.position = Vector3(0.0, 1.1, -0.6) if state == block else Vector3(-0.5, 1.0, -0.2)
+	_shield.position.y += _lift
 	# Negative yaw is the right-hand side when facing -Z.
 	var yaw: float = -angle if state != block else 70.0
-	# The swing is followed exactly; changes between states are blended so nothing pops.
-	var blend: float = 1.0 if state == attack else 1.0 - exp(-25.0 * delta)
 	_sword.rotation_degrees.y = lerpf(_sword.rotation_degrees.y, yaw, blend)
+	var raised: float = _leap_pitch() if state == attack and attack.leap else 0.0
+	_sword.rotation_degrees.x = lerpf(_sword.rotation_degrees.x, raised, blend)
+	_sunk = lerpf(_sunk, attack.crouch() if state == attack else 0.0, blend)
+	_sword.position.y = _sword_height + _lift - 0.5 * _sunk
 	var tilt: float = 90.0 if state == dead else lean
 	_wrist.rotation_degrees.y = -_whip() if state == attack else 0.0
 	_body.rotation_degrees.x = lerpf(_body.rotation_degrees.x, tilt, blend)
-	_body.scale.y = squash
-	_body.position.y = 0.4 if state == dead else 0.9 * squash
+	_body.scale.y = lerpf(_body.scale.y, squash, blend)
+	_body.position.y = (0.4 if state == dead else 0.9 * _body.scale.y) + _lift
 
 
 ## Where the blade is mid-swing: angle including the wrist, and body lean.
@@ -340,6 +410,23 @@ func _swing_pose() -> Vector2:
 	return through.lerp(rest, smoothstep(end, done, t))
 
 
+## Degrees the sword is raised in a leap: overhead, then straight down into the hit.
+func _leap_pitch() -> float:
+	var up: float = 110.0
+	var down: float = -25.0
+	var hit: float = attack.windup()
+	var swing_start: float = maxf(0.01, hit - loadout.swing_time)
+	if attack.time < swing_start:
+		return up * ease(attack.time / swing_start, loadout.windup_ease)
+	if bounce > 0.0:
+		var away: float = clampf((attack.time - bounce_time) / loadout.follow_time, 0.0, 1.0)
+		# Springs off the guard, then sinks with the body.
+		return lerpf(bounce * ease(away, 0.3), down * attack.crouch(), attack.settled())
+	if attack.time < hit:
+		return lerpf(up, 0.0, pow(inverse_lerp(swing_start, hit, attack.time), 2.0))
+	return down * attack.crouch()
+
+
 ## 1 for a forehand cut, -1 for the chained cut back.
 func _swing_side() -> float:
 	return -1.0 if attack.chained else 1.0
@@ -348,6 +435,8 @@ func _swing_side() -> float:
 ## Blade angle relative to the hand: trails into the hit, then flicks past it.
 ## Zero at the moment of the hit, so contact stays where the hit is judged.
 func _whip() -> float:
+	if attack.leap:
+		return 0.0
 	if bounce > 0.0 and attack.time >= bounce_time:
 		# The wrist straightens as the blade springs back.
 		var straight: float = (attack.time - bounce_time) / loadout.follow_time

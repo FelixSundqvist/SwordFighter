@@ -26,6 +26,7 @@ func _tests() -> void:
 	await _test_after_a_parry()
 	_test_ai_escape()
 	_test_punish()
+	_test_against_a_jump()
 	_test_ai_chain()
 	_test_riposte_mode()
 	_test_shield_parry_rate()
@@ -306,3 +307,60 @@ func _swing_at_ai(defender: AiController, distance_z: float) -> Dictionary:
 				_a.attack.has_hit = result != &"dodged"
 				break
 	return results
+
+
+func _test_against_a_jump() -> void:
+	var t: Tuning = _a.tuning
+	var sword: Loadout = _b.loadout
+	var defend: float = t.ai_defend_chance
+	var rate: float = t.ai_attack_rate
+	for theirs: Loadout in [sword, load("res://fighter/loadouts/sword_shield.tres") as Loadout]:
+		_b.loadout = theirs
+		var who: String = "with a shield" if theirs.has_shield else "with a sword"
+		_fresh()
+		_a.press(&"jump")
+		_tick(STEP)
+		var ai: AiController = AiController.new(9)
+		var swung_at: float = -1.0
+		var hit: bool = false
+		while _a.state == _a.jump:
+			ai.drive(_b, _a, STEP)
+			_a.tick(STEP)
+			_b.tick(STEP)
+			if _b.state == _b.attack and swung_at < 0.0:
+				swung_at = _a.jump.time
+			hit = hit or _b.can_hit(_a)
+		_check(swung_at > t.jump_attack_window, "waits while a leap can come: %f" % swung_at)
+		_check(hit, "punishes a jump without an attack " + who)
+
+		# The leap hits nothing. No defending, so only the opening can make it swing.
+		t.ai_defend_chance = 0.0
+		t.ai_attack_rate = 0.0
+		_fresh()
+		_leap(_a)
+		ai = AiController.new(9)
+		hit = false
+		while _a.state == _a.attack:
+			ai.drive(_b, _a, STEP)
+			_a.tick(STEP)
+			_b.tick(STEP)
+			hit = hit or _b.can_hit(_a)
+		_check(hit, "punishes a missed leap " + who)
+
+		# Keen to attack, but it has seen the leap.
+		_fresh()
+		_a.press(&"jump")
+		_tick(STEP)
+		_a.press(&"light")
+		_tick(STEP)
+		ai = AiController.new(9)
+		while _a.attack.phase() != AttackState.Phase.RECOVERY:
+			t.ai_attack_rate = 1000.0 if _a.attack.time > t.ai_reaction + STEP * 2.0 else 0.0
+			ai.set("_wait", 0.0)
+			ai.drive(_b, _a, STEP)
+			_a.tick(STEP)
+			_b.tick(STEP)
+			_check(_b.state != _b.attack, "does not swing into a leap it has seen")
+		t.ai_defend_chance = defend
+		t.ai_attack_rate = rate
+	_b.loadout = sword
