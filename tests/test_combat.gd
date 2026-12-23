@@ -195,6 +195,7 @@ func _run() -> void:
 	_duel.call("toggle_loadout", _b)
 
 	_test_holding_block()
+	_test_chip()
 	_test_blocking_rules()
 	_test_exhaustion()
 	_test_real_hits()
@@ -205,6 +206,23 @@ func _run() -> void:
 	if _failures == 0:
 		print("combat tests ok")
 	quit(1 if _failures > 0 else 0)
+
+
+func _test_chip() -> void:
+	_fresh()
+	_b.block_held = true
+	_tick(STEP)
+	_b.health = 2.0
+	_check(_b.receive_hit(_a, false) == &"blocked" and _b.health == 1.0, "chip never kills")
+
+	_fresh()
+	_b.block_held = true
+	_tick(1.0)
+	var lost: float = _a.tuning.max_stamina - _b.stamina
+	_check(absf(lost - _a.tuning.block_stamina_drain) < 0.2, "holding block drains slightly")
+	_b.stamina = 0.01
+	_tick(STEP)
+	_check(_b.state == _b.exhausted, "draining out while blocking exhausts")
 
 
 func _test_holding_block() -> void:
