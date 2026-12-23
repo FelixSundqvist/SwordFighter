@@ -11,6 +11,7 @@ var wins: Array[int] = [0, 0]
 var round_over_for: float = -1.0
 var paused: bool = false
 var step_once: bool = false
+var hit_stop_left: float = 0.0
 var ai: AiController = AiController.new(AI_SEED)
 
 @onready var player: Fighter = $Player
@@ -30,6 +31,7 @@ func _ready() -> void:
 
 func _new_round() -> void:
 	round_over_for = -1.0
+	hit_stop_left = 0.0
 	player.reset(SPAWN)
 	enemy.reset(-SPAWN)
 	hud.message = ""
@@ -52,6 +54,10 @@ func _physics_process(delta: float) -> void:
 	if paused and not step_once:
 		return
 	step_once = false
+	# Input above is still read, so a press during the freeze is kept.
+	if hit_stop_left > 0.0:
+		hit_stop_left -= delta
+		return
 	ai.drive(enemy, player, delta)
 	player.tick(delta)
 	enemy.tick(delta)
@@ -71,6 +77,8 @@ func _resolve_hits() -> void:
 		var result: StringName = attacker.opponent.receive_hit(attacker, swing[1])
 		if result != &"dodged":
 			attacker.attack.has_hit = true
+			if result != &"ignored":
+				hit_stop_left = player.tuning.hit_stop
 			print("%s -> %s: %s" % [attacker.name, attacker.opponent.name, result])
 
 
