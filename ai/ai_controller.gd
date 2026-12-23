@@ -1,0 +1,55 @@
+class_name AiController
+extends RefCounted
+## Simple opponent: closes in, attacks, and reacts to swings after a delay.
+
+enum Mode { NORMAL, FROZEN, ATTACK_ONLY, BLOCK_ONLY }
+
+var mode: Mode = Mode.NORMAL
+var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+var _seen_for: float = 0.0
+var _decided: bool = false
+var _defence: StringName = &""
+
+
+func _init(seed_value: int) -> void:
+	rng.seed = seed_value
+
+
+func drive(me: Fighter, foe: Fighter, delta: float) -> void:
+	me.move_dir = Vector3.ZERO
+	me.block_held = mode == Mode.BLOCK_ONLY
+	if mode == Mode.FROZEN or mode == Mode.BLOCK_ONLY or me.state == me.dead or foe.state == foe.dead:
+		return
+	var to: Vector3 = foe.position - me.position
+	var in_range: bool = to.length() <= me.loadout.reach
+	if mode == Mode.NORMAL and _defend(me, foe, in_range, delta):
+		return
+	# Back off to recover when nearly out of stamina.
+	if mode == Mode.NORMAL and me.stamina < me.loadout.light_cost:
+		me.move_dir = -to.normalized()
+	elif not in_range:
+		me.move_dir = to.normalized()
+	elif rng.randf() < me.tuning.ai_attack_rate * delta:
+		me.press(&"heavy" if rng.randf() < 0.3 else &"light")
+
+
+## Returns true while the AI is busy answering the opponent's swing.
+func _defend(me: Fighter, foe: Fighter, in_range: bool, delta: float) -> bool:
+	if foe.state != foe.attack or foe.attack.phase() == AttackState.Phase.RECOVERY or not in_range:
+		_seen_for = 0.0
+		_decided = false
+		return false
+	_seen_for += delta
+	if _seen_for < me.tuning.ai_reaction:
+		return false
+	if not _decided:
+		_decided = true
+		var roll: float = rng.randf()
+		_defence = &""
+		if roll < me.tuning.ai_defend_chance:
+			_defence = &"dodge" if roll < me.tuning.ai_defend_chance * 0.25 else &"block"
+			if _defence == &"dodge":
+				me.press(&"dodge")
+	me.block_held = _defence == &"block"
+	return _defence != &""
