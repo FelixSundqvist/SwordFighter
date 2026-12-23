@@ -1,15 +1,16 @@
 # Melee duel prototype
 
-Godot 4.8, GDScript. Read LOGBOOK.md first; add each new decision to it.
+Godot 4.8, GDScript. Read DESIGN.md first. On each new decision, update DESIGN.md and add an entry to DECISIONS.md.
+Read DECISIONS.md before changing something already settled.
 
 ## Rules
-- This is a standalone personal project. Keep notes and decisions in LOGBOOK.md; write nothing about it outside this repository, including agent memory.
+- This is a standalone personal project. Keep notes and decisions in DESIGN.md and DECISIONS.md; write nothing about it outside this repository, including agent memory.
 - Use current Godot 4 APIs. Check the 4.8 docs when unsure; do not use Godot 3 syntax.
 - Typed GDScript only (untyped declarations are errors). Follow the official GDScript style guide.
 - Files and folders in snake_case. Group by feature, following Folder structure below.
 - Gameplay numbers (speed, stamina, damage, timings) live in Resource files, never as constants in scripts.
   They must be adjustable while the game runs.
-- No AI-generated art, sound, music or models. Log every third-party asset and its license in LOGBOOK.md.
+- No AI-generated art, sound, music or models. Log every third-party asset and its license in assets/CREDITS.md.
 - Commit `.uid` and `.import` files. Never commit `.godot/`.
 - Run `tools/check.sh` before saying a change works. It does not test how the game feels.
 

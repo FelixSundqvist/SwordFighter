@@ -1,0 +1,16 @@
+# Decisions
+
+Append only. To change a decision, add a new entry naming the one it replaces.
+Format: decision, then reason and rejected options where they were given.
+
+## 2026-12-23
+- **Godot 4, not Unreal.** Scenes and scripts are text an agent can edit, and it runs comfortably on the development Mac. Accepted: no official console export.
+- **Third-person camera.** The game should feel like a real duel.
+- **Stamina system.** Over-attacking should cost something and give defensive players an advantage.
+- **No AI-generated assets.** Royalty-free sources or asset stores only; check each license.
+- **Git for version control.** Semantic commits, one domain per commit, no authorship trailers.
+- **Two loadouts:** sword only, and sword with shield.
+- **First to 2 round wins** takes a duel. Rejected: exactly 2 rounds.
+- **No Godot MCP server for now.** The ones found are third-party and the terminal is enough.
+- **Folders grouped by feature.** Listed in AGENTS.md.
+- **Design and decisions in separate files.** Replaces the single LOGBOOK.md. Rejected: one file per decision.
