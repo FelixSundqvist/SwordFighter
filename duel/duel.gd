@@ -105,6 +105,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_mouse()
 	elif event.is_action_pressed("release_mouse"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseButton and event.is_pressed():
+		# Takes the mouse back for the free camera after Escape.
+		_update_mouse()
 	elif not OS.is_debug_build():
 		return
 	elif event.is_action_pressed("debug_overlay"):
