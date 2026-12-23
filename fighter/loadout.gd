@@ -6,8 +6,12 @@ extends Resource
 @export var move_speed: float = 4.5
 @export var block_move_scale: float = 0.5
 @export var reach: float = 1.8
-## Length of the visible strike, centred on the moment the hit lands.
-@export var strike_time: float = 0.12
+## The visible strike: the blade gathers speed, snaps into the hit, then follows through.
+@export var swing_time: float = 0.16
+@export var snap_time: float = 0.05
+@export var follow_time: float = 0.1
+## Share of the arc covered before the snap. The hit is always at half.
+@export var swing_share: float = 0.15
 ## ease() curve of the pull-back: below 1 moves early and then holds.
 @export var windup_ease: float = 0.35
 @export var arc_degrees: float = 100.0

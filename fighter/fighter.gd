@@ -235,21 +235,29 @@ func _pose() -> void:
 	_body.position.y = 0.4 if state == dead else 0.9 * squash
 
 
-## Sword angle (x) and body lean (y): slow pull back, fast strike, soft return.
+## Sword angle (x) and body lean (y): pull back, swing, snap into the hit, soft return.
 func _swing_pose() -> Vector2:
 	var wide: float = 130.0 if attack.heavy else 80.0
-	var half: float = loadout.strike_time / 2.0
-	var start: float = maxf(0.01, attack.windup() - half)
-	var end: float = attack.windup() + half
 	var back: Vector2 = Vector2(-wide, 18.0 if attack.heavy else 10.0)
 	var through: Vector2 = Vector2(wide, -22.0 if attack.heavy else -14.0)
 	var rest: Vector2 = Vector2(-30.0, 0.0)
-	if attack.time < start:
-		return rest.lerp(back, ease(attack.time / start, loadout.windup_ease))
-	if attack.time < end:
-		return back.lerp(through, smoothstep(start, end, attack.time))
-	var done: float = attack.windup() + attack.active() + attack.recovery()
-	return through.lerp(rest, smoothstep(end, done, attack.time))
+	var hit: float = attack.windup()
+	var snap_start: float = maxf(0.01, hit - loadout.snap_time)
+	var swing_start: float = maxf(0.01, snap_start - loadout.swing_time)
+	var end: float = hit + loadout.follow_time
+	var t: float = attack.time
+	if t < swing_start:
+		return rest.lerp(back, ease(t / swing_start, loadout.windup_ease))
+	if t < snap_start:
+		var gather: float = inverse_lerp(swing_start, snap_start, t)
+		return back.lerp(through, loadout.swing_share * gather * gather)
+	if t < hit:
+		var snap: float = inverse_lerp(snap_start, hit, t)
+		return back.lerp(through, lerpf(loadout.swing_share, 0.5, snap))
+	if t < end:
+		return back.lerp(through, lerpf(0.5, 1.0, ease(inverse_lerp(hit, end, t), 0.4)))
+	var done: float = hit + attack.active() + attack.recovery()
+	return through.lerp(rest, smoothstep(end, done, t))
 
 
 ## Debug view: attack reach and arc (red while it can hit) and the hurt radius.
