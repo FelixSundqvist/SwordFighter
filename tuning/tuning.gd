@@ -23,6 +23,9 @@ extends Resource
 ## A heavy strike or guard break freezes longer and shakes the camera (strength in metres).
 @export var heavy_hit_stop: float = 0.08
 @export var heavy_shake: float = 0.12
+## A riposte that lands is felt more than any other blow.
+@export var riposte_hit_stop: float = 0.14
+@export var riposte_shake: float = 0.18
 @export var shake_time: float = 0.25
 ## Degrees the attacker's blade is knocked back by a block, and by a parry.
 @export var block_bounce: float = 55.0
