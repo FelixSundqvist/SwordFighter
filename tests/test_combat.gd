@@ -415,15 +415,26 @@ func _test_snap() -> void:
 	_tick(STEP)
 	var w: Loadout = _a.loadout
 	var hit: float = w.light_windup
-	var snap: float = _blade_travel(hit - 0.001, w.snap_time * 0.9)
-	var swing: float = _blade_travel(hit - w.snap_time, w.snap_time * 0.9)
-	_check(snap > swing * 2.0, "the blade snaps into the hit")
-	var after: float = _blade_travel(hit + w.follow_time * 0.95, w.follow_time * 0.9)
-	_check(after / w.follow_time > snap / w.snap_time, "the blade is fastest after the hit")
+	var span: float = 0.02
+	var early: float = _blade_travel(hit - w.swing_time * 0.5, span)
+	var into: float = _blade_travel(hit, span)
+	var after: float = _blade_travel(hit + span, span)
+	_check(into > early * 2.0, "the blade snaps into the hit")
+	_check(after > into, "the blade is fastest after the hit")
 	_a.attack.time = hit
 	_check(
 		absf((_a.call("_swing_pose") as Vector2).x) < 1.0, "the hit lands as the blade is in front"
 	)
+
+	# Choppiness is a sudden change of speed from one frame to the next.
+	var worst: float = 0.0
+	var last: float = 0.0
+	var step: float = 1.0 / 120.0
+	for i: int in range(1, int((hit + w.light_active + w.light_recovery) / step)):
+		var travel: float = _blade_travel(i * step, step)
+		worst = maxf(worst, absf(travel - last))
+		last = travel
+	_check(worst < 6.0, "blade speed changes gradually, worst step %.1f degrees" % worst)
 
 
 func _test_hit_stop() -> void:
