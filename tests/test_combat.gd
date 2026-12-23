@@ -393,6 +393,8 @@ func _test_parried_dodge() -> void:
 	_a.press(&"dodge")
 	_tick(STEP)
 	_check(_a.state == _a.dodge, "the dodge opens before the stagger ends")
+	var paid: float = t.max_stamina - _a.loadout.light_cost - _a.stamina
+	_check(is_equal_approx(paid, t.parried_dodge_cost), "escaping has its own cost: %f" % paid)
 	var from: Vector3 = _a.position
 	var moved: float = 0.0
 	while _a.state == _a.dodge:

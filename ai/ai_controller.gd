@@ -18,6 +18,12 @@ var _answering_chain: bool = false
 var _chain_rolled: bool = false
 var _riposte_rolled: bool = false
 var _countering: bool = false
+## Seconds until the riposte it settled on; below 0 when there is none.
+var _counter_in: float = -1.0
+var _foe_parried: bool = false
+var _chase: float = 0.0
+## Seconds until it tries to dodge out of a parry; below 0 until it has decided.
+var _escape_in: float = -1.0
 
 
 func _init(seed_value: int) -> void:
@@ -29,12 +35,23 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 	me.block_held = mode == Mode.BLOCK_ONLY
 	if me.state == me.attack or me.state == me.stagger or me.clock < delta * 2.0:
 		_wait = me.tuning.ai_wait
+	if me.clock < delta * 2.0:
+		_chase = 0.0
 	_wait -= delta
 	if mode == Mode.IDLE or mode == Mode.BLOCK_ONLY or me.state == me.dead or foe.state == foe.dead:
 		return
 	_consider_chain(me)
-	_consider_riposte(me)
 	var to: Vector3 = foe.position - me.position
+	if me.state == me.stagger and me.stagger.escapable:
+		# Still reads the counter, to have its guard up in time for a late one.
+		if mode == Mode.NORMAL or mode == Mode.RIPOSTE:
+			_defend(me, foe, delta)
+		_consider_escape(me, delta)
+		return
+	_escape_in = -1.0
+	if _consider_riposte(me, to, delta):
+		return
+	_consider_chase(me, foe, delta)
 	var in_range: bool = to.length() <= me.loadout.reach
 	# A staggered or exhausted opponent cannot answer: press the advantage.
 	var exposed: bool = foe.state == foe.stagger or foe.state == foe.exhausted
@@ -44,15 +61,17 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 		return
 	if (mode == Mode.NORMAL or mode == Mode.RIPOSTE) and _defend(me, foe, delta):
 		return
+	var noticed: bool = _chase <= me.tuning.ai_chase_time - me.tuning.ai_reaction
+	if _chase > 0.0 and noticed and me.stamina >= me.loadout.light_cost:
+		_press_on(me, to)
 	# Back off to recover when nearly out of stamina.
-	if mode == Mode.NORMAL and me.stamina < me.loadout.light_cost:
+	elif mode == Mode.NORMAL and me.stamina < me.loadout.light_cost:
 		me.move_dir = -to.normalized()
 	elif not in_range:
 		me.move_dir = to.normalized()
-	elif mode == Mode.RIPOSTE:
-		return
 	elif (
-		not (me.riposte_left > 0.0 and _countering)
+		mode != Mode.RIPOSTE
+		and not (me.riposte_left > 0.0 and _countering)
 		and _wait <= 0.0
 		and rng.randf() < me.tuning.ai_attack_rate * delta
 	):
@@ -71,15 +90,65 @@ func _consider_chain(me: Fighter) -> void:
 			me.press(&"light")
 
 
-## Decides once per parry whether to counter at once.
-func _consider_riposte(me: Fighter) -> void:
+## Decides once per parry whether and when to counter. Returns true while holding the counter back.
+func _consider_riposte(me: Fighter, to: Vector3, delta: float) -> bool:
 	if me.riposte_left <= 0.0:
 		_riposte_rolled = false
-	elif not _riposte_rolled:
+		_counter_in = -1.0
+		return false
+	if not _riposte_rolled:
 		_riposte_rolled = true
+		_foe_parried = true
 		_countering = mode == Mode.RIPOSTE or rng.randf() < me.tuning.ai_riposte_share
 		if _countering:
-			me.press(&"light")
+			var held: bool = rng.randf() < me.tuning.ai_riposte_delay_share
+			_counter_in = me.tuning.ai_riposte_delay if held else 0.0
+	if _counter_in < 0.0:
+		return false
+	if _counter_in == 0.0:
+		_counter_in = -1.0
+		me.press(&"light")
+		return false
+	_counter_in = maxf(0.0, _counter_in - delta)
+	# Steps in, so a short dodge does not carry the other out of reach.
+	if to.length() > me.loadout.reach - me.tuning.parried_dodge_distance:
+		me.move_dir = to.normalized()
+	return true
+
+
+## Starts pressing on when the other dodges out of its parry.
+func _consider_chase(me: Fighter, foe: Fighter, delta: float) -> void:
+	# Its own swing uses up the time to react, not the time to chase.
+	if me.state != me.attack or _chase > me.tuning.ai_chase_time - me.tuning.ai_reaction:
+		_chase -= delta
+	if not _foe_parried:
+		return
+	if foe.state == foe.dodge:
+		_foe_parried = false
+		_chase = me.tuning.ai_chase_time
+	elif foe.state != foe.stagger or not foe.stagger.escapable:
+		_foe_parried = false
+
+
+## Closes in and swings at once, without the usual wait.
+func _press_on(me: Fighter, to: Vector3) -> void:
+	if to.length() > me.loadout.reach:
+		me.move_dir = to.normalized()
+	elif me.state != me.attack:
+		_chase = 0.0
+		# A light press would be the counter it passed on.
+		me.press(&"heavy" if me.riposte_left > 0.0 and not _countering else &"light")
+
+
+## Decides once per time it is parried whether and when to dodge out.
+func _consider_escape(me: Fighter, delta: float) -> void:
+	if _escape_in < 0.0:
+		var t: Tuning = me.tuning
+		var tries: bool = mode == Mode.NORMAL and rng.randf() < t.ai_escape_share
+		_escape_in = t.parried_dodge_delay + rng.randf() * t.ai_escape_spread if tries else INF
+	_escape_in = maxf(0.0, _escape_in - delta)
+	if _escape_in == 0.0:
+		me.press(&"dodge")
 
 
 ## No waiting and no retreating; a heavy swing if the opening lasts long enough for one.
@@ -131,7 +200,8 @@ func _defend(me: Fighter, foe: Fighter, delta: float) -> bool:
 				else &"block"
 			)
 			if _defence == &"dodge":
-				if me.can_dodge():
+				# Dodging out of a parry is decided in _consider_escape.
+				if me.can_dodge() and me.state != me.stagger:
 					me.press(&"dodge")
 				else:
 					_defence = &"block"

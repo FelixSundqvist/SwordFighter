@@ -9,8 +9,7 @@ var escapable: bool = false
 func tick(delta: float) -> void:
 	left -= delta
 	fighter.velocity = Vector3.ZERO
-	if escapable and fighter.try_dodge():
-		fighter.dodge.distance = fighter.tuning.parried_dodge_distance
+	if escapable and fighter.try_dodge(true):
 		return
 	if left <= 0.0:
 		fighter.change(fighter.idle)

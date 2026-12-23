@@ -151,12 +151,15 @@ func can_dodge() -> bool:
 	return stamina > 0.0 and exhaustion <= 0.0 and clock >= dodge_ready_at
 
 
-func try_dodge() -> bool:
+## `escaping` is the short, dear dodge out of a parry.
+func try_dodge(escaping: bool = false) -> bool:
 	if buffered != &"dodge" or not can_dodge():
 		return false
 	consume()
-	spend(tuning.dodge_cost)
+	spend(tuning.parried_dodge_cost if escaping else tuning.dodge_cost)
 	change(dodge)
+	if escaping:
+		dodge.distance = tuning.parried_dodge_distance
 	return true
 
 

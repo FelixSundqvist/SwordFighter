@@ -22,6 +22,8 @@ extends Resource
 @export var parried_dodge_delay: float = 0.2
 ## Shorter than a normal dodge, so a late counter can still catch you.
 @export var parried_dodge_distance: float = 0.8
+## More than a normal dodge: the one who parried keeps an edge even if you escape.
+@export var parried_dodge_cost: float = 35.0
 @export var guard_break_stagger: float = 1.2
 @export var hit_stagger: float = 0.25
 ## Width of the front arc a block covers.
@@ -79,5 +81,13 @@ extends Resource
 @export var ai_chain_share: float = 0.35
 ## Share of the opponent's parries it answers with a riposte.
 @export var ai_riposte_share: float = 0.6
+## Share of those ripostes held back by the delay, to catch an early dodge.
+@export var ai_riposte_delay_share: float = 0.5
+@export var ai_riposte_delay: float = 0.12
+## How long the opponent presses on after you dodge out of its parry.
+@export var ai_chase_time: float = 1.0
+## Share of your parries the opponent tries to dodge out of, up to the spread after it opens.
+@export var ai_escape_share: float = 0.6
+@export var ai_escape_spread: float = 0.12
 ## Share of the opponent's defences that are dodges.
 @export var ai_dodge_share: float = 0.25

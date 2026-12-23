@@ -23,6 +23,8 @@ func _tests() -> void:
 	_check(parries > 5 and blocks > parries, "opponent parries some blocks, not most: %s" % results)
 
 	_test_ai_cannot_dodge()
+	await _test_after_a_parry()
+	_test_ai_escape()
 	_test_punish()
 	_test_ai_chain()
 	_test_riposte_mode()
@@ -79,6 +81,93 @@ func _test_ai_cannot_dodge() -> void:
 	t.ai_dodge_share = share
 	t.ai_parry_chance = chance
 	t.ai_defend_chance = defend
+
+
+## The opponent parries; the player dodges out as soon as that opens.
+func _test_after_a_parry() -> void:
+	var t: Tuning = _a.tuning
+	# Real physics steps: the dodge outlasts the counter by less than two of the coarser ones.
+	var step: float = 1.0 / Engine.physics_ticks_per_second
+	var share: float = t.ai_riposte_delay_share
+	var riposte_share: float = t.ai_riposte_share
+	t.ai_riposte_share = 1.0
+	for held: bool in [false, true]:
+		t.ai_riposte_delay_share = 1.0 if held else 0.0
+		_be_parried(_a, _b)
+		var ai: AiController = AiController.new(5)
+		var results: Array[StringName] = []
+		var swings: int = 0
+		var swinging: bool = false
+		for i: int in roundi(2.0 / step):
+			await physics_frame
+			if _a.state == _a.stagger and _a.stagger.escapable:
+				_a.press(&"dodge")
+			ai.drive(_b, _a, step)
+			_a.tick(step)
+			_b.tick(step)
+			if _b.state == _b.attack and not swinging:
+				swings += 1
+			swinging = _b.state == _b.attack
+			if _b.can_hit(_a):
+				var result: StringName = _a.receive_hit(_b, _b.attack.heavy)
+				_b.attack.has_hit = result != &"dodged"
+				results.append(result)
+		if held:
+			_check(
+				results.size() > 0 and results[0] == &"hit",
+				"a held riposte catches an early dodge: %s" % [results]
+			)
+		else:
+			_check(results.has(&"dodged"), "an early dodge beats a prompt riposte: %s" % [results])
+			_check(swings >= 2, "the opponent presses on after the escape: %d swings" % swings)
+	t.ai_riposte_delay_share = share
+	t.ai_riposte_share = riposte_share
+
+
+func _test_ai_escape() -> void:
+	var t: Tuning = _a.tuning
+	var share: float = t.ai_escape_share
+	for tries: bool in [true, false]:
+		t.ai_escape_share = 1.0 if tries else 0.0
+		_be_parried(_b, _a)
+		var ai: AiController = AiController.new(6)
+		var escaped: bool = false
+		for i: int in roundi(t.parried_stagger / STEP) - 1:
+			ai.drive(_b, _a, STEP)
+			_a.tick(STEP)
+			_b.tick(STEP)
+			escaped = escaped or _b.state == _b.dodge
+		_check(
+			escaped == tries, "the opponent dodges out of a parry only when it tries: %s" % tries
+		)
+
+	# It has no escape now, so it has to block a counter that comes too late.
+	var dodge_share: float = t.ai_dodge_share
+	t.ai_dodge_share = 0.0
+	_be_parried(_b, _a)
+	var guard: AiController = AiController.new(6)
+	var result: StringName = &"nothing"
+	for i: int in roundi(1.0 / STEP):
+		if i == roundi(0.25 / STEP):
+			_a.press(&"light")
+		guard.drive(_b, _a, STEP)
+		_a.tick(STEP)
+		_b.tick(STEP)
+		if _a.can_hit(_b):
+			result = _b.receive_hit(_a, false)
+			_a.attack.has_hit = true
+	_check(result == &"blocked", "the opponent blocks a late counter: " + result)
+	t.ai_dodge_share = dodge_share
+	t.ai_escape_share = share
+
+
+func _be_parried(attacker: Fighter, defender: Fighter) -> void:
+	_fresh()
+	_swing(attacker)
+	_guard(defender)
+	_tick(STEP)
+	_check(defender.receive_hit(attacker, false) == &"parried", "set-up parry")
+	defender.block_held = false
 
 
 func _test_punish() -> void:
