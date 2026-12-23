@@ -20,7 +20,9 @@ func exit() -> void:
 
 func tick(delta: float) -> void:
 	time += delta
-	fighter.spend(fighter.tuning.block_stamina_drain * delta)
+	# Standing guard is free; moving with the guard up costs stamina.
+	if not fighter.move_dir.is_zero_approx():
+		fighter.spend(fighter.tuning.block_stamina_drain * delta)
 	if fighter.stamina <= 0.0:
 		fighter.change(fighter.idle)
 		return
