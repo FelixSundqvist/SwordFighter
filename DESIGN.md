@@ -4,6 +4,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 
 ## Goal
 - Melee weapon fighting game that feels like a real duel.
+- Main inspiration: kendo, above all for how sword hits feel.
 - Third-person camera.
 - Single player against AI, or 2-4 player multiplayer.
 - Targets: Mac and PC, consoles later.
