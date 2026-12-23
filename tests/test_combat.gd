@@ -294,6 +294,9 @@ func _test_riposte() -> void:
 	_check(not _b.attack.riposte and _b.riposte_left == 0.0, "a heavy is not a riposte")
 
 	var share: float = t.ai_riposte_share
+	var rate: float = t.ai_attack_rate
+	# Eager enough to swing on any frame it is allowed to.
+	t.ai_attack_rate = 1000.0
 	t.ai_riposte_share = 1.0
 	_parry()
 	AiController.new(3).drive(_b, _a, STEP)
@@ -301,13 +304,27 @@ func _test_riposte() -> void:
 	_check(_b.state == _b.attack and _b.attack.riposte, "the opponent ripostes")
 
 	t.ai_riposte_share = 0.0
-	_parry()
-	var passive: AiController = AiController.new(3)
-	for i: int in 12:
-		passive.drive(_b, _a, STEP)
-		_tick(STEP)
-	_check(_b.state != _b.attack, "without the roll the opponent does not counter")
+	var stagger: float = t.parried_stagger
+	var reaction: float = t.ai_reaction
+	# Long enough to be punished.
+	t.parried_stagger = 0.4
+	# Reaction and attack rate: first only the punish can swing, then only the normal path.
+	for case: Vector2 in [Vector2(0.05, 0.0), Vector2(1.0, 1000.0)]:
+		t.ai_reaction = case.x
+		t.ai_attack_rate = case.y
+		_parry()
+		var passive: AiController = AiController.new(3)
+		for i: int in 12:
+			passive.drive(_b, _a, STEP)
+			_tick(STEP)
+		_check(
+			_b.state == _b.attack and _b.attack.heavy and not _b.attack.riposte,
+			"passing on the counter, the opponent swings heavy (reaction %.2f)" % case.x
+		)
+	t.parried_stagger = stagger
+	t.ai_reaction = reaction
 	t.ai_riposte_share = share
+	t.ai_attack_rate = rate
 
 
 func _test_blocked_cost() -> void:
@@ -340,6 +357,11 @@ func _test_blocked_cost() -> void:
 
 func _test_parried_dodge() -> void:
 	var t: Tuning = _a.tuning
+	# Its own values, so a slider tuned in play cannot fail it.
+	var stagger: float = t.parried_stagger
+	var delay: float = t.parried_dodge_delay
+	t.parried_stagger = 0.2
+	t.parried_dodge_delay = 0.35
 	_parry()
 	_tick(t.parried_stagger + STEP * 2.0)
 	_a.press(&"dodge")
@@ -349,6 +371,8 @@ func _test_parried_dodge() -> void:
 	_a.press(&"dodge")
 	_tick(STEP)
 	_check(_a.state == _a.dodge, "the dodge comes back a moment later")
+	t.parried_stagger = stagger
+	t.parried_dodge_delay = delay
 
 
 func _test_stale_bounce() -> void:

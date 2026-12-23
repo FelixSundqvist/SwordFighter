@@ -17,6 +17,7 @@ var _parrying: bool = false
 var _answering_chain: bool = false
 var _chain_rolled: bool = false
 var _riposte_rolled: bool = false
+var _countering: bool = false
 
 
 func _init(seed_value: int) -> void:
@@ -50,9 +51,14 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 		me.move_dir = to.normalized()
 	elif mode == Mode.RIPOSTE:
 		return
-	# After a parry only the riposte roll decides, or it would counter more often than set.
-	elif me.riposte_left <= 0.0 and _wait <= 0.0 and rng.randf() < me.tuning.ai_attack_rate * delta:
-		me.press(&"heavy" if rng.randf() < me.tuning.ai_heavy_share else &"light")
+	elif (
+		not (me.riposte_left > 0.0 and _countering)
+		and _wait <= 0.0
+		and rng.randf() < me.tuning.ai_attack_rate * delta
+	):
+		# A light press while a riposte is ready would counter after all, so only heavies then.
+		var heavy: bool = me.riposte_left > 0.0 or rng.randf() < me.tuning.ai_heavy_share
+		me.press(&"heavy" if heavy else &"light")
 
 
 ## Decides once per landed swing whether to follow it up.
@@ -71,7 +77,8 @@ func _consider_riposte(me: Fighter) -> void:
 		_riposte_rolled = false
 	elif not _riposte_rolled:
 		_riposte_rolled = true
-		if mode == Mode.RIPOSTE or rng.randf() < me.tuning.ai_riposte_share:
+		_countering = mode == Mode.RIPOSTE or rng.randf() < me.tuning.ai_riposte_share
+		if _countering:
 			me.press(&"light")
 
 
@@ -83,7 +90,9 @@ func _punish(me: Fighter, foe: Fighter, to: Vector3) -> void:
 	if me.state == me.attack:
 		return
 	var opening: float = foe.stagger.left if foe.state == foe.stagger else foe.exhaustion
-	me.press(&"heavy" if opening >= me.loadout.heavy_windup else &"light")
+	# A light press here would be the counter it just passed on.
+	var declined: bool = me.riposte_left > 0.0 and not _countering
+	me.press(&"heavy" if declined or opening >= me.loadout.heavy_windup else &"light")
 
 
 ## Returns true while the AI is busy answering the opponent's swing.
