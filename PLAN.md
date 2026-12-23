@@ -9,6 +9,7 @@ Remove an item when it is done; git keeps the history.
 - Test the gamepad controls; only keyboard has been available so far.
 
 ## Next (proposed, not yet agreed)
+- Combat feel, one step at a time: COMBAT_FEEL.md.
 1. Feints: make cancelling a heavy wind-up worth doing.
 
 ## Later (ideas)
