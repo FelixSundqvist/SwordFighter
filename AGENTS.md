@@ -12,6 +12,7 @@ Read DECISIONS.md before changing something already settled.
   They must be adjustable while the game runs.
 - No AI-generated art, sound, music or models. Log every third-party asset and its license in assets/CREDITS.md.
 - Commit `.uid` and `.import` files. Never commit `.godot/`.
+- Make behaviour visible: show new fighter state in the debug overlay, `push_error` on impossible states, seed randomness so a fight can be replayed.
 - Run `tools/check.sh` before saying a change works. It does not test how the game feels.
 
 ## Folder structure

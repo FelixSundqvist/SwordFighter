@@ -14,3 +14,4 @@ Format: decision, then reason and rejected options where they were given.
 - **No Godot MCP server for now.** The ones found are third-party and the terminal is enough.
 - **Folders grouped by feature.** Listed in AGENTS.md.
 - **Design and decisions in separate files.** Replaces the single LOGBOOK.md. Rejected: one file per decision.
+- **Easy debugging is a requirement.**

@@ -18,6 +18,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 
 ## Constraints
 - Speed and other game values must be easy to change, in real time.
+- The game must be easy to debug.
 
 ## Proposed, not decided
 - Start as 1v1.
@@ -28,6 +29,12 @@ Melee duel game prototype (working title: none yet). The game as currently desig
   - Stamina returns quickly when idle, slowly while blocking.
   - At zero stamina you cannot attack, and a block breaks.
   - Against turtling: heavy attacks drain a lot of stamina from a blocker.
+- Debug tools, built with the first arena, debug builds only:
+  - Overlay per fighter: state, stamina, health, current attack phase and time left.
+  - Toggle to draw hitboxes and hurtboxes.
+  - Pause, slow motion and single-frame step.
+  - Freeze the opponent, or make it only attack or only block.
+  - Log of state changes and hits.
 - First milestone: capsule fighters, one player against a simple opponent.
 
 ## Open
