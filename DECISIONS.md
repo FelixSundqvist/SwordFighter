@@ -59,3 +59,4 @@ Format: decision, then reason and rejected options where they were given.
 - **A short delay before a parried fighter can dodge** (0.35 s). Dodging out of a riposte is good, but was available at once.
 - **Sliders sit in categories that start closed, and saving is confirmed,** because one long list was hard to search and saving gave no sign.
 - **Tuned by playing:** stamina returns after 0.85 s (was 0.5), dodge after a parry at 0.3 s (was 0.35), heavy shake 0.15 (was 0.12). Saved in `tuning/tuning.tres`.
+- **An opponent that passes on a riposte may still swing heavy.** It used to stand back for the whole window. Unused sound files are removed, and the swoosh lead is a tuning value.

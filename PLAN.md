@@ -16,8 +16,5 @@ Remove an item when it is done; git keeps the history.
 
 ## Known problems
 - Sounds are disliked; CC0 sword recordings still to be chosen.
-- Most of the added sound files are unused.
-- The sound code is skipped in tests, so a renamed player is not caught.
-- The swoosh timing is a constant in `duel/duel.gd`, not in tuning.
 - The arena wall may hide the lower body when your back is to it (not confirmed).
 - Restarting does not replay the same fight. Left on purpose for now.
