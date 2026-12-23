@@ -193,6 +193,7 @@ func _run() -> void:
 	_test_punish()
 	_test_negative_slider()
 	_test_late_block()
+	_test_heavy_impact()
 	_test_stale_bounce()
 	for sound: String in ["Swing", "Hit", "Blocked", "Parried", "GuardBreak"]:
 		var player: AudioStreamPlayer = _duel.get_node("Audio/" + sound)
@@ -560,3 +561,40 @@ func _test_stale_bounce() -> void:
 	_check(_a.state == _a.exhausted, "the blocked swing exhausts")
 	_a.receive_hit(_b, false)
 	_check(_a.bounce == 0.0, "an old block does not show as a parry on a later hit")
+
+
+func _test_heavy_impact() -> void:
+	var camera: DuelCamera = _duel.get_node("Camera")
+	for heavy: bool in [false, true]:
+		_fresh()
+		camera._process(1.0)
+		_swing(_a, heavy)
+		_duel.call("_resolve_hits")
+		var freeze: float = _a.tuning.heavy_hit_stop if heavy else _a.tuning.hit_stop
+		_check(_duel.get("hit_stop_left") == freeze, "heavy %s freezes for %.2f" % [heavy, freeze])
+		camera._process(STEP)
+		var moved: bool = camera.h_offset != 0.0 or camera.v_offset != 0.0
+		_check(moved == heavy, "only a heavy strike moves the picture: %s" % heavy)
+		camera._process(1.0)
+		_check(camera.h_offset == 0.0 and camera.v_offset == 0.0, "the shake ends")
+
+	# A light swing that breaks a guard counts as big.
+	_fresh()
+	_b.block_held = true
+	_tick(STEP)
+	_b.block.can_parry = false
+	_swing(_a)
+	# Low only at contact, or the drain while holding drops the guard first.
+	_b.stamina = 1.0
+	_duel.call("_resolve_hits")
+	_check(_duel.get("hit_stop_left") == _a.tuning.heavy_hit_stop, "a guard break is big")
+
+	# Heavy and light landing together keep the longer freeze.
+	_fresh()
+	_a.press(&"heavy")
+	_tick(STEP)
+	_tick(_a.loadout.heavy_windup - _a.loadout.light_windup)
+	_swing(_b)
+	_duel.call("_resolve_hits")
+	_check(_a.health < _a.tuning.max_health and _b.health < _b.tuning.max_health, "both land")
+	_check(_duel.get("hit_stop_left") == _a.tuning.heavy_hit_stop, "the longer freeze wins")
