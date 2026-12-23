@@ -10,10 +10,12 @@ extends Resource
 @export var regen_delay: float = 0.5
 ## Time you can do nothing after running out of stamina.
 @export var exhausted_time: float = 1.0
+## How long after a parry a light press becomes a riposte.
+@export var riposte_window: float = 0.5
 @export var parry_rearm: float = 0.35
 ## Width of the front arc a block covers.
 @export var block_arc_degrees: float = 180.0
-@export var parried_stagger: float = 1.0
+@export var parried_stagger: float = 0.2
 @export var guard_break_stagger: float = 1.2
 @export var hit_stagger: float = 0.25
 ## Both fighters freeze this long when a blow lands, is blocked or is parried.
@@ -47,6 +49,8 @@ extends Resource
 @export var ai_attack_rate: float = 1.3
 ## Share of the opponent's landed light swings it follows with a second.
 @export var ai_chain_share: float = 0.35
+## Share of the opponent's parries it answers with a riposte.
+@export var ai_riposte_share: float = 0.6
 @export var ai_heavy_share: float = 0.3
 ## Share of the opponent's defences that are dodges.
 @export var ai_dodge_share: float = 0.25

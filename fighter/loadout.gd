@@ -26,6 +26,8 @@ extends Resource
 @export var light_windup: float = 0.45
 ## Wind-up of the second swing in a light chain.
 @export var chain_windup: float = 0.28
+## Wind-up of the counter after a parry.
+@export var riposte_windup: float = 0.3
 @export var light_active: float = 0.12
 @export var light_recovery: float = 0.25
 @export var light_damage: float = 15.0

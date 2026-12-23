@@ -17,6 +17,8 @@ var health: float = 0.0
 var stamina: float = 0.0
 var clock: float = 0.0
 var dodge_ready_at: float = 0.0
+## Time left to turn a parry into a riposte.
+var riposte_left: float = 0.0
 ## Seconds of exhaustion still to serve. Being hit does not shorten it.
 var exhaustion: float = 0.0
 var block_released_at: float = -100.0
@@ -58,6 +60,7 @@ func _ready() -> void:
 
 func reset(spawn: Vector3) -> void:
 	exhaustion = 0.0
+	riposte_left = 0.0
 	change(idle)
 	position = spawn
 	health = tuning.max_health
@@ -101,6 +104,7 @@ func state_name() -> String:
 func tick(delta: float) -> void:
 	clock += delta
 	_buffer_left -= delta
+	riposte_left = maxf(0.0, riposte_left - delta)
 	if _buffer_left <= 0.0:
 		consume()
 	state.tick(delta)
@@ -130,6 +134,11 @@ func try_attack() -> bool:
 	consume()
 	spend(loadout.heavy_cost if attack.heavy else loadout.light_cost)
 	change(attack)
+	if riposte_left > 0.0 and not attack.heavy:
+		attack.riposte = true
+		# Cuts from wherever the blade is now: still in the guard, or on its way down.
+		attack.swing_from = Vector2(-_sword.rotation_degrees.y, _body.rotation_degrees.x)
+	riposte_left = 0.0
 	return true
 
 
@@ -178,9 +187,10 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 	var damage: float = weapon.heavy_damage if heavy else weapon.light_damage
 	var result: StringName = &"hit"
 	if state == block and _within(attacker, tuning.block_arc_degrees):
-		if block.parry_open():
+		if block.parry_open() and not attacker.attack.riposte:
 			attacker.stun(tuning.parried_stagger)
 			attacker.bounce = tuning.parry_bounce
+			riposte_left = tuning.riposte_window
 			return &"parried"
 		spend(weapon.heavy_block_drain if heavy else weapon.light_block_drain)
 		# Chip damage never kills: only a clean hit can.
@@ -203,6 +213,7 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 
 
 func stun(seconds: float) -> void:
+	riposte_left = 0.0
 	stagger.left = seconds
 	change(stagger)
 
@@ -247,6 +258,8 @@ func _pose(delta: float) -> void:
 		squash = 1.0 - 0.25 * sin(dodge.travelled() * PI)
 		if dodge.invulnerable():
 			tint = color.lerp(Color.CYAN, 0.7)
+	if riposte_left > 0.0:
+		tint = color.lerp(Color.GOLD, 0.7)
 	_material.albedo_color = tint
 	_shield.visible = loadout.has_shield and state != dead
 	# Held at the left side, brought to the front while blocking.
@@ -280,7 +293,7 @@ func _swing_pose() -> Vector2:
 	var end: float = hit + loadout.follow_time
 	var t: float = attack.time
 	if t < swing_start:
-		var from: Vector2 = attack.swing_from if attack.chained else rest
+		var from: Vector2 = attack.swing_from if attack.chained or attack.riposte else rest
 		return from.lerp(back, ease(t / swing_start, loadout.windup_ease))
 	if t < hit:
 		var into: float = inverse_lerp(swing_start, hit, t)

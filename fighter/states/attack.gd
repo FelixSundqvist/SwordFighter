@@ -9,7 +9,9 @@ var has_hit: bool = false
 var extra_recovery: float = 0.0
 ## True on the second swing of a light chain, which cuts back the other way.
 var chained: bool = false
-## Where the blade was when the chain started, as (angle, lean).
+## True on the counter after a parry. It can be blocked but not parried.
+var riposte: bool = false
+## Where the blade was when a chain or riposte started, as (angle, lean).
 var swing_from: Vector2 = Vector2.ZERO
 var _queued: bool = false
 var _whiff_applied: bool = false
@@ -21,12 +23,15 @@ func enter() -> void:
 	extra_recovery = 0.0
 	_whiff_applied = false
 	chained = false
+	riposte = false
 	_queued = false
 
 
 func windup() -> float:
 	if chained:
 		return fighter.loadout.chain_windup
+	if riposte:
+		return fighter.loadout.riposte_windup
 	return fighter.loadout.heavy_windup if heavy else fighter.loadout.light_windup
 
 
@@ -86,13 +91,14 @@ func _chain() -> void:
 	swing_from = from
 
 
+func _kind() -> String:
+	if heavy:
+		return "heavy"
+	if chained:
+		return "chain"
+	return "riposte" if riposte else "light"
+
+
 func info() -> String:
 	var ends: Array[float] = [windup(), windup() + active(), windup() + active() + recovery()]
-	return (
-		"%s %s %.2fs"
-		% [
-			"heavy" if heavy else ("chain" if chained else "light"),
-			Phase.keys()[phase()],
-			ends[phase()] - time
-		]
-	)
+	return "%s %s %.2fs" % [_kind(), Phase.keys()[phase()], ends[phase()] - time]
