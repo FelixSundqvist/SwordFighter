@@ -1,0 +1,125 @@
+extends Node3D
+## Runs a duel: drives both fighters, resolves hits, counts rounds. First to 2 wins.
+
+const WINS_NEEDED: int = 2
+const SPAWN: Vector3 = Vector3(0.0, 0.0, 3.0)
+const AI_SEED: int = 1
+
+var wins: Array[int] = [0, 0]
+var round_over_for: float = -1.0
+var paused: bool = false
+var step_once: bool = false
+var ai: AiController = AiController.new(AI_SEED)
+
+@onready var player: Fighter = $Player
+@onready var enemy: Fighter = $Enemy
+@onready var camera: DuelCamera = $Camera
+@onready var hud: Hud = $Hud
+@onready var panel: TuningPanel = $TuningPanel
+
+
+func _ready() -> void:
+	player.opponent = enemy
+	enemy.opponent = player
+	panel.build([player.tuning, player.loadout] as Array[Resource])
+	_new_round()
+	camera.follow(player, enemy, 1.0)
+
+
+func _new_round() -> void:
+	round_over_for = -1.0
+	player.reset(SPAWN)
+	enemy.reset(-SPAWN)
+	hud.message = ""
+
+
+func restart() -> void:
+	wins = [0, 0]
+	_new_round()
+
+
+func _physics_process(delta: float) -> void:
+	if paused and not step_once:
+		return
+	step_once = false
+	PlayerInput.drive(player, camera.yaw)
+	ai.drive(enemy, player, delta)
+	player.tick(delta)
+	enemy.tick(delta)
+	_resolve_hits()
+	_check_round(delta)
+	camera.follow(player, enemy, delta)
+
+
+## Both swings are collected before either lands, so neither side gets priority.
+func _resolve_hits() -> void:
+	var swings: Array[Array] = []
+	for attacker: Fighter in [player, enemy]:
+		if attacker.can_hit(attacker.opponent):
+			swings.append([attacker, attacker.attack.heavy])
+	for swing: Array in swings:
+		var attacker: Fighter = swing[0]
+		var result: StringName = attacker.opponent.receive_hit(attacker, swing[1])
+		if result != &"dodged":
+			attacker.attack.has_hit = true
+			print("%s -> %s: %s" % [attacker.name, attacker.opponent.name, result])
+
+
+func _check_round(delta: float) -> void:
+	if round_over_for >= 0.0:
+		round_over_for += delta
+		if wins.max() < WINS_NEEDED and round_over_for >= player.tuning.round_pause:
+			_new_round()
+		return
+	var player_down: bool = player.state == player.dead
+	var enemy_down: bool = enemy.state == enemy.dead
+	if not player_down and not enemy_down:
+		return
+	round_over_for = 0.0
+	if player_down and enemy_down:
+		hud.message = "Draw, replaying the round"
+		return
+	var winner: int = 1 if player_down else 0
+	wins[winner] += 1
+	var who: String = "You" if winner == 0 else "Opponent"
+	if wins[winner] >= WINS_NEEDED:
+		hud.message = "%s won the duel. R to restart" % who
+	else:
+		hud.message = "%s won the round" % who
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("restart"):
+		restart()
+	elif event.is_action_pressed("toggle_lock"):
+		player.locked_on = not player.locked_on
+		_update_mouse()
+	elif event.is_action_pressed("release_mouse"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif not OS.is_debug_build():
+		return
+	elif event.is_action_pressed("debug_overlay"):
+		hud.show_debug = not hud.show_debug
+	elif event.is_action_pressed("debug_hitboxes"):
+		player.show_hitbox = not player.show_hitbox
+		enemy.show_hitbox = player.show_hitbox
+	elif event.is_action_pressed("debug_tuning"):
+		panel.visible = not panel.visible
+		_update_mouse()
+	elif event.is_action_pressed("debug_opponent"):
+		ai.mode = ((ai.mode + 1) % AiController.Mode.size()) as AiController.Mode
+	elif event.is_action_pressed("debug_pause"):
+		paused = not paused
+	elif event.is_action_pressed("debug_step"):
+		step_once = paused
+	elif event.is_action_pressed("debug_slowmo"):
+		Engine.time_scale = 0.25 if Engine.time_scale == 1.0 else 1.0
+
+
+func _update_mouse() -> void:
+	var capture: bool = not player.locked_on and not panel.visible
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if capture else Input.MOUSE_MODE_VISIBLE
+
+
+func _process(_delta: float) -> void:
+	hud.refresh(self)
