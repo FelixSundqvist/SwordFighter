@@ -2,6 +2,8 @@ extends Node3D
 ## Runs a duel: drives both fighters, resolves hits, counts rounds. First to 2 wins.
 
 const WINS_NEEDED: int = 2
+## The swoosh starts this long before the hit.
+const SWOOSH_LEAD: float = 0.12
 const SPAWN: Vector3 = Vector3(0.0, 0.0, 3.0)
 const AI_SEED: int = 1
 const SWORD: Loadout = preload("res://fighter/loadouts/sword_only.tres")
@@ -61,9 +63,26 @@ func _physics_process(delta: float) -> void:
 	ai.drive(enemy, player, delta)
 	player.tick(delta)
 	enemy.tick(delta)
+	for fighter: Fighter in [player, enemy]:
+		_swoosh(fighter, delta)
 	_resolve_hits()
 	_check_round(delta)
 	camera.follow(player, enemy, delta)
+
+
+func _swoosh(fighter: Fighter, delta: float) -> void:
+	if fighter.state != fighter.attack:
+		return
+	var at: float = fighter.attack.windup() - SWOOSH_LEAD
+	if fighter.attack.time >= at and fighter.attack.time - delta < at:
+		_play("Swing")
+
+
+func _play(sound: String) -> void:
+	# Headless checks have no ears, and Godot reports sounds cut off at quit as leaks.
+	if DisplayServer.get_name() == "headless":
+		return
+	($Audio.get_node(sound) as AudioStreamPlayer).play()
 
 
 ## Both swings are collected before either lands, so neither side gets priority.
@@ -78,6 +97,7 @@ func _resolve_hits() -> void:
 		if result != &"dodged":
 			attacker.attack.has_hit = true
 			if result != &"ignored":
+				_play(String(result).to_pascal_case())
 				hit_stop_left = player.tuning.hit_stop
 			print("%s -> %s: %s" % [attacker.name, attacker.opponent.name, result])
 
