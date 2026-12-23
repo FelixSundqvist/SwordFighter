@@ -168,7 +168,7 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 	var weapon: Loadout = attacker.loadout
 	var damage: float = weapon.heavy_damage if heavy else weapon.light_damage
 	var result: StringName = &"hit"
-	if state == block and _within(attacker, 180.0):
+	if state == block and _within(attacker, tuning.block_arc_degrees):
 		if block.parry_open():
 			attacker.stun(tuning.parried_stagger)
 			return &"parried"

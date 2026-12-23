@@ -7,8 +7,11 @@ var can_parry: bool = false
 
 func enter() -> void:
 	time = 0.0
-	# Tapping block repeatedly must not give a permanent parry.
-	can_parry = fighter.clock - fighter.block_released_at >= fighter.tuning.parry_rearm
+	# Only a fresh press parries: holding through another action or tapping repeatedly does not.
+	var pressed: bool = fighter.buffered == &"block"
+	can_parry = pressed and fighter.clock - fighter.block_released_at >= fighter.tuning.parry_rearm
+	if pressed:
+		fighter.consume()
 
 
 func exit() -> void:

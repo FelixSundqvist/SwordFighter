@@ -48,8 +48,7 @@ func tick(delta: float) -> void:
 	if can_cancel():
 		if fighter.try_dodge():
 			return
-		if fighter.buffered == &"block":
-			fighter.consume()
+		if fighter.buffered == &"block" and fighter.exhaustion <= 0.0:
 			fighter.change(fighter.block)
 			return
 	if phase() == Phase.RECOVERY:
