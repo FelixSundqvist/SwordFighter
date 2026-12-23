@@ -42,15 +42,16 @@ func restart() -> void:
 
 ## Swaps the weapon setup and restarts, so nobody changes mid-swing.
 func toggle_loadout(fighter: Fighter) -> void:
-	fighter.loadout = SHIELD if fighter.loadout == SWORD else SWORD
+	fighter.loadout = SWORD if fighter.loadout.has_shield else SHIELD
 	restart()
 
 
 func _physics_process(delta: float) -> void:
+	# Read input even while paused, so a press is kept for the next step.
+	PlayerInput.drive(player, camera.yaw)
 	if paused and not step_once:
 		return
 	step_once = false
-	PlayerInput.drive(player, camera.yaw)
 	ai.drive(enemy, player, delta)
 	player.tick(delta)
 	enemy.tick(delta)
