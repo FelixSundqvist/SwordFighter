@@ -2,6 +2,7 @@
 
 Godot 4.8, GDScript. Read DESIGN.md first. On each new decision, update DESIGN.md and add an entry to DECISIONS.md.
 Read DECISIONS.md before changing something already settled.
+PLAN.md holds what is next: read it before starting work, and update it when work is done, added or dropped.
 
 ## Rules
 - This is a standalone personal project. Keep notes and decisions in DESIGN.md and DECISIONS.md; write nothing about it outside this repository, including agent memory.
