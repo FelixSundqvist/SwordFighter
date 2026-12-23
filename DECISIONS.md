@@ -52,3 +52,5 @@ Format: decision, then reason and rejected options where they were given.
 - **Only moving while blocking costs stamina.** Standing guard is free; blocked blows still drain.
 - **Two-hit light chain,** for flow. Only after contact, so missing stays punishable.
 - **Riposte that can be blocked,** so a parry keeps the exchange going. The parried stagger drops from 1.0 s to 0.2 s; a guaranteed hit was rejected.
+- **A blocked attack costs the attacker double,** and a block ends the chain. Over-attacking into a guard should hurt.
+- **Loud riposte cue** (glowing blade, screen text, bell). A tint alone went unnoticed.

@@ -20,10 +20,11 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 
 ## Combat, first prototype
 - Attacks: light and heavy only, no directional aiming.
-- Chain: a second light press during a light swing that meets the opponent (hit or blocked) follows with a quicker cut back. Two swings at most; a miss cannot chain. The second swing is quicker than a normal light attack on purpose.
+- Chain: a second light press during a light swing that gets through (hit or guard break) follows with a quicker cut back. Two swings at most; a miss or a block cannot chain. The second swing is quicker than a normal light attack on purpose.
 - Dodge: a step with invulnerability frames; costs stamina and has a cooldown.
 - Parry: press block just before the hit lands.
 - Riposte: a light press within 0.5 s of a parry counters with a quicker cut. The parried fighter recovers fast enough to block it, but cannot parry it.
+- While a riposte is ready the blade glows gold, the screen says so with a shrinking bar, and a bell rings.
 - Commitment: a swing can be cancelled only during early wind-up, by dodging or blocking.
 - Arena: octagonal, 20 m across, walled, no ring-outs.
 - Camera: locked on the opponent by default, can switch to free.
@@ -54,6 +55,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - Stamina returns when idle. Blocking while still is free; moving while blocking drains it very slightly, and running out this way exhausts.
 - Running out of stamina: the current action finishes, then nothing works for 1 second. Being hit does not shorten it.
 - A block that loses its last stamina breaks instead (stagger, no extra exhaustion).
+- A blocked attack costs the attacker the same stamina again.
 - Against turtling: heavy attacks drain a lot of stamina from a blocker.
 - Only a fresh press of block can parry. Holding it through an attack or dodge does not, and tapping repeatedly does not re-arm it.
 
