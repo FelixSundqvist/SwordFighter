@@ -194,6 +194,9 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 		if block.parry_open() and not attacker.attack.riposte:
 			attacker.stun(tuning.parried_stagger)
 			attacker.bounce = tuning.parry_bounce
+			attacker.dodge_ready_at = maxf(
+				attacker.dodge_ready_at, attacker.clock + tuning.parried_dodge_delay
+			)
 			riposte_left = tuning.riposte_window
 			return &"parried"
 		spend(weapon.heavy_block_drain if heavy else weapon.light_block_drain)
