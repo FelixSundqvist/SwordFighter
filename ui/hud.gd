@@ -45,6 +45,8 @@ func _bar(at: Vector2, fill: Color) -> ProgressBar:
 func _label(at: Vector2) -> Label:
 	var label: Label = Label.new()
 	label.position = at
+	label.add_theme_constant_override("outline_size", 6)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
 	add_child(label)
 	return label
 
