@@ -67,6 +67,8 @@ func refresh(duel: Node) -> void:
 	_score.text = "You %d : %d Opponent\n%s  vs  %s" % [wins[0], wins[1], gear[0], gear[1]]
 	if ai.mode != AiController.Mode.NORMAL:
 		_score.text += "\nopponent: %s" % AiController.Mode.keys()[ai.mode]
+	if not fighters[0].locked_on:
+		_score.text += "\nfree camera: mouse or arrow keys"
 	_message.text = message
 	_debug.visible = show_debug
 	if not show_debug:
