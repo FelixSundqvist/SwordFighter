@@ -2,7 +2,8 @@ class_name AiController
 extends RefCounted
 ## Simple opponent: closes in, attacks, and reacts to swings after a delay.
 
-enum Mode { NORMAL, IDLE, ATTACK_ONLY, BLOCK_ONLY }
+## RIPOSTE never attacks first: it parries every swing it can and always counters.
+enum Mode { NORMAL, IDLE, ATTACK_ONLY, BLOCK_ONLY, RIPOSTE }
 
 var mode: Mode = Mode.NORMAL
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -40,13 +41,15 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 	if mode == Mode.NORMAL and _exposed_for >= me.tuning.ai_reaction and me.stamina > 0.0:
 		_punish(me, foe, to)
 		return
-	if mode == Mode.NORMAL and _defend(me, foe, delta):
+	if (mode == Mode.NORMAL or mode == Mode.RIPOSTE) and _defend(me, foe, delta):
 		return
 	# Back off to recover when nearly out of stamina.
 	if mode == Mode.NORMAL and me.stamina < me.loadout.light_cost:
 		me.move_dir = -to.normalized()
 	elif not in_range:
 		me.move_dir = to.normalized()
+	elif mode == Mode.RIPOSTE:
+		return
 	# After a parry only the riposte roll decides, or it would counter more often than set.
 	elif me.riposte_left <= 0.0 and _wait <= 0.0 and rng.randf() < me.tuning.ai_attack_rate * delta:
 		me.press(&"heavy" if rng.randf() < me.tuning.ai_heavy_share else &"light")
@@ -68,7 +71,7 @@ func _consider_riposte(me: Fighter) -> void:
 		_riposte_rolled = false
 	elif not _riposte_rolled:
 		_riposte_rolled = true
-		if rng.randf() < me.tuning.ai_riposte_share:
+		if mode == Mode.RIPOSTE or rng.randf() < me.tuning.ai_riposte_share:
 			me.press(&"light")
 
 
@@ -112,7 +115,7 @@ func _defend(me: Fighter, foe: Fighter, delta: float) -> bool:
 		var roll: float = rng.randf()
 		_defence = &""
 		_parrying = rng.randf() < me.tuning.ai_parry_chance
-		if roll < me.tuning.ai_defend_chance:
+		if roll < me.tuning.ai_defend_chance and mode != Mode.RIPOSTE:
 			_defence = (
 				&"dodge"
 				if roll < me.tuning.ai_defend_chance * me.tuning.ai_dodge_share
@@ -123,6 +126,9 @@ func _defend(me: Fighter, foe: Fighter, delta: float) -> bool:
 					me.press(&"dodge")
 				else:
 					_defence = &"block"
+	if mode == Mode.RIPOSTE:
+		_defence = &"block"
+		_parrying = true
 	# A parry waits for the last moment; a plain block goes up at once.
 	var due: bool = (
 		foe.attack.windup() - foe.attack.time <= me.loadout.parry_window * me.tuning.ai_parry_timing
