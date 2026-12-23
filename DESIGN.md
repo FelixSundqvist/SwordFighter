@@ -34,7 +34,8 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - Light attacks must be slow enough to react to (wind-up 0.45 s).
 - The opponent parries only some of the attacks it blocks (25%).
 - Swings and dodges are not constant speed: build-up, fast action, soft finish. The curves are tunable.
-- A sword attack reads as wind-up, swing, then a snap right before the hit.
+- A sword attack reads as wind-up, swing, then a snap right before the hit. The blade is fastest just after it.
+- A landed, blocked or parried blow freezes both fighters briefly (hit-stop).
 
 ## Stamina, starting rules (implemented, to be tuned by playing)
 - Attacks cost stamina; heavy attacks cost more.

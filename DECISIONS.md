@@ -34,3 +34,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Chip damage cannot kill.**
 - **Holding block drains stamina slightly** (3 per second). Replaces slow recovery while blocking.
 - **The blade snaps into the hit:** a gathering swing, then a fast last stretch. A single even strike lacked punch.
+- **Hit-stop on contact,** and a faster follow-through, for more weight and snap.
