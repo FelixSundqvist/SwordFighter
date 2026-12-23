@@ -98,8 +98,17 @@ func _resolve_hits() -> void:
 			attacker.attack.has_hit = true
 			if result != &"ignored":
 				_play(String(result).to_pascal_case())
-				hit_stop_left = player.tuning.hit_stop
+				_impact(swing[1] or result == &"guard_break")
 			print("%s -> %s: %s" % [attacker.name, attacker.opponent.name, result])
+
+
+## How hard a landed blow is felt.
+func _impact(big: bool) -> void:
+	var t: Tuning = player.tuning
+	# The longer freeze wins when both blades land at once.
+	hit_stop_left = maxf(hit_stop_left, t.heavy_hit_stop if big else t.hit_stop)
+	if big:
+		camera.shake(t.heavy_shake, t.shake_time)
 
 
 func _check_round(delta: float) -> void:
