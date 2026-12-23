@@ -1,0 +1,27 @@
+class_name Tuning
+extends Resource
+## Values shared by both fighters. Read at use time, so edits apply immediately.
+
+@export var max_health: float = 100.0
+@export var max_stamina: float = 100.0
+@export var stamina_regen: float = 30.0
+@export var block_regen_scale: float = 0.3
+@export var regen_delay: float = 0.5
+@export var parry_rearm: float = 0.35
+@export var parried_stagger: float = 1.0
+@export var guard_break_stagger: float = 1.2
+@export var hit_stagger: float = 0.35
+@export var dodge_cost: float = 25.0
+@export var dodge_time: float = 0.35
+@export var dodge_iframes: float = 0.22
+@export var dodge_distance: float = 2.5
+@export var dodge_cooldown: float = 0.8
+@export var input_buffer: float = 0.15
+@export var turn_speed: float = 10.0
+@export var round_pause: float = 2.0
+@export var camera_distance: float = 4.0
+@export var camera_height: float = 2.6
+@export var camera_shoulder: float = 1.5
+@export var ai_reaction: float = 0.22
+@export var ai_defend_chance: float = 0.6
+@export var ai_attack_rate: float = 1.2
