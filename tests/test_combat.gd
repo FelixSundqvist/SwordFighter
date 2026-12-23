@@ -188,6 +188,7 @@ func _run() -> void:
 	_test_slider_range()
 	_test_snap()
 	_test_hit_stop()
+	_test_bounce()
 	_test_chip()
 	_test_blocking_rules()
 	_test_exhaustion()
@@ -450,3 +451,23 @@ func _test_hit_stop() -> void:
 	_check(_a.attack.time == frozen_at, "a landed blow freezes both fighters")
 	_frames(_a.tuning.hit_stop)
 	_check(_a.attack.time > frozen_at, "the freeze ends")
+
+
+func _test_bounce() -> void:
+	var hit: float = _a.loadout.light_windup
+	_fresh()
+	_b.block_held = true
+	_tick(STEP)
+	_swing(_a)
+	_b.receive_hit(_a, false)
+	_a.attack.time = hit + _a.loadout.follow_time
+	_check((_a.call("_swing_pose") as Vector2).x < -30.0, "a blocked blade springs back")
+
+	_fresh()
+	_swing(_a)
+	_guard(_b)
+	_tick(STEP * 2.0)
+	_b.receive_hit(_a, false)
+	_check(_a.bounce == _a.tuning.parry_bounce, "a parry knocks the blade further")
+	_tick(_a.tuning.parried_stagger + STEP * 2.0)
+	_check(_a.bounce == 0.0, "the blade recovers")
