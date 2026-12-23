@@ -181,6 +181,11 @@ func _run() -> void:
 	var blocks: int = results.get(&"blocked", 0)
 	_check(parries > 5 and blocks > parries, "opponent parries some blocks, not most: %s" % results)
 
+	_duel.call("toggle_loadout", _b)
+	_check(_b.loadout.has_shield and not _a.loadout.has_shield, "loadouts switch per fighter")
+	_check(_b.loadout.move_speed < _a.loadout.move_speed, "shield is slower")
+	_check(_b.loadout.chip_fraction < _a.loadout.chip_fraction, "shield takes less chip")
+
 	_duel.free()
 	if _failures == 0:
 		print("combat tests ok")
