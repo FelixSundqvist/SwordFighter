@@ -68,7 +68,10 @@ func _defend(me: Fighter, foe: Fighter, delta: float) -> bool:
 				else &"block"
 			)
 			if _defence == &"dodge":
-				me.press(&"dodge")
+				if me.stamina > 0.0 and me.clock >= me.dodge_ready_at:
+					me.press(&"dodge")
+				else:
+					_defence = &"block"
 	# A parry waits for the last moment; a plain block goes up at once.
 	var due: bool = (
 		foe.attack.windup() - foe.attack.time <= me.loadout.parry_window * me.tuning.ai_parry_timing
