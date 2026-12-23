@@ -2,7 +2,11 @@ class_name Hud
 extends CanvasLayer
 ## Health and stamina bars, round score, messages and the debug overlay.
 
-const HELP: String = "WASD move  J/click light  K/right click heavy  L/Shift block  Space dodge  Q lock\n1 overlay  2 hitboxes  3 sliders  4 opponent mode  5 your shield  6 their shield  P pause  I step  O slow-mo  R restart"
+const HELP: String = (
+	"WASD move  J/click light  K/right click heavy  L/Shift block  Space dodge  Q lock\n"
+	+ "1 overlay  2 hitboxes  3 sliders  4 opponent mode  5 your shield  6 their shield  "
+	+ "P pause  I step  O slow-mo  R restart"
+)
 
 var message: String = ""
 var show_debug: bool = false
@@ -67,7 +71,17 @@ func refresh(duel: Node) -> void:
 		return
 	var lines: PackedStringArray = []
 	for f: Fighter in fighters:
-		lines.append("%s: %s %s | hp %.0f st %.0f" % [f.name, f.state_name(), f.state.info(), f.health, f.stamina])
+		lines.append(
+			(
+				"%s: %s %s | hp %.0f st %.0f"
+				% [f.name, f.state_name(), f.state.info(), f.health, f.stamina]
+			)
+		)
 	lines.append("opponent: %s  seed %d" % [AiController.Mode.keys()[ai.mode], ai.rng.seed])
-	lines.append("paused: %s  speed x%.2f  fps %d" % [duel.get("paused"), Engine.time_scale, Engine.get_frames_per_second()])
+	lines.append(
+		(
+			"paused: %s  speed x%.2f  fps %d"
+			% [duel.get("paused"), Engine.time_scale, Engine.get_frames_per_second()]
+		)
+	)
 	_debug.text = "\n".join(lines)

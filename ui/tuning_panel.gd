@@ -21,11 +21,14 @@ func build(resources: Array[Resource]) -> void:
 	var save: Button = Button.new()
 	save.text = "Save to files"
 	save.focus_mode = Control.FOCUS_NONE
-	save.pressed.connect(func() -> void:
-		for resource: Resource in resources:
-			var error: Error = ResourceSaver.save(resource)
-			if error != OK:
-				push_error("Could not save %s: %s" % [resource.resource_path, error_string(error)])
+	save.pressed.connect(
+		func() -> void:
+			for resource: Resource in resources:
+				var error: Error = ResourceSaver.save(resource)
+				if error != OK:
+					push_error(
+						"Could not save %s: %s" % [resource.resource_path, error_string(error)]
+					)
 	)
 	rows.add_child(save)
 
@@ -41,8 +44,9 @@ func _add_row(rows: VBoxContainer, resource: Resource, key: String) -> void:
 	slider.step = 0.01
 	slider.value = value
 	slider.focus_mode = Control.FOCUS_NONE
-	slider.value_changed.connect(func(v: float) -> void:
-		resource.set(key, v)
-		label.text = "%s: %.2f" % [key, v]
+	slider.value_changed.connect(
+		func(v: float) -> void:
+			resource.set(key, v)
+			label.text = "%s: %.2f" % [key, v]
 	)
 	rows.add_child(slider)

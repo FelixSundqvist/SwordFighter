@@ -18,7 +18,9 @@ func exit() -> void:
 func tick(delta: float) -> void:
 	time += delta
 	fighter.turn(delta)
-	fighter.velocity = fighter.move_dir * fighter.loadout.move_speed * fighter.loadout.block_move_scale
+	fighter.velocity = (
+		fighter.move_dir * fighter.loadout.move_speed * fighter.loadout.block_move_scale
+	)
 	if fighter.try_attack() or fighter.try_dodge():
 		return
 	if not fighter.block_held:

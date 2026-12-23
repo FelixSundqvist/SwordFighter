@@ -8,7 +8,9 @@ var direction: Vector3 = Vector3.ZERO
 func enter() -> void:
 	time = 0.0
 	# No direction held: step backwards.
-	direction = fighter.move_dir.normalized() if fighter.move_dir.length() > 0.1 else fighter.global_basis.z
+	direction = (
+		fighter.move_dir.normalized() if fighter.move_dir.length() > 0.1 else fighter.global_basis.z
+	)
 	fighter.dodge_ready_at = fighter.clock + fighter.tuning.dodge_cooldown
 
 

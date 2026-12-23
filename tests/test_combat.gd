@@ -60,7 +60,9 @@ func _run() -> void:
 	_swing(_a)
 	var stamina: float = _b.stamina
 	_check(_b.receive_hit(_a, false) == &"blocked", "late block is not a parry")
-	_check(is_equal_approx(_b.health, t.max_health - w.light_damage * w.chip_fraction), "chip damage")
+	_check(
+		is_equal_approx(_b.health, t.max_health - w.light_damage * w.chip_fraction), "chip damage"
+	)
 	_check(_b.stamina == stamina - w.light_block_drain, "block drains stamina")
 
 	_fresh()

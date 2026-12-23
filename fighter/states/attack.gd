@@ -62,4 +62,6 @@ func tick(delta: float) -> void:
 
 func info() -> String:
 	var ends: Array[float] = [windup(), windup() + active(), windup() + active() + recovery()]
-	return "%s %s %.2fs" % ["heavy" if heavy else "light", Phase.keys()[phase()], ends[phase()] - time]
+	return (
+		"%s %s %.2fs" % ["heavy" if heavy else "light", Phase.keys()[phase()], ends[phase()] - time]
+	)
