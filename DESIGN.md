@@ -42,6 +42,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - A blade that meets a guard bounces back, further on a parry.
 - Sound: a swoosh per swing, and distinct sounds for a hit, block, parry and guard break.
 - A landed, blocked or parried blow freezes both fighters briefly (hit-stop).
+- Heavy strikes and guard breaks freeze longer and shake the camera.
 
 ## Stamina, starting rules (implemented, to be tuned by playing)
 - Attacks cost stamina; heavy attacks cost more.

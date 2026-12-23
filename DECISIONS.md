@@ -46,3 +46,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Octagonal arena, 20 m across,** replacing the 16 m square.
 - **Opponent punishes a staggered or exhausted player,** skipping its wait.
 - **Darker blue sky** fading to light, replacing the light blue.
+- **Heavy strikes hit harder to the eye:** longer freeze and camera shake, for guard breaks too. No knockback, which would change spacing.
