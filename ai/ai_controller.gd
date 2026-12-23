@@ -15,6 +15,7 @@ var _defence: StringName = &""
 var _parrying: bool = false
 var _answering_chain: bool = false
 var _chain_rolled: bool = false
+var _riposte_rolled: bool = false
 
 
 func _init(seed_value: int) -> void:
@@ -30,6 +31,7 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 	if mode == Mode.IDLE or mode == Mode.BLOCK_ONLY or me.state == me.dead or foe.state == foe.dead:
 		return
 	_consider_chain(me)
+	_consider_riposte(me)
 	var to: Vector3 = foe.position - me.position
 	var in_range: bool = to.length() <= me.loadout.reach
 	# A staggered or exhausted opponent cannot answer: press the advantage.
@@ -45,7 +47,8 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 		me.move_dir = -to.normalized()
 	elif not in_range:
 		me.move_dir = to.normalized()
-	elif _wait <= 0.0 and rng.randf() < me.tuning.ai_attack_rate * delta:
+	# After a parry only the riposte roll decides, or it would counter more often than set.
+	elif me.riposte_left <= 0.0 and _wait <= 0.0 and rng.randf() < me.tuning.ai_attack_rate * delta:
 		me.press(&"heavy" if rng.randf() < me.tuning.ai_heavy_share else &"light")
 
 
@@ -56,6 +59,16 @@ func _consider_chain(me: Fighter) -> void:
 	elif me.attack.has_hit and not _chain_rolled:
 		_chain_rolled = true
 		if rng.randf() < me.tuning.ai_chain_share:
+			me.press(&"light")
+
+
+## Decides once per parry whether to counter at once.
+func _consider_riposte(me: Fighter) -> void:
+	if me.riposte_left <= 0.0:
+		_riposte_rolled = false
+	elif not _riposte_rolled:
+		_riposte_rolled = true
+		if rng.randf() < me.tuning.ai_riposte_share:
 			me.press(&"light")
 
 
