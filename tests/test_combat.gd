@@ -35,7 +35,8 @@ func _tick(seconds: float) -> void:
 func _swing(who: Fighter, heavy: bool = false) -> void:
 	who.press(&"heavy" if heavy else &"light")
 	_tick(STEP)
-	_tick(who.attack.windup())
+	# One extra frame: summed frame times can fall just short of the wind-up.
+	_tick(who.attack.windup() + STEP)
 
 
 func _run() -> void:
@@ -146,6 +147,25 @@ func _run() -> void:
 		ai.drive(_b, _a, STEP)
 		_b.tick(STEP)
 		_check(_b.state != _b.attack, "opponent holds back at round start")
+
+	t.ai_defend_chance = 1.0
+	var results: Dictionary = {}
+	var defender: AiController = AiController.new(2)
+	for i: int in 100:
+		_fresh()
+		_a.press(&"light")
+		for frame: int in 60:
+			defender.drive(_b, _a, STEP)
+			_a.tick(STEP)
+			_b.tick(STEP)
+			if _a.can_hit(_b):
+				var result: StringName = _b.receive_hit(_a, false)
+				results[result] = results.get(result, 0) + 1
+				_a.attack.has_hit = result != &"dodged"
+				break
+	var parries: int = results.get(&"parried", 0)
+	var blocks: int = results.get(&"blocked", 0)
+	_check(parries > 5 and blocks > parries, "opponent parries some blocks, not most: %s" % results)
 
 	_duel.free()
 	if _failures == 0:

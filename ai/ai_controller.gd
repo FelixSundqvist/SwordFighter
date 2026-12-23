@@ -11,6 +11,7 @@ var _wait: float = 0.0
 var _seen_for: float = 0.0
 var _decided: bool = false
 var _defence: StringName = &""
+var _parrying: bool = false
 
 
 func _init(seed_value: int) -> void:
@@ -51,9 +52,12 @@ func _defend(me: Fighter, foe: Fighter, in_range: bool, delta: float) -> bool:
 		_decided = true
 		var roll: float = rng.randf()
 		_defence = &""
+		_parrying = rng.randf() < me.tuning.ai_parry_chance
 		if roll < me.tuning.ai_defend_chance:
 			_defence = &"dodge" if roll < me.tuning.ai_defend_chance * 0.25 else &"block"
 			if _defence == &"dodge":
 				me.press(&"dodge")
-	me.block_held = _defence == &"block"
+	# A parry waits for the last moment; a plain block goes up at once.
+	var due: bool = foe.attack.windup() - foe.attack.time <= me.loadout.parry_window * 0.5
+	me.block_held = _defence == &"block" and (due or not _parrying)
 	return _defence != &""
