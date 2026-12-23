@@ -6,6 +6,8 @@ enum Phase { WINDUP, ACTIVE, RECOVERY }
 var heavy: bool = false
 var time: float = 0.0
 var has_hit: bool = false
+## The swing got past the guard.
+var landed: bool = false
 var extra_recovery: float = 0.0
 ## True on the second swing of a light chain, which cuts back the other way.
 var chained: bool = false
@@ -20,6 +22,7 @@ var _whiff_applied: bool = false
 func enter() -> void:
 	time = 0.0
 	has_hit = false
+	landed = false
 	extra_recovery = 0.0
 	_whiff_applied = false
 	chained = false
@@ -67,13 +70,13 @@ func tick(delta: float) -> void:
 			return
 	# A second light press at any point of the swing is remembered.
 	# After a miss the press stays buffered, to start a new swing from idle.
-	var open: bool = has_hit or phase() != Phase.RECOVERY
+	var open: bool = landed or phase() != Phase.RECOVERY
 	if open and not heavy and not chained and fighter.buffered == &"light":
 		_queued = true
 		fighter.consume()
 	if phase() == Phase.RECOVERY:
-		# Only a swing that met the opponent flows on; a miss stays punishable.
-		if _queued and has_hit and fighter.stamina > 0.0:
+		# Only a swing that got through flows on; a miss or a block stays punishable.
+		if _queued and landed and fighter.stamina > 0.0:
 			_chain()
 			return
 		if not has_hit and not _whiff_applied:

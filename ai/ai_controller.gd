@@ -56,7 +56,7 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 func _consider_chain(me: Fighter) -> void:
 	if me.state != me.attack:
 		_chain_rolled = false
-	elif me.attack.has_hit and not _chain_rolled:
+	elif me.attack.landed and not _chain_rolled:
 		_chain_rolled = true
 		if rng.randf() < me.tuning.ai_chain_share:
 			me.press(&"light")

@@ -22,6 +22,8 @@ extends Resource
 @export var chip_fraction: float = 0.2
 @export var cancel_fraction: float = 0.5
 @export var whiff_recovery: float = 0.15
+## Extra stamina a blocked swing costs, as a share of its normal cost.
+@export var blocked_extra_cost: float = 1.0
 @export var blocked_recovery: float = 0.12
 @export var light_windup: float = 0.45
 ## Wind-up of the second swing in a light chain.
