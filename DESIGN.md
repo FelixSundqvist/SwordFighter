@@ -49,7 +49,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - Attacks cost stamina; heavy attacks cost more.
 - A missed or blocked attack has a longer recovery (the opening).
 - Blocking a light hit costs less than attacking. A parry costs nothing and staggers the attacker.
-- Stamina returns when idle. Holding block drains it very slightly; running out this way exhausts.
+- Stamina returns when idle. Blocking while still is free; moving while blocking drains it very slightly, and running out this way exhausts.
 - Running out of stamina: the current action finishes, then nothing works for 1 second. Being hit does not shorten it.
 - A block that loses its last stamina breaks instead (stagger, no extra exhaustion).
 - Against turtling: heavy attacks drain a lot of stamina from a blocker.
