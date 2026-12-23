@@ -9,6 +9,7 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 var _wait: float = 0.0
 var _seen_for: float = 0.0
+var _exposed_for: float = 0.0
 var _decided: bool = false
 var _defence: StringName = &""
 var _parrying: bool = false
@@ -28,6 +29,12 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 		return
 	var to: Vector3 = foe.position - me.position
 	var in_range: bool = to.length() <= me.loadout.reach
+	# A staggered or exhausted opponent cannot answer: press the advantage.
+	var exposed: bool = foe.state == foe.stagger or foe.state == foe.exhausted
+	_exposed_for = _exposed_for + delta if exposed else 0.0
+	if mode == Mode.NORMAL and _exposed_for >= me.tuning.ai_reaction and me.stamina > 0.0:
+		_punish(me, foe, to)
+		return
 	if mode == Mode.NORMAL and _defend(me, foe, delta):
 		return
 	# Back off to recover when nearly out of stamina.
@@ -37,6 +44,15 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 		me.move_dir = to.normalized()
 	elif _wait <= 0.0 and rng.randf() < me.tuning.ai_attack_rate * delta:
 		me.press(&"heavy" if rng.randf() < me.tuning.ai_heavy_share else &"light")
+
+
+## No waiting and no retreating; a heavy swing if the opening lasts long enough for one.
+func _punish(me: Fighter, foe: Fighter, to: Vector3) -> void:
+	if to.length() > me.loadout.reach:
+		me.move_dir = to.normalized()
+		return
+	var opening: float = foe.stagger.left if foe.state == foe.stagger else foe.exhaustion
+	me.press(&"heavy" if opening >= me.loadout.heavy_windup else &"light")
 
 
 ## Returns true while the AI is busy answering the opponent's swing.
