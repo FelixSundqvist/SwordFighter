@@ -98,6 +98,9 @@ func _resolve_hits() -> void:
 			attacker.attack.has_hit = true
 			if result != &"ignored":
 				_play(String(result).to_pascal_case())
+				# The player parried: ring for the riposte.
+				if result == &"parried" and attacker == enemy:
+					_play("Riposte")
 				_impact(swing[1] or result == &"guard_break")
 			print("%s -> %s: %s" % [attacker.name, attacker.opponent.name, result])
 
