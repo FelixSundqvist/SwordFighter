@@ -45,6 +45,8 @@ extends Resource
 ## Share of the opponent's blocks that are timed as parries.
 @export var ai_parry_chance: float = 0.25
 @export var ai_attack_rate: float = 1.3
+## Share of the opponent's landed light swings it follows with a second.
+@export var ai_chain_share: float = 0.35
 @export var ai_heavy_share: float = 0.3
 ## Share of the opponent's defences that are dodges.
 @export var ai_dodge_share: float = 0.25

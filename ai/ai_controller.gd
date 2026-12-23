@@ -13,6 +13,8 @@ var _exposed_for: float = 0.0
 var _decided: bool = false
 var _defence: StringName = &""
 var _parrying: bool = false
+var _answering_chain: bool = false
+var _chain_rolled: bool = false
 
 
 func _init(seed_value: int) -> void:
@@ -27,6 +29,7 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 	_wait -= delta
 	if mode == Mode.IDLE or mode == Mode.BLOCK_ONLY or me.state == me.dead or foe.state == foe.dead:
 		return
+	_consider_chain(me)
 	var to: Vector3 = foe.position - me.position
 	var in_range: bool = to.length() <= me.loadout.reach
 	# A staggered or exhausted opponent cannot answer: press the advantage.
@@ -46,10 +49,22 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 		me.press(&"heavy" if rng.randf() < me.tuning.ai_heavy_share else &"light")
 
 
+## Decides once per landed swing whether to follow it up.
+func _consider_chain(me: Fighter) -> void:
+	if me.state != me.attack:
+		_chain_rolled = false
+	elif me.attack.has_hit and not _chain_rolled:
+		_chain_rolled = true
+		if rng.randf() < me.tuning.ai_chain_share:
+			me.press(&"light")
+
+
 ## No waiting and no retreating; a heavy swing if the opening lasts long enough for one.
 func _punish(me: Fighter, foe: Fighter, to: Vector3) -> void:
 	if to.length() > me.loadout.reach:
 		me.move_dir = to.normalized()
+		return
+	if me.state == me.attack:
 		return
 	var opening: float = foe.stagger.left if foe.state == foe.stagger else foe.exhaustion
 	me.press(&"heavy" if opening >= me.loadout.heavy_windup else &"light")
@@ -69,9 +84,16 @@ func _defend(me: Fighter, foe: Fighter, delta: float) -> bool:
 		_seen_for = 0.0
 		_decided = false
 		return false
+	# The second swing of a chain is a new threat to answer.
+	if foe.attack.chained != _answering_chain:
+		_answering_chain = foe.attack.chained
+		_seen_for = 0.0
+		_decided = false
 	_seen_for += delta
 	if _seen_for < me.tuning.ai_reaction:
-		return false
+		# A guard already up stays up while the next cut is read.
+		me.block_held = me.state == me.block
+		return me.block_held
 	if not _decided:
 		_decided = true
 		var roll: float = rng.randf()
