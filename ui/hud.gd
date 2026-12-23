@@ -29,9 +29,7 @@ func _ready() -> void:
 	_message.add_theme_font_size_override("font_size", 28)
 	_debug = _label(Vector2(20.0, 80.0))
 	_riposte = _label(Vector2(441.0, 470.0))
-	_riposte.text = "RIPOSTE!  J / click"
 	_riposte.add_theme_font_size_override("font_size", 32)
-	_riposte.add_theme_color_override("font_color", Color.GOLD)
 	# Shrinks as the window runs out.
 	_riposte_bar = _bar(Vector2(426.0, 520.0), Color.GOLD)
 	_label(Vector2(20.0, 596.0)).text = HELP
@@ -59,6 +57,20 @@ func _label(at: Vector2) -> Label:
 	return label
 
 
+## "Ready" for the player's window, then who is countering while the swing lasts.
+func _announce_riposte(fighters: Array[Fighter], window: float) -> void:
+	var text: String = "RIPOSTE!  J / click" if window > 0.0 else ""
+	var colour: Color = Color.GOLD
+	for i: int in 2:
+		var f: Fighter = fighters[i]
+		if f.state == f.attack and f.attack.riposte:
+			text = "COUNTER!" if i == 0 else "OPPONENT RIPOSTE!"
+			colour = Color.GOLD if i == 0 else Color.ORANGE_RED
+	_riposte.text = text
+	_riposte.visible = text != ""
+	_riposte.add_theme_color_override("font_color", colour)
+
+
 func refresh(duel: Node) -> void:
 	var fighters: Array[Fighter] = [duel.get("player") as Fighter, duel.get("enemy") as Fighter]
 	for i: int in 2:
@@ -78,7 +90,7 @@ func refresh(duel: Node) -> void:
 	if not fighters[0].locked_on:
 		_score.text += "\nfree camera: mouse or arrow keys"
 	var window: float = fighters[0].riposte_left
-	_riposte.visible = window > 0.0
+	_announce_riposte(fighters, window)
 	_riposte_bar.visible = window > 0.0
 	_riposte_bar.max_value = fighters[0].tuning.riposte_window
 	_riposte_bar.value = window
