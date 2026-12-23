@@ -17,7 +17,7 @@ extends Resource
 @export var guard_break_stagger: float = 1.2
 @export var hit_stagger: float = 0.35
 ## Both fighters freeze this long when a blow lands, is blocked or is parried.
-@export var hit_stop: float = 0.07
+@export var hit_stop: float = 0.04
 @export var dodge_cost: float = 25.0
 @export var dodge_time: float = 0.35
 @export var dodge_iframes: float = 0.22
