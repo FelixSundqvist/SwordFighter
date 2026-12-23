@@ -69,5 +69,6 @@ and finished items are gone from PLAN.md.
 ## Commits
 - Semantic commits: `type(scope): summary` (feat, fix, docs, chore, refactor, test).
 - One domain per commit.
+- When agents work one after another, check and commit each agent's work before the next one starts. No need to ask; never push.
 - No `Co-Authored-By` or other authorship trailers.
 - Once per clone: `git config core.hooksPath tools/hooks`.
