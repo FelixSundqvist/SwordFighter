@@ -22,6 +22,8 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - Start a chosen fight (also works after the screenshot arguments): `godot --path . -- --opponent=riposte --you=shield --them=sword --distance=2 --seed=7`
 - After changing swing motion, hit, block or parry, capture one swing and look at it (opens a window; `light` or `heavy`, then start options):
   `godot --path . --fixed-fps 120 --script res://tools/capture_swing.gd -- build/swing.png light --opponent=block_only`
+- After changing combat numbers or AI, look for lopsided results with computer against computer (start options work; 200 duels by default). It does not judge feel:
+  `godot --headless --path . --script res://tools/balance.gd -- [duels] --you=shield --them=sword`
 
 ## Folder structure
 ```
@@ -38,7 +40,7 @@ ui/               health and stamina bars, menus
 tuning/           shared game values, live slider panel
 assets/           third-party only, one folder per pack with its license
 tests/            combat, opponent (AI) and presentation suites
-tools/            check script, screenshot and swing capture scripts, git hooks
+tools/            check script, screenshot, swing capture and balance scripts, git hooks
 ```
 
 - Player and AI drive the same fighter: `input/` and `ai/` only send commands.

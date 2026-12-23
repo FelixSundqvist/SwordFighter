@@ -2,6 +2,8 @@ extends Node3D
 ## Runs a duel: drives both fighters, resolves hits, counts rounds. First to 2 wins.
 
 signal sound_played(sound: String)
+## Every outcome of a swing reaching its target; a dodge repeats each tick it lasts.
+signal blow_resolved(attacker: Fighter, result: StringName)
 
 const WINS_NEEDED: int = 2
 const SPAWN: Vector3 = Vector3(0.0, 0.0, 3.0)
@@ -18,6 +20,8 @@ var paused: bool = false
 var step_once: bool = false
 var hit_stop_left: float = 0.0
 var ai: AiController = AiController.new(AI_SEED)
+## Set to let the computer play the player's fighter too (tools/balance.gd).
+var player_ai: AiController
 ## Where the player starts each round; the opponent starts opposite.
 var spawn: Vector3 = SPAWN
 
@@ -108,7 +112,8 @@ func toggle_loadout(fighter: Fighter) -> void:
 
 func _physics_process(delta: float) -> void:
 	# Read input even while paused, so a press is kept for the next step.
-	PlayerInput.drive(player, camera.yaw)
+	if player_ai == null:
+		PlayerInput.drive(player, camera.yaw)
 	if paused and not step_once:
 		return
 	step_once = false
@@ -116,6 +121,8 @@ func _physics_process(delta: float) -> void:
 	if hit_stop_left > 0.0:
 		hit_stop_left -= delta
 		return
+	if player_ai != null:
+		player_ai.drive(player, enemy, delta)
 	ai.drive(enemy, player, delta)
 	player.tick(delta)
 	enemy.tick(delta)
@@ -152,6 +159,7 @@ func _resolve_hits() -> void:
 	for swing: Array in swings:
 		var attacker: Fighter = swing[0]
 		var result: StringName = attacker.opponent.receive_hit(attacker, swing[1])
+		blow_resolved.emit(attacker, result)
 		if result != &"dodged":
 			attacker.attack.has_hit = true
 			if result != &"ignored":

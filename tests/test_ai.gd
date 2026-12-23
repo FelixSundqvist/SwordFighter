@@ -3,6 +3,8 @@ extends "res://tests/duel_test.gd"
 
 
 func _tests() -> void:
+	# First, while the shared tuning still has its real values.
+	_test_ai_versus_ai()
 	var t: Tuning = _a.tuning
 	_fresh()
 	var ai: AiController = AiController.new(1)
@@ -25,6 +27,36 @@ func _tests() -> void:
 	_test_ai_chain()
 	_test_riposte_mode()
 	_test_shield_parry_rate()
+
+
+func _test_ai_versus_ai() -> void:
+	var enemy_ai: AiController = _duel.get("ai")
+	_duel.call("restart")
+	var start: Vector3 = _a.position
+	_frames(1.0)
+	_check(_a.position == start and _a.state == _a.idle, "no computer drives the player")
+
+	var first: Array = _play_ai_duel()
+	_check((first[0] as Array).max() == 2, "two computer fighters finish a duel: %s" % [first])
+	_check(first == _play_ai_duel(), "the same seeds give the same duel")
+
+	_duel.set("ai", enemy_ai)
+	_duel.set("player_ai", null)
+	_duel.call("restart")
+
+
+## Wins, length and health left of one seeded computer against computer duel.
+# shortcut: no real physics steps, so fighters collide with stale bodies; see tools/balance.gd.
+func _play_ai_duel() -> Array:
+	_duel.set("player_ai", AiController.new(11))
+	_duel.set("ai", AiController.new(12))
+	_duel.call("restart")
+	var wins: Array = _duel.get("wins")
+	var frames: int = 0
+	while wins.max() < 2 and frames < 36000:
+		_duel.call("_physics_process", STEP)
+		frames += 1
+	return [wins.duplicate(), frames, _a.health, _b.health]
 
 
 func _test_ai_cannot_dodge() -> void:
