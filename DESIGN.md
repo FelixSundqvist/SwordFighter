@@ -23,6 +23,7 @@ Melee duel game prototype (working title: none yet). The game as currently desig
 - Chain: a second light press during a light swing that meets the opponent (hit or blocked) follows with a quicker cut back. Two swings at most; a miss cannot chain. The second swing is quicker than a normal light attack on purpose.
 - Dodge: a step with invulnerability frames; costs stamina and has a cooldown.
 - Parry: press block just before the hit lands.
+- Riposte: a light press within 0.5 s of a parry counters with a quicker cut. The parried fighter recovers fast enough to block it, but cannot parry it.
 - Commitment: a swing can be cancelled only during early wind-up, by dodging or blocking.
 - Arena: octagonal, 20 m across, walled, no ring-outs.
 - Camera: locked on the opponent by default, can switch to free.

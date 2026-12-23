@@ -4,11 +4,10 @@ What to do next, in order. The design is in DESIGN.md, the reasons in DECISIONS.
 Remove an item when it is done; git keeps the history.
 
 ## Now
-- Nothing agreed. The faster tuning and the light chain feel good after first play.
+- Play the riposte and adjust.
 
 ## Next (proposed, not yet agreed)
-1. Riposte: a fast counter after a parry.
-2. Feints: make cancelling a heavy wind-up worth doing.
+1. Feints: make cancelling a heavy wind-up worth doing.
 
 ## Later (ideas)
 - Opponents with different habits, then a ladder of five.
