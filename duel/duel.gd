@@ -25,6 +25,9 @@ var player_ai: AiController
 ## Where the player starts each round; the opponent starts opposite.
 var spawn: Vector3 = SPAWN
 
+## One each, so two landings do not take each other's dust.
+var _dust: Dictionary[Fighter, Dust] = {}
+
 @onready var player: Fighter = $Player
 @onready var enemy: Fighter = $Enemy
 @onready var camera: DuelCamera = $Camera
@@ -34,6 +37,9 @@ var spawn: Vector3 = SPAWN
 
 
 func _ready() -> void:
+	for fighter: Fighter in [player, enemy]:
+		_dust[fighter] = Dust.new()
+		add_child(_dust[fighter])
 	player.opponent = enemy
 	enemy.opponent = player
 	player.label_height = 0.5
@@ -144,6 +150,7 @@ func _physics_process(delta: float) -> void:
 	for fighter: Fighter in [player, enemy]:
 		_swoosh(fighter, delta)
 		_charge_cue(fighter, delta)
+		_raise_dust(fighter, delta)
 	_resolve_hits()
 	_check_round(delta)
 	camera.follow(player, enemy, delta)
@@ -165,6 +172,32 @@ func _swoosh(fighter: Fighter, delta: float) -> void:
 	var at: float = maxf(0.0, fighter.attack.windup() - player.tuning.swoosh_lead)
 	if fighter.attack.time > at and fighter.attack.time - delta <= at:
 		_play("RiposteSwing" if fighter.attack.riposte else "Swing")
+
+
+## Dust as weight comes down: a landing, a heavy step, the loser hitting the floor.
+func _raise_dust(fighter: Fighter, delta: float) -> void:
+	var t: Tuning = fighter.tuning
+	var attack: AttackState = fighter.attack
+	var at: Vector3 = fighter.position
+	var strength: float = 0.0
+	if fighter.state == attack and _passed(attack.time, attack.windup(), delta):
+		if attack.leap:
+			strength = 1.0
+		elif attack.heavy and attack.stepped:
+			strength = t.small_dust_scale
+			# Off the front foot.
+			at -= fighter.basis.z * 0.5
+	elif fighter.state == fighter.jump and _passed(fighter.jump.time, t.jump_time, delta):
+		strength = t.small_dust_scale
+	elif fighter.state == fighter.dead and _passed(fighter.dead.time, t.thrown_time, delta):
+		strength = 1.0
+	if strength > 0.0:
+		_dust[fighter].puff(t, at, strength)
+
+
+## True on the one step that takes `time` to `mark`.
+func _passed(time: float, mark: float, delta: float) -> bool:
+	return time >= mark and time - delta < mark
 
 
 ## Rings and sparks at the blade the moment a charge is full.

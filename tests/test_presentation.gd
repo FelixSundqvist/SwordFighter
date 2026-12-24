@@ -18,6 +18,7 @@ func _tests() -> void:
 	_test_poses()
 	_test_parry_impact()
 	_test_hit_effects()
+	_test_dust()
 	_test_final_blow()
 	_test_riposte_cue()
 	_test_tuning_panel()
@@ -178,6 +179,26 @@ func _test_hit_effects() -> void:
 	var panel: TuningPanel = _duel.get_node("TuningPanel")
 	_check(panel.visible, "a start option opens the menu")
 	panel.visible = false
+
+
+## Heavy steps and leap landings raise dust; a heavy that does not step and a light do not.
+func _test_dust() -> void:
+	var dust: Dust = (_duel.get("_dust") as Dictionary)[_a]
+	# Heavy, stepped, leap.
+	var cases: Array[Array] = [
+		[true, true, false], [true, false, false], [false, true, false], [false, false, true]
+	]
+	for case: Array in cases:
+		_fresh()
+		_a.press(&"heavy" if case[0] else &"light")
+		_tick(STEP)
+		_a.attack.stepped = case[1]
+		_a.attack.leap = case[2]
+		_a.attack.time = _a.attack.windup()
+		dust.emitting = false
+		_duel.call("_raise_dust", _a, STEP)
+		var expected: bool = (case[0] and case[1]) or case[2]
+		_check(dust.emitting == expected, "dust for heavy, stepped, leap %s" % [case])
 
 
 func _test_parry_impact() -> void:

@@ -86,6 +86,13 @@ extends Resource
 @export var heavy_hit_scale: float = 0.85
 ## The final blow's flash lingers.
 @export var final_flash_time: float = 0.35
+## Dust off the floor: full size on a leap landing and the loser's fall, a share of it
+## on a jump landing or heavy step.
+@export var dust_color: Color = Color(0.78, 0.72, 0.62)
+@export var dust_size: float = 0.18
+@export var dust_speed: float = 4.0
+@export var dust_time: float = 0.45
+@export var small_dust_scale: float = 0.55
 ## The loser of a round is thrown this far and high (metres), landing after this many seconds.
 @export var thrown_distance: float = 3.0
 @export var thrown_height: float = 0.7

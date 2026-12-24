@@ -8,13 +8,14 @@ Remove an item when it is done; git keeps the history.
   - Attack: the charged heavy, the step into a swing, the three-cut chain, the quick cut out of a dodge, punish damage.
   - Defence: block impact, escaping a stagger, the knockback when a fighter gets free.
   - Hit effects: size by weight of blow, and whether cyan reads as a hit while it also means dodging.
+  - Dust: size and look; it can read as pebbles.
   - Pace: stamina recovery that speeds up, the slower retreat.
 - Play the jump and leaping attack and adjust. If it stays, teach the opponent to leap.
 - On hold: play the parry exchange against the normal opponent and adjust: the lock, the escape dodge, held ripostes and the chase. Their values changed after the only playtest of it, so it needs a new one.
 - Test the gamepad controls; only keyboard has been available so far.
 
 ## Next (proposed, not yet agreed)
-- Combat feel, one step at a time: COMBAT_FEEL.md. The recoil, parry and final blow and contact effects are in; next is a thin stroke while the blade is fast.
+- Combat feel, one step at a time: COMBAT_FEEL.md. The recoil, parry and final blow contact effects and foot dust are in; still to try are a thin stroke while the blade is fast and a longer held end pose after big blows.
 - Feints, to decide: are they still wanted? A cancelled swing is free now, and a charged heavy already hides its timing.
   If so, should a charge be cancellable? It is not today.
 
