@@ -71,8 +71,12 @@ The user judges changes by playing, so get each one to them quickly.
    newest file in `~/Library/Application Support/Godot/app_userdata/Melee Duel Prototype/logs/`. Checks log to `build/check.log` instead.
 3. When they want to keep it: add the missing tests, update DESIGN.md, DECISIONS.md and PLAN.md, look at visual changes, then commit.
 
+## Delegate
+Send web research, long logs and searches across many files to the `scout` agent, without asking. Do single lookups yourself.
+Check anything it reports before changing code because of it.
+
 ## Review
-A fresh agent (no prior context) reviews only a finished larger feature, once, at step 3, or when the user asks. Not tuning, small changes or fixes.
+The `reviewer` agent (no prior context) reviews only a finished larger feature, once, at step 3, or when the user asks. Not tuning, small changes or fixes.
 It checks the diff against CODING_STANDARDS.md and DESIGN.md: the rules the change touches still hold, `(not built)` markers are current,
 and finished items are gone from PLAN.md. Fix or report what it finds.
 
