@@ -85,6 +85,9 @@ func _save(resources: Array[Resource]) -> void:
 	_status.text = "Saved at %s" % Time.get_time_string_from_system()
 	var failed: bool = false
 	for resource: Resource in resources:
+		# So a playtest log shows what was tuned, and what was changed by accident.
+		for change: String in changes(resource):
+			print("Saved ", change)
 		var error: Error = ResourceSaver.save(resource)
 		if error != OK:
 			failed = true
@@ -92,6 +95,23 @@ func _save(resources: Array[Resource]) -> void:
 			push_error("Could not save %s: %s" % [resource.resource_path, error_string(error)])
 	if not failed:
 		saved.emit()
+
+
+## What saving would alter in the file, as "file name: old -> new".
+func changes(resource: Resource) -> PackedStringArray:
+	var found: PackedStringArray = []
+	var path: String = resource.resource_path
+	if not FileAccess.file_exists(path):
+		return found
+	var file: Resource = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
+	for property: Dictionary in resource.get_property_list():
+		if not property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			continue
+		var before: Variant = file.get(property.name)
+		var now: Variant = resource.get(property.name)
+		if before != now:
+			found.append("%s %s: %s -> %s" % [path.get_file(), property.name, before, now])
+	return found
 
 
 ## A category that starts closed; click its title to open it.

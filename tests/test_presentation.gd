@@ -332,6 +332,11 @@ func _test_tuning_panel() -> void:
 	_check(status.text == "Unsaved changes", "a change is flagged: " + status.text)
 	save.pressed.emit()
 	_check(status.text.begins_with("Saved at "), "saving says so: " + status.text)
+	_check(panel.changes(scratch).is_empty(), "nothing differs after a save")
+	scratch.camera_height += 1.0
+	var changed: PackedStringArray = panel.changes(scratch)
+	_check(changed.size() == 1 and changed[0].contains("camera_height"), "a change: %s" % changed)
+	scratch.camera_height -= 1.0
 	var saved: Tuning = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
 	_check(saved != null and saved.camera_distance == 5.0, "the file holds the new value")
 	_check(not reset.visible, "a saved value is no longer marked")
