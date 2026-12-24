@@ -187,7 +187,10 @@ func _raise_dust(fighter: Fighter, delta: float) -> void:
 			strength = t.small_dust_scale
 			# Off the front foot.
 			at -= fighter.basis.z * 0.5
-	elif fighter.state == fighter.jump and _passed(fighter.jump.time, t.jump_time, delta):
+	elif (
+		fighter.state == fighter.jump
+		and _passed(fighter.jump.time, fighter.loadout.jump_time, delta)
+	):
 		strength = t.small_dust_scale
 	elif fighter.state == fighter.dead and _passed(fighter.dead.time, t.thrown_time, delta):
 		strength = 1.0

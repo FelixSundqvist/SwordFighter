@@ -15,7 +15,7 @@ func enter() -> void:
 func tick(delta: float) -> void:
 	time += delta
 	fighter.turn(delta)
-	fighter.velocity = _drift if time < fighter.tuning.jump_time else Vector3.ZERO
+	fighter.velocity = _drift if time < fighter.loadout.jump_time else Vector3.ZERO
 	if can_leap() and fighter.try_leap():
 		return
 	if left() <= 0.0:
@@ -23,16 +23,16 @@ func tick(delta: float) -> void:
 
 
 func can_leap() -> bool:
-	return time <= fighter.tuning.jump_attack_window
+	return time <= fighter.loadout.jump_attack_window
 
 
 func left() -> float:
-	return fighter.tuning.jump_time + fighter.tuning.jump_landing - time
+	return fighter.loadout.jump_time + fighter.loadout.jump_landing - time
 
 
 func height() -> float:
-	var p: float = clampf(time / fighter.tuning.jump_time, 0.0, 1.0)
-	return fighter.tuning.jump_height * 4.0 * p * (1.0 - p)
+	var p: float = clampf(time / fighter.loadout.jump_time, 0.0, 1.0)
+	return fighter.loadout.jump_height * 4.0 * p * (1.0 - p)
 
 
 func info() -> String:

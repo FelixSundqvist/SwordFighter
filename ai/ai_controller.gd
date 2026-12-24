@@ -193,7 +193,7 @@ func _consider_riposte(me: Fighter, to: Vector3, delta: float) -> bool:
 		return false
 	_counter_in = maxf(0.0, _counter_in - delta)
 	# Steps in, so a short dodge does not carry the other out of reach.
-	if to.length() > me.loadout.reach - me.tuning.parried_dodge_distance:
+	if to.length() > me.loadout.reach - me.opponent.loadout.parried_dodge_distance:
 		me.move_dir = to.normalized()
 	return true
 
@@ -227,7 +227,9 @@ func _consider_escape(me: Fighter, delta: float) -> void:
 	if _escape_in < 0.0:
 		var t: Tuning = me.tuning
 		var tries: bool = mode == Mode.NORMAL and rng.randf() < t.ai_escape_share
-		_escape_in = t.parried_dodge_delay + rng.randf() * t.ai_escape_spread if tries else INF
+		_escape_in = (
+			me.loadout.parried_dodge_delay + rng.randf() * t.ai_escape_spread if tries else INF
+		)
 	_escape_in = maxf(0.0, _escape_in - delta)
 	if _escape_in == 0.0:
 		me.press(&"dodge")

@@ -39,7 +39,7 @@ static func word(f: Fighter) -> String:
 	elif f.state == f.dodge:
 		text = "DODGE" if f.dodge.invulnerable() else "DODGE END"
 	elif f.state == f.jump:
-		text = "JUMP" if f.jump.time < f.tuning.jump_time else "LANDING"
+		text = "JUMP" if f.jump.time < f.loadout.jump_time else "LANDING"
 	elif f.state == f.stagger:
 		text = "PARRIED" if f.stagger.escapable else "STAGGERED"
 	elif f.state == f.exhausted:

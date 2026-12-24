@@ -212,12 +212,12 @@ func try_dodge(escaping: bool = false) -> bool:
 	if buffered != &"dodge" or not can_dodge():
 		return false
 	consume()
-	spend(tuning.parried_dodge_cost if escaping else tuning.dodge_cost)
+	spend(loadout.parried_dodge_cost if escaping else loadout.dodge_cost)
 	change(dodge)
 	if escaping:
-		dodge.distance = tuning.parried_dodge_distance
+		dodge.distance = loadout.parried_dodge_distance
 	else:
-		quick_until = clock + tuning.dodge_time + tuning.dodge_attack_window
+		quick_until = clock + loadout.dodge_time + loadout.dodge_attack_window
 	return true
 
 
@@ -226,7 +226,7 @@ func try_jump() -> bool:
 		return false
 	var leaping: bool = buffered == &"leap"
 	consume()
-	spend(tuning.jump_cost)
+	spend(loadout.jump_cost)
 	# An attack in the air is a leap, so stop offering the counter.
 	riposte_left = 0.0
 	change(jump)
@@ -304,7 +304,7 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 			attacker.stagger.escapable = true
 			attacker.bounce = tuning.parry_bounce
 			attacker.dodge_ready_at = maxf(
-				attacker.dodge_ready_at, attacker.clock + tuning.parried_dodge_delay
+				attacker.dodge_ready_at, attacker.clock + attacker.loadout.parried_dodge_delay
 			)
 			riposte_left = tuning.riposte_window
 			return &"parried"

@@ -70,7 +70,7 @@ func _tests() -> void:
 	_b.press(&"dodge")
 	_tick(STEP)
 	_check(_b.receive_hit(_a, false) == &"dodged", "dodge is invulnerable at the start")
-	_tick(t.dodge_time)
+	_tick(_a.loadout.dodge_time)
 	_check(is_equal_approx(_b.dodge.travelled(), 1.0), "dodge curve ends at full distance")
 	_b.press(&"dodge")
 	_tick(STEP)
@@ -388,9 +388,9 @@ func _test_parried_dodge() -> void:
 	var t: Tuning = _a.tuning
 	# Its own values, so a slider tuned in play cannot fail it.
 	var stagger: float = t.parried_stagger
-	var delay: float = t.parried_dodge_delay
+	var delay: float = _a.loadout.parried_dodge_delay
 	t.parried_stagger = 0.45
-	t.parried_dodge_delay = 0.2
+	_a.loadout.parried_dodge_delay = 0.2
 	_parry()
 	_a.move_dir = Vector3.BACK
 	_a.block_held = true
@@ -399,7 +399,7 @@ func _test_parried_dodge() -> void:
 		_tick(STEP)
 		_check(_a.state == _a.stagger, "locked right after being parried: " + action)
 	_check(_a.velocity == Vector3.ZERO, "a parried fighter cannot walk away")
-	_tick(t.parried_dodge_delay)
+	_tick(_a.loadout.parried_dodge_delay)
 	_a.press(&"block")
 	_tick(STEP)
 	_check(_a.state == _a.stagger, "only a dodge gets out early")
@@ -407,18 +407,20 @@ func _test_parried_dodge() -> void:
 	_tick(STEP)
 	_check(_a.state == _a.dodge, "the dodge opens before the stagger ends")
 	var paid: float = t.max_stamina - _a.loadout.light_cost - _a.stamina
-	_check(is_equal_approx(paid, t.parried_dodge_cost), "escaping has its own cost: %f" % paid)
+	_check(
+		is_equal_approx(paid, _a.loadout.parried_dodge_cost), "escaping has its own cost: %f" % paid
+	)
 	var from: Vector3 = _a.position
 	var moved: float = 0.0
 	while _a.state == _a.dodge:
 		moved += _a.velocity.length() * STEP
 		_tick(STEP)
-	_check(moved < t.parried_dodge_distance * 1.1, "and is a short one: %.2f m" % moved)
+	_check(moved < _a.loadout.parried_dodge_distance * 1.1, "and is a short one: %.2f m" % moved)
 	_check(_a.position != from, "it moves the fighter")
 
 	_parry()
 	_a.stamina = 0.0
-	_tick(t.parried_dodge_delay + STEP * 2.0)
+	_tick(_a.loadout.parried_dodge_delay + STEP * 2.0)
 	_a.press(&"dodge")
 	_tick(STEP)
 	_check(_a.state == _a.stagger, "no way out without stamina")
@@ -436,9 +438,9 @@ func _test_parried_dodge() -> void:
 	_tick(t.hit_stagger)
 	_a.press(&"dodge")
 	_tick(STEP)
-	_check(_a.dodge.distance == t.dodge_distance, "a normal dodge keeps its full distance")
+	_check(_a.dodge.distance == _a.loadout.dodge_distance, "a normal dodge keeps its full distance")
 	t.parried_stagger = stagger
-	t.parried_dodge_delay = delay
+	_a.loadout.parried_dodge_delay = delay
 
 
 func _test_stale_bounce() -> void:
@@ -500,7 +502,7 @@ func _test_exhaustion() -> void:
 	var t: Tuning = _a.tuning
 	_fresh()
 	_b.press(&"dodge")
-	_tick(t.dodge_iframes + STEP * 2.0)
+	_tick(_a.loadout.dodge_iframes + STEP * 2.0)
 	_check(_b.receive_hit(_a, false) == &"hit", "dodge invulnerability ends")
 
 	_fresh()
@@ -514,7 +516,7 @@ func _test_exhaustion() -> void:
 	_fresh()
 	_a.stamina = 1.0
 	_a.press(&"dodge")
-	_tick(t.dodge_time + STEP * 2.0)
+	_tick(_a.loadout.dodge_time + STEP * 2.0)
 	_a.receive_hit(_b, false)
 	_tick(t.hit_stagger + STEP * 2.0)
 	_check(_a.state == _a.idle, "a clean hit ends exhaustion")
@@ -540,18 +542,18 @@ func _test_real_hits() -> void:
 	var expected: float = t.max_health - w.light_damage
 	_check(_a.health == expected and _b.health == expected, "a trade hurts both, once")
 
-	var distance: float = t.dodge_distance
-	var iframes: float = t.dodge_iframes
-	t.dodge_distance = 0.01
-	t.dodge_iframes = STEP * 3.0
+	var distance: float = _a.loadout.dodge_distance
+	var iframes: float = _a.loadout.dodge_iframes
+	_a.loadout.dodge_distance = 0.01
+	_a.loadout.dodge_iframes = STEP * 3.0
 	_fresh()
 	_a.press(&"light")
 	_frames(w.light_windup - STEP)
 	_b.press(&"dodge")
 	_frames(w.light_active)
 	_check(_b.health == expected, "a dodged swing can still land when invulnerability ends")
-	t.dodge_distance = distance
-	t.dodge_iframes = iframes
+	_a.loadout.dodge_distance = distance
+	_a.loadout.dodge_iframes = iframes
 
 
 func _test_paused_input() -> void:
@@ -654,7 +656,7 @@ func _test_dodge_cut() -> void:
 	var w: Loadout = _a.loadout
 	_fresh()
 	_a.press(&"dodge")
-	_tick(t.dodge_iframes)
+	_tick(_a.loadout.dodge_iframes)
 	_a.press(&"light")
 	_tick(STEP * 2.0)
 	_check(
@@ -663,7 +665,7 @@ func _test_dodge_cut() -> void:
 
 	_fresh()
 	_a.press(&"dodge")
-	_tick(t.dodge_time + t.dodge_attack_window + STEP * 2.0)
+	_tick(_a.loadout.dodge_time + _a.loadout.dodge_attack_window + STEP * 2.0)
 	_a.press(&"light")
 	_tick(STEP)
 	_check(_a.state == _a.attack and not _a.attack.from_dodge, "the quick cut window closes")

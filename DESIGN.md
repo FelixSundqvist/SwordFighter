@@ -21,7 +21,8 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A swing steps forward towards an opponent out of arm's length, once it can no longer be cancelled. Up close nothing moves.
 - Loadouts: each weapon setup is a style with its own strengths and weaknesses, in speed, strength (damage) and defence.
   - Sword only: more agile and offensive, stricter parry and defense timing, more chip damage when defending.
-  - Sword and shield: the balanced one. Slower movement and attacks, less chip damage, a more forgiving parry.
+  - Sword and shield: the balanced one. Slower movement and attacks, a shorter and slower dodge, less chip damage, a more forgiving parry.
+  - Dodge and jump numbers belong to the loadout, so each weapon can move differently.
   - Sword only is the glass cannon: it also hits harder than sword and shield. (not built)
   - Claymore: high strength, middling defence, lower speed, more reach and a wider swing. (not built)
 

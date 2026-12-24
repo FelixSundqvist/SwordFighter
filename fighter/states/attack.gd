@@ -142,7 +142,7 @@ func height() -> float:
 		return 0.0
 	var p: float = clampf(time / windup(), 0.0, 1.0)
 	var flat: float = maxf(0.1, fighter.loadout.leap_flatten)
-	var rise: float = fighter.tuning.jump_height * 2.0 * p / flat
+	var rise: float = fighter.loadout.jump_height * 2.0 * p / flat
 	return (leap_from + rise) * (1.0 - pow(p, flat))
 
 

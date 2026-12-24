@@ -108,3 +108,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Dust only where weight comes down,** not under light swings, so the big moments stand out. The longer end pose was left for later, to judge one at a time.
 - **A flatter leap,** because the even arc felt linear. A slow take-off was tried too; for sword only, playing picked even forward speed and a shorter wind-up (0.4 s). Sword and shield keeps the slow take-off. A real hang near the top is not tried.
 - **The jump landing stays 0.5 s.** 0.2 was tried, but the opponent could then no longer punish a plain jump.
+- **Dodge and jump are set per loadout,** replaces shared values, because they depend heavily on weapon and playstyle. First difference, picked by playing: the shield's dodge is shorter, slower and protects a little less.

@@ -39,7 +39,9 @@ func _test_leap() -> void:
 	_a.press(&"jump")
 	_tick(STEP * 2.0)
 	_check(_a.state == _a.jump, "jump leaves the ground")
-	_check(is_equal_approx(_a.stamina, t.max_stamina - t.jump_cost), "jumping costs stamina")
+	_check(
+		is_equal_approx(_a.stamina, t.max_stamina - _a.loadout.jump_cost), "jumping costs stamina"
+	)
 	_a.press(&"dodge")
 	_a.block_held = true
 	_tick(STEP * 2.0)
@@ -50,11 +52,11 @@ func _test_leap() -> void:
 
 	_fresh()
 	_a.press(&"jump")
-	_tick(t.jump_attack_window + STEP * 2.0)
+	_tick(_a.loadout.jump_attack_window + STEP * 2.0)
 	_a.press(&"light")
 	_tick(STEP)
 	_check(_a.state == _a.jump, "too late in the jump to leap")
-	_tick(t.jump_time + t.jump_landing - t.jump_attack_window)
+	_tick(_a.loadout.jump_time + _a.loadout.jump_landing - _a.loadout.jump_attack_window)
 	_check(_a.state != _a.jump, "a jump ends")
 
 	_fresh()
@@ -77,7 +79,7 @@ func _test_leap() -> void:
 			_check(_a.state == _a.attack and _a.attack.leap, "leaps: " + name)
 			_tick(w.leap_windup)
 			var spent: float = t.max_stamina - _a.stamina
-			_check(is_equal_approx(spent, t.jump_cost + w.leap_cost), "same cost: " + name)
+			_check(is_equal_approx(spent, _a.loadout.jump_cost + w.leap_cost), "same cost: " + name)
 
 	# Extra presses do not lose the leap.
 	for presses: Array in [["jump", "jump", "light"], ["jump", "light", "light"]]:
@@ -88,7 +90,7 @@ func _test_leap() -> void:
 		_check(_a.state == _a.attack and _a.attack.leap, "leaps: %s" % [presses])
 	for apart: int in [0, 1]:
 		_fresh()
-		_a.stamina = t.jump_cost - 1.0
+		_a.stamina = _a.loadout.jump_cost - 1.0
 		_a.press(&"jump")
 		_tick(STEP * apart)
 		_a.press(&"light")
@@ -133,7 +135,7 @@ func _test_leap() -> void:
 	# Pressed in the middle of a dodge.
 	_fresh()
 	_a.press(&"dodge")
-	_tick(t.dodge_iframes - 0.08)
+	_tick(_a.loadout.dodge_iframes - 0.08)
 	_a.press(&"jump")
 	_a.press(&"light")
 	_tick(STEP)
@@ -165,7 +167,7 @@ func _test_leap() -> void:
 		_b.receive_hit(_a, false)
 		var quick: bool = _a.attack.left() < t.hit_stagger
 		_check(quick == (case != "blocking"), "only a clean leap recovers quickly: " + case)
-		var cost: float = t.jump_cost + w.leap_cost
+		var cost: float = _a.loadout.jump_cost + w.leap_cost
 		if case == "blocking":
 			cost += w.leap_cost * w.blocked_extra_cost
 		var paid: float = t.max_stamina - _a.stamina

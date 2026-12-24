@@ -333,7 +333,9 @@ func _test_against_a_jump() -> void:
 			if _b.state == _b.attack and swung_at < 0.0:
 				swung_at = _a.jump.time
 			hit = hit or _b.can_hit(_a)
-		_check(swung_at > t.jump_attack_window, "waits while a leap can come: %f" % swung_at)
+		_check(
+			swung_at > _a.loadout.jump_attack_window, "waits while a leap can come: %f" % swung_at
+		)
 		_check(hit, "punishes a jump without an attack " + who)
 
 		# The leap hits nothing. No defending, so only the opening can make it swing.

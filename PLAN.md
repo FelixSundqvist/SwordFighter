@@ -9,6 +9,7 @@ Remove an item when it is done; git keeps the history.
   - Defence: block impact, escaping a stagger, the knockback when a fighter gets free.
   - Hit effects: size by weight of blow, and whether cyan reads as a hit while it also means dodging.
   - Dust: size and look; it can read as pebbles.
+  - Dodge and jump per weapon: the shield's shorter dodge, and whether the jumps should differ.
   - Pace: stamina recovery that speeds up, the slower retreat.
 - Play the jump and leaping attack and adjust (the flatter arc and the faster sword-only leap). If it stays, teach the opponent to leap.
 - On hold: play the parry exchange against the normal opponent and adjust: the lock, the escape dodge, held ripostes and the chase. Their values changed after the only playtest of it, so it needs a new one.

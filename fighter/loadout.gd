@@ -68,6 +68,36 @@ extends Resource
 ## Above 1 the leap flies flatter and peaks a little later. 1 is an even arc.
 @export var leap_flatten: float = 3.0
 
+@export_group("Dodge")
+@export var dodge_cost: float = 25.0
+@export var dodge_time: float = 0.35
+@export var dodge_iframes: float = 0.22
+@export var dodge_distance: float = 2.5
+## Above 1 gives the dodge a short build-up.
+@export var dodge_buildup: float = 1.5
+## Above 1 makes the dodge burst and then settle.
+@export var dodge_snap: float = 3.0
+@export var dodge_cooldown: float = 0.8
+## A light press this soon after a dodge ends is still the quick cut out of it.
+@export var dodge_attack_window: float = 0.2
+## The dodge out of being parried.
+## How long after being parried that dodge opens.
+@export var parried_dodge_delay: float = 0.28
+## Shorter than a normal dodge, so a late counter can still catch you.
+@export var parried_dodge_distance: float = 0.6
+## More than a normal dodge: the one who parried keeps an edge even if you escape.
+@export var parried_dodge_cost: float = 35.0
+
+@export_group("Jump")
+@export var jump_cost: float = 15.0
+@export var jump_time: float = 0.5
+## Stuck on the ground this long after a jump without an attack.
+@export var jump_landing: float = 0.5
+## How long into a jump the leaping attack can still start.
+@export var jump_attack_window: float = 0.35
+## Only drawn: a jump does not carry you over a swing.
+@export var jump_height: float = 0.7
+
 @export_group("Openings and penalties")
 @export var cancel_fraction: float = 0.5
 @export var whiff_recovery: float = 0.15
