@@ -20,6 +20,7 @@ func _tests() -> void:
 	_test_hit_effects()
 	_test_dust()
 	_test_mark()
+	_test_contact_sounds()
 	_test_final_blow()
 	_test_riposte_cue()
 	_test_tuning_panel()
@@ -190,6 +191,31 @@ func _test_mark() -> void:
 	press.pressed = true
 	_duel.call("_unhandled_input", press)
 	_check(_duel.get("_marks") == 1, "the mark key marks")
+
+
+## A block or parry is heard as what took it: blade or shield.
+func _test_contact_sounds() -> void:
+	var sounds: Array[String] = []
+	var record: Callable = func(sound: String) -> void: sounds.append(sound)
+	_duel.connect("sound_played", record)
+	for suffix: String in ["", "Shield"]:
+		if suffix == "Shield":
+			_duel.call("toggle_loadout", _b)
+		_fresh()
+		_guard(_b)
+		_tick(0.3)
+		_swing(_a)
+		_duel.call("_resolve_hits")
+		_fresh()
+		_swing(_a)
+		_guard(_b)
+		_tick(STEP)
+		_duel.call("_resolve_hits")
+		_check(sounds.has("Blocked" + suffix), "block sound %s: %s" % [suffix, sounds])
+		_check(sounds.has("Parried" + suffix), "parry sound %s: %s" % [suffix, sounds])
+		sounds.clear()
+	_duel.call("toggle_loadout", _b)
+	_duel.disconnect("sound_played", record)
 
 
 ## Heavy steps and leap landings raise dust; a heavy that does not step and a light do not.

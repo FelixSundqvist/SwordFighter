@@ -242,7 +242,11 @@ func _resolve_hits() -> void:
 		if result != &"dodged":
 			attacker.attack.has_hit = true
 			if result != &"ignored":
-				_play(String(result).to_pascal_case())
+				var sound: String = String(result).to_pascal_case()
+				# A shield sounds different from a blade taking the same blow.
+				if result in [&"blocked", &"parried"] and attacker.opponent.loadout.has_shield:
+					sound += "Shield"
+				_play(sound)
 				# The player parried: ring for the riposte.
 				if result == &"parried" and attacker == enemy:
 					_play("Riposte")
