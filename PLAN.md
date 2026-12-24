@@ -35,6 +35,6 @@ Remove an item when it is done; git keeps the history.
 - Hit, block and parry cannot be told apart by colour alone. Try shape or sound.
 - A block covers the whole front half, wider than the drawn blade and shield.
 - Up close your own body hides most of the parry flash; the light on the ground and the sparks still show.
-- Sounds are disliked; CC0 sword recordings still to be chosen.
+- Sounds are disliked: too thin, no weight or impact. On hold until the user has worked out what they want. Single CC0 sword clips and low hits layered under them did not fix it. Shield block and parry have their own slots, still playing the old sounds.
 - The arena wall may hide the lower body when your back is to it (not confirmed).
 - Restarting does not replay the same fight. Left on purpose for now.

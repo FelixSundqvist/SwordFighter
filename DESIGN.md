@@ -73,6 +73,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A sword attack reads as wind-up, swing, then a snap right before the hit. The blade is fastest just after it.
 - A blade that meets a guard bounces back, further on a parry.
 - Sound: a swoosh per swing, and distinct sounds for a hit, block, parry and guard break.
+- (not built) Contact sounds have weight, grow with the importance of the blow, and differ by weapon and shield.
 - A landed, blocked or parried blow freezes both fighters briefly (hit-stop).
 - A hit that lands bursts in flash and sparks of its own colour, seen through the body in front of it. Heavier blows burst bigger; a counter (gold), a full charge and the final blow are biggest, and the final one lingers. A guard break bursts like a block, at full size.
 - Dust rises off the floor where weight comes down: most on a leap landing and the loser's fall, less on a jump landing and a heavy step. A light swing raises none.
