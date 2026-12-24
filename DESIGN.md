@@ -76,7 +76,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - Sound: a swoosh per swing, and distinct sounds for a hit, block, parry and guard break.
 - (not built) Contact sounds have weight, grow with the importance of the blow, and differ by weapon and shield.
 - A landed, blocked or parried blow freezes both fighters briefly (hit-stop).
-- A hit that lands bursts in flash and sparks of its own colour, seen through the body in front of it. Heavier blows burst bigger; a counter (gold), a full charge and the final blow are biggest, and the final one lingers. A guard break bursts like a block, at full size.
+- A hit that lands bursts in flash and sparks of its own colour, seen through the body in front of it. Heavier blows burst bigger; a counter (gold), a full charge and the final blow are biggest, and the final one lingers. A block and a guard break puff are seen through the body too; a guard break is at full size.
 - The shape of the sparks tells the outcome too: a hit sprays onward, a block or guard break stays a short puff at the guard, and a parry or a heavy strike that lands opens a ring facing the camera.
 - Dust rises off the floor where weight comes down: most on a leap landing and the loser's fall, less on a jump landing and a heavy step. It also rises as a fighter gives out. A light swing raises none.
 - A block is felt, but less than a parry: a freeze, a small shake, the guard jolted back, and a small orange flash with sparks.

@@ -347,7 +347,7 @@ func _impact(attacker: Fighter, heavy: bool, result: StringName) -> void:
 	elif result == &"blocked":
 		var jolt: float = t.heavy_recoil if big else t.block_recoil
 		target.recoil.start(target, jolt, t.recoil_time)
-		clash.burst(attacker, t.block_color, t.block_spark_scale, Clash.Shape.PUFF)
+		clash.hit(attacker, t.block_color, t.block_spark_scale, t.flash_time, Clash.Shape.PUFF)
 	elif big or riposte or final:
 		var knock: float = t.heavy_landed_recoil if heavy_landed else t.heavy_recoil
 		target.recoil.start(target, knock, t.heavy_recoil_time)
@@ -358,7 +358,7 @@ func _impact(attacker: Fighter, heavy: bool, result: StringName) -> void:
 		clash.hit(attacker, t.release_color, t.release_ring_scale, linger, Clash.Shape.RING)
 		_on_the_body(target, freeze)
 	elif result == &"guard_break":
-		clash.burst(attacker, t.block_color, 1.0, Clash.Shape.PUFF)
+		clash.hit(attacker, t.block_color, 1.0, t.flash_time, Clash.Shape.PUFF)
 	elif result == &"hit":
 		var size: float = t.heavy_hit_scale if big else t.light_hit_scale
 		var tint: Color = t.counter_color if riposte else t.hit_color

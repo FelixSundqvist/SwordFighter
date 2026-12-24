@@ -34,9 +34,7 @@ Remove an item when it is done; git keeps the history.
 - Watch: stamina is paid as the strike starts, so a swing cancelled early is free and feinting is cheap. If it gets spammed, try a small cost for cancelling.
 - A swing stays dangerous over its whole arc while active, also where the drawn blade has already passed.
 - Two hits landing together show only one burst.
-- A block or guard break puff is behind your own body when you attack; only its flash and light show.
 - The sparks off the back of a released fighter are hard to tell from the ring.
-- Hit, block and parry cannot be told apart by colour alone. Try shape or sound.
 - A block covers the whole front half, wider than the drawn blade and shield.
 - Up close your own body hides most of the parry flash; the light on the ground and the sparks still show.
 - Sounds are disliked: too thin, no weight or impact. On hold until the user has worked out what they want. Single CC0 sword clips and low hits layered under them did not fix it. A loadout can replace any sound (`sounds` in its file); none does yet.

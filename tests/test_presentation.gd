@@ -200,7 +200,7 @@ func _test_hit_effects() -> void:
 	_b.stamina = 1.0
 	_duel.call("_resolve_hits")
 	_check(glow.albedo_color == t.block_color, "a guard break bursts in the block colour")
-	_check(not glow.no_depth_test, "a guard's effect stays behind the bodies")
+	_check(glow.no_depth_test, "a guard's puff shows through the body in front of it")
 	_check(clash.flatness > 0.0 and clash.flatness < 1.0, "a guard break puffs")
 
 	_fresh()

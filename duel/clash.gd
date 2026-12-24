@@ -100,7 +100,10 @@ func _shape_sparks(shape: Shape) -> void:
 		flatness = 0.8
 		initial_velocity_max *= 0.55
 		initial_velocity_min = initial_velocity_max * 0.4
-		lifetime *= 0.5
+		lifetime *= 0.6
+		# Thick: thin ones vanish against the body they are drawn over.
+		scale_amount_min = 2.5
+		scale_amount_max = 2.5
 		return
 	flatness = 1.0
 	# One speed, so the streaks stay a circle.
