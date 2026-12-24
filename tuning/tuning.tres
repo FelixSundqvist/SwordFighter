@@ -4,7 +4,9 @@
 
 [resource]
 script = ExtResource("1")
-regen_delay = 0.85
+max_stamina = 140.0
+stamina_regen = 40.0
+regen_delay = 0.8
 hit_color = Color(0.058823526, 0.86764705, 1, 1)
 dust_size = 0.65
 heavy_shake = 0.15000000000000002
