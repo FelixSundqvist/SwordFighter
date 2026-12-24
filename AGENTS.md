@@ -63,6 +63,7 @@ tools/            check script, screenshot, swing capture and balance scripts, g
 
 - Player and AI drive the same fighter: `input/` and `ai/` only send commands.
 - Loadouts are data files, not copies of the fighter code.
+- Give each value or asset a default, and let a weapon override only what differs. Never copy the whole set.
 - Create a folder when its first file needs it.
 
 ## Playtest first
