@@ -85,7 +85,8 @@ func _test_negative_slider() -> void:
 	var shown: float = INF
 	for label: Label in _duel.get_node("TuningPanel").find_children("*", "Label", true, false):
 		if label.text.begins_with("windup_ease"):
-			shown = (label.get_parent().get_child(label.get_index() + 1) as HSlider).value
+			var head: Node = label.get_parent()
+			shown = (head.get_parent().get_child(head.get_index() + 1) as HSlider).value
 			break
 	_check(is_equal_approx(shown, sword.windup_ease), "a slider shows a negative value")
 
@@ -293,6 +294,10 @@ func _test_tuning_panel() -> void:
 	for slider: HSlider in sliders:
 		if not (slider.get_parent() as Control).visible:
 			hidden += 1
+	_check(
+		sliders.all(func(s: HSlider) -> bool: return not s.scrollable),
+		"the wheel does not change a value"
+	)
 	_check(sliders.size() > 0 and hidden == sliders.size(), "every slider is in a closed category")
 
 	_check(
@@ -314,12 +319,22 @@ func _test_tuning_panel() -> void:
 	toggle.button_pressed = true
 	var section: Control = toggle.get_parent().get_child(toggle.get_index() + 1)
 	_check(section.visible and toggle.text == "- Camera", "a category opens")
-	(section.get_child(1) as HSlider).value = 5.0
+	var head: Node = section.get_child(0)
+	var slider: HSlider = section.get_child(1)
+	var reset: Button = head.get_child(1)
+	var stored: float = scratch.camera_distance
+	slider.value = 5.0
+	_check(reset.visible, "a changed value is marked")
+	reset.pressed.emit()
+	_check(scratch.camera_distance == stored and not reset.visible, "reset brings the value back")
+	(head.get_child(2) as SpinBox).value = 5.0
+	_check(slider.value == 5.0 and scratch.camera_distance == 5.0, "a typed value applies")
 	_check(status.text == "Unsaved changes", "a change is flagged: " + status.text)
 	save.pressed.emit()
 	_check(status.text.begins_with("Saved at "), "saving says so: " + status.text)
 	var saved: Tuning = ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
 	_check(saved != null and saved.camera_distance == 5.0, "the file holds the new value")
+	_check(not reset.visible, "a saved value is no longer marked")
 	panel.free()
 
 

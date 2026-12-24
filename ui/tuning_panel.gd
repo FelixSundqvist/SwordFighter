@@ -1,6 +1,11 @@
 class_name TuningPanel
 extends CanvasLayer
 ## A slider per number and a picker per colour in the given resources. Changes apply at once.
+## A row that differs from its file is highlighted and can be reset.
+
+signal saved
+
+const CHANGED: Color = Color(1.0, 0.8, 0.2)
 
 var _status: Label
 var _scroll: ScrollContainer
@@ -78,11 +83,15 @@ func _scroll_to(toggle: Button) -> void:
 
 func _save(resources: Array[Resource]) -> void:
 	_status.text = "Saved at %s" % Time.get_time_string_from_system()
+	var failed: bool = false
 	for resource: Resource in resources:
 		var error: Error = ResourceSaver.save(resource)
 		if error != OK:
+			failed = true
 			_status.text = "Save failed, see the log"
 			push_error("Could not save %s: %s" % [resource.resource_path, error_string(error)])
+	if not failed:
+		saved.emit()
 
 
 ## A category that starts closed; click its title to open it.
@@ -108,9 +117,7 @@ func _add_section(rows: VBoxContainer, title: String) -> VBoxContainer:
 
 func _add_row(rows: VBoxContainer, resource: Resource, key: String, default: float) -> void:
 	var value: float = resource.get(key)
-	var label: Label = Label.new()
-	label.text = "%s: %.2f" % [key, value]
-	rows.add_child(label)
+	var head: HBoxContainer = _add_head(rows, key)
 	var slider: HSlider = HSlider.new()
 	# From the built-in default too, so saving a low value does not shrink the range.
 	slider.max_value = maxf(1.0, maxf(default, value) * 3.0)
@@ -119,27 +126,81 @@ func _add_row(rows: VBoxContainer, resource: Resource, key: String, default: flo
 	slider.step = 0.01
 	slider.value = value
 	slider.focus_mode = Control.FOCUS_NONE
+	# The wheel scrolls the list; over a slider it must not change the value on the way.
+	slider.scrollable = false
+	rows.add_child(slider)
+	# For typing an exact value. Shares the slider's range and value.
+	var box: SpinBox = SpinBox.new()
+	head.add_child(box)
+	slider.share(box)
+	var typed: LineEdit = box.get_line_edit()
+	# Gives the keys back to the fight.
+	typed.text_submitted.connect(func(_text: String) -> void: typed.release_focus.call_deferred())
+	# The value in the file: as stored, and as the slider shows it.
+	var file: Array[float] = [value, slider.value]
+	var mark: Callable = func() -> void: _mark(head, not is_equal_approx(slider.value, file[1]))
 	slider.value_changed.connect(
 		func(v: float) -> void:
 			resource.set(key, v)
-			label.text = "%s: %.2f" % [key, v]
+			mark.call()
 			_status.text = "Unsaved changes"
 	)
-	rows.add_child(slider)
+	(head.get_child(1) as Button).pressed.connect(
+		func() -> void:
+			slider.value = file[1]
+			resource.set(key, file[0])
+	)
+	saved.connect(
+		func() -> void:
+			file[0] = resource.get(key)
+			file[1] = slider.value
+			mark.call()
+	)
 
 
 func _add_color_row(rows: VBoxContainer, resource: Resource, key: String) -> void:
-	var label: Label = Label.new()
-	label.text = key
-	rows.add_child(label)
+	var head: HBoxContainer = _add_head(rows, key)
 	var picker: ColorPickerButton = ColorPickerButton.new()
 	picker.color = resource.get(key)
 	picker.edit_alpha = false
 	picker.custom_minimum_size.y = 24.0
 	picker.focus_mode = Control.FOCUS_NONE
+	rows.add_child(picker)
+	var file: Array[Color] = [picker.color]
 	picker.color_changed.connect(
 		func(color: Color) -> void:
 			resource.set(key, color)
+			_mark(head, color != file[0])
 			_status.text = "Unsaved changes"
 	)
-	rows.add_child(picker)
+	(head.get_child(1) as Button).pressed.connect(
+		func() -> void:
+			picker.color = file[0]
+			picker.color_changed.emit(file[0])
+	)
+	saved.connect(
+		func() -> void:
+			file[0] = picker.color
+			_mark(head, false)
+	)
+
+
+## The name of a value, and its reset button.
+func _add_head(rows: VBoxContainer, key: String) -> HBoxContainer:
+	var head: HBoxContainer = HBoxContainer.new()
+	rows.add_child(head)
+	var label: Label = Label.new()
+	label.text = key
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(label)
+	var reset: Button = Button.new()
+	reset.text = "Reset"
+	reset.focus_mode = Control.FOCUS_NONE
+	reset.visible = false
+	head.add_child(reset)
+	return head
+
+
+func _mark(head: HBoxContainer, changed: bool) -> void:
+	(head.get_child(0) as Label).modulate = CHANGED if changed else Color.WHITE
+	(head.get_child(1) as Button).visible = changed
