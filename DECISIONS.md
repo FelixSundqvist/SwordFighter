@@ -110,3 +110,4 @@ Format: decision, then reason and rejected options where they were given.
 - **The jump landing stays 0.5 s.** 0.2 was tried, but the opponent could then no longer punish a plain jump.
 - **Dodge and jump are set per loadout,** replaces shared values, because they depend heavily on weapon and playstyle. First difference, picked by playing: the shield's dodge is shorter, slower and protects a little less.
 - **Sounds follow importance and weapon.** The heavier the moment, the bigger the sound, and blade and shield contacts sound different. A first round of single and layered recordings was rejected as too thin; the choice is on hold.
+- **A weapon overrides only the sounds that differ,** so a new weapon needs no full set. A blow on a guard is heard as the defender's weapon, one on the body as the attacker's. A known limit: any blade on a shield sounds the same.
