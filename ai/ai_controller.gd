@@ -4,6 +4,7 @@ extends RefCounted
 
 ## RIPOSTE never attacks first: it parries every swing it can and always counters.
 ## EXHAUSTED and GUARD_BROKEN hold it helpless until hit; CHAIN and HEAVY_ONLY only throw that.
+## AVOIDANT never attacks: it keeps away, and dodges a swing that gets close.
 enum Mode {
 	NORMAL,
 	IDLE,
@@ -14,6 +15,7 @@ enum Mode {
 	GUARD_BROKEN,
 	CHAIN,
 	HEAVY_ONLY,
+	AVOIDANT,
 }
 
 var mode: Mode = Mode.NORMAL
@@ -24,6 +26,8 @@ var _wait: float = 0.0
 var _gap: float = 0.0
 ## How long it means to hold the heavy it is swinging.
 var _charge_for: float = 0.0
+## Which way round the arena it is fleeing, 1 or -1.
+var _flee_side: float = 1.0
 var _seen_for: float = 0.0
 var _exposed_for: float = 0.0
 var _decided: bool = false
@@ -58,8 +62,8 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 	_wait -= delta
 	if mode == Mode.IDLE or mode == Mode.BLOCK_ONLY or me.state == me.dead or foe.state == foe.dead:
 		return
-	if mode == Mode.EXHAUSTED or mode == Mode.GUARD_BROKEN:
-		_hold_helpless(me, delta)
+	if mode in [Mode.EXHAUSTED, Mode.GUARD_BROKEN, Mode.AVOIDANT]:
+		_practise(me, foe, delta)
 		return
 	_consider_chain(me)
 	var to: Vector3 = foe.position - me.position
@@ -102,6 +106,36 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 		me.press(&"heavy" if heavy else &"light")
 		if heavy and rng.randf() < me.tuning.ai_charge_share:
 			_charge_for = rng.randf() * me.loadout.charge_max_time
+
+
+## The modes that do one thing and nothing else.
+func _practise(me: Fighter, foe: Fighter, delta: float) -> void:
+	if mode == Mode.AVOIDANT:
+		_flee(me, foe, delta)
+	else:
+		_hold_helpless(me, delta)
+
+
+## Straight away from the other; near the wall, round it on the freer side.
+func _flee(me: Fighter, foe: Fighter, delta: float) -> void:
+	var away: Vector3 = (me.position - foe.position) * Vector3(1.0, 0.0, 1.0)
+	away = away.normalized()
+	me.move_dir = away
+	var out: Vector3 = me.position * Vector3(1.0, 0.0, 1.0)
+	if out.length() > me.tuning.ai_flee_wall:
+		var along: Vector3 = out.normalized().rotated(Vector3.UP, PI / 2.0)
+		# Keeps its side unless clearly wrong, or it would dither when pinned.
+		if along.dot(away) * _flee_side < -0.3:
+			_flee_side = -_flee_side
+		me.move_dir = (along * _flee_side - out.normalized() * 0.3).normalized()
+	var close: bool = me.position.distance_to(foe.position) <= foe.loadout.reach + Fighter.RADIUS
+	# One chance per swing, once it has had time to see it.
+	var seen: float = me.tuning.ai_reaction
+	var just_seen: bool = (
+		foe.state == foe.attack and foe.attack.time >= seen and foe.attack.time - delta < seen
+	)
+	if close and just_seen and rng.randf() < me.tuning.ai_defend_chance:
+		me.press(&"dodge")
 
 
 ## Practice only, so it sets the state itself instead of sending commands.
@@ -228,7 +262,12 @@ func _defend(me: Fighter, foe: Fighter, delta: float) -> bool:
 	# The opponent's swing lands further out than its reach, by our own radius.
 	var threatened: bool = (
 		me.position.distance_to(foe.position)
-		<= foe.loadout.reach + Fighter.RADIUS + foe.attack.leap_left()
+		<= (
+			foe.loadout.reach
+			+ Fighter.RADIUS
+			+ foe.attack.leap_left()
+			+ (0.0 if foe.attack.leap else foe.loadout.attack_step)
+		)
 	)
 	if (
 		foe.state != foe.attack

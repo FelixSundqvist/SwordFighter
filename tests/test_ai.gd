@@ -30,6 +30,7 @@ func _tests() -> void:
 	_test_ai_chain()
 	_test_held_modes()
 	_test_ai_charge()
+	_test_avoidant()
 	_test_riposte_mode()
 	_test_shield_parry_rate()
 
@@ -412,3 +413,15 @@ func _test_ai_charge() -> void:
 	_check(not _b.heavy_held, "a cut off charge is forgotten")
 	t.ai_charge_share = shares[0]
 	t.ai_attack_rate = shares[1]
+
+
+func _test_avoidant() -> void:
+	_fresh()
+	var ai: AiController = AiController.new(3)
+	ai.mode = AiController.Mode.AVOIDANT
+	ai.drive(_b, _a, STEP)
+	_check(_b.move_dir.dot(_b.position - _a.position) > 0.0, "it moves away")
+	_check(_b.buffered == &"", "and never attacks")
+	_b.position = Vector3(0.0, 0.0, -8.5)
+	ai.drive(_b, _a, STEP)
+	_check(absf(_b.move_dir.x) > 0.8 and _b.move_dir.z > 0.0, "at the wall it goes round")

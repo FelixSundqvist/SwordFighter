@@ -95,7 +95,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 
 ## Debug tools (debug builds only)
 Until there are real animations, each fighter shows its state as a floating word, and what a blow did pops up over the one it reached. The body takes the colour of the state, in every build: yellow to red for an attack, white, grey and cyan for protected, purple and pink for open, gold for a counter.
-Keys 1 overlay, 2 hitboxes, 3 tuning sliders (in categories that open on click; a message confirms saving), 4 opponent mode (normal, idle, attack only, block only, riposte: never attacks first, parries and counters, exhausted and guard broken: held that way until hit, chain, heavy only), 5 your loadout, 6 opponent loadout, P pause, I step, O slow motion. State changes, hits and the opponent mode (each round and when changed) are printed to the output log, in every build.
+Keys 1 overlay, 2 hitboxes, 3 tuning sliders (in categories that open on click; a message confirms saving), 4 opponent mode (normal, idle, attack only, block only, riposte: never attacks first, parries and counters, exhausted and guard broken: held that way until hit, chain, heavy only, avoidant: keeps away and dodges), 5 your loadout, 6 opponent loadout, P pause, I step, O slow motion. State changes, hits and the opponent mode (each round and when changed) are printed to the output log, in every build.
 
 ## Proposed, not decided
 - Start as 1v1.
