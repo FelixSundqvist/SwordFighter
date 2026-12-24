@@ -14,6 +14,7 @@ Remove an item when it is done; git keeps the history.
 1. Feints: make cancelling a heavy wind-up worth doing.
 
 ## Later (ideas)
+- A parry starts the parrier's stamina recovery at once, to reward standing and meeting an attack over running.
 - Smooth motion on screens that are not 60 or 120 Hz (physics interpolation). Fights are already the same; only the picture may stutter.
 - Claymore loadout, and more damage for sword only (both agreed in DESIGN.md).
 - Opponents with different habits, then a ladder of five.
