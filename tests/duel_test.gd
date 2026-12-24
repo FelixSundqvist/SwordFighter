@@ -1,7 +1,8 @@
 extends SceneTree
 ## Shared set-up for the headless checks. Each tests/test_*.gd extends this; see tools/check.sh.
 
-const STEP: float = 1.0 / 60.0
+## The game's own step, or a fighter covers another distance than its velocity says.
+const STEP: float = 1.0 / 120.0
 
 var _failures: int = 0
 var _duel: Node
@@ -19,19 +20,31 @@ func _check(ok: bool, what: String) -> void:
 		push_error("FAILED: " + what)
 
 
-## Bodies are pushed apart closer than about 1.6 m.
 func _fresh() -> void:
 	_duel.call("restart")
 	_a.position = Vector3(0.0, 0.0, 0.7)
 	_b.position = Vector3(0.0, 0.0, -0.7)
+	_sync_bodies()
 
 
-## Outside a physics frame a fighter moves less than its velocity says: measure velocity, or await
-## physics_frame before measuring distance.
+## Physics moves a body to its fighter only on its own step, which a check that does not await never
+## reaches. Without this a fighter bumps into where the other one used to be.
+func _sync_bodies() -> void:
+	for body: Fighter in [_a, _b]:
+		var rid: RID = body.get_rid()
+		# A static body moves at once, a kinematic one on the next step.
+		PhysicsServer3D.body_set_mode(rid, PhysicsServer3D.BODY_MODE_STATIC)
+		PhysicsServer3D.body_set_state(
+			rid, PhysicsServer3D.BODY_STATE_TRANSFORM, body.global_transform
+		)
+		PhysicsServer3D.body_set_mode(rid, PhysicsServer3D.BODY_MODE_KINEMATIC)
+
+
 func _tick(seconds: float) -> void:
 	for i: int in roundi(seconds / STEP):
 		_a.tick(STEP)
 		_b.tick(STEP)
+		_sync_bodies()
 
 
 func _guard(who: Fighter) -> void:
@@ -57,6 +70,7 @@ func _leap(who: Fighter) -> void:
 
 
 func _run() -> void:
+	_check(is_equal_approx(STEP * Engine.physics_ticks_per_second, 1.0), "STEP is the game's step")
 	_duel = (load("res://duel/duel.tscn") as PackedScene).instantiate()
 	root.add_child(_duel)
 	_duel.set_physics_process(false)

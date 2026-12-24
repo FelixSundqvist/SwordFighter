@@ -77,7 +77,7 @@ func _test_ai_cannot_dodge() -> void:
 	_b.dodge_ready_at = 100.0
 	var defender: AiController = AiController.new(4)
 	_a.press(&"heavy")
-	for frame: int in 30:
+	for frame: int in roundi(0.5 / STEP):
 		defender.drive(_b, _a, STEP)
 		_a.tick(STEP)
 		_b.tick(STEP)
@@ -235,7 +235,7 @@ func _test_riposte_mode() -> void:
 	tuning.ai_defend_chance = 1.0
 
 	_fresh()
-	for i: int in 300:
+	for i: int in roundi(5.0 / STEP):
 		_duel.call("_physics_process", STEP)
 	_check(not sounds.has("Swing"), "riposte mode never attacks first")
 
@@ -248,7 +248,7 @@ func _test_riposte_mode() -> void:
 		var glowed: bool = false
 		var froze: float = 0.0
 		var shook: float = 0.0
-		for i: int in 240:
+		for i: int in roundi(4.0 / STEP):
 			_duel.call("_physics_process", STEP)
 			shook = maxf(shook, camera.get("_shake_strength") if sounds.has("RiposteHit") else 0.0)
 			if _b.state == _b.attack and _b.attack.riposte:
@@ -300,7 +300,7 @@ func _swing_at_ai(defender: AiController, distance_z: float) -> Dictionary:
 		_fresh()
 		_b.position.z = distance_z
 		_a.press(&"light")
-		for frame: int in 60:
+		for frame: int in roundi(1.0 / STEP):
 			defender.drive(_b, _a, STEP)
 			_a.tick(STEP)
 			_b.tick(STEP)
@@ -378,12 +378,12 @@ func _test_held_modes() -> void:
 		if held == AiController.Mode.GUARD_BROKEN:
 			state = _b.stagger
 		for hit: int in 2:
-			for i: int in 240:
+			for i: int in roundi(4.0 / STEP):
 				ai.drive(_b, _a, STEP)
 				_b.tick(STEP)
 			_check(_b.state == state, "practice mode %d holds, round %d" % [held, hit])
 			_b.receive_hit(_a, false)
-			for i: int in 30:
+			for i: int in roundi(0.5 / STEP):
 				ai.drive(_b, _a, STEP)
 				_b.tick(STEP)
 			_check(_b.state == _b.idle, "a hit releases it, mode %d" % held)
@@ -398,7 +398,7 @@ func _test_ai_charge() -> void:
 	var ai: AiController = AiController.new(3)
 	ai.mode = AiController.Mode.HEAVY_ONLY
 	var charged: bool = false
-	for i: int in 240:
+	for i: int in roundi(4.0 / STEP):
 		ai.drive(_b, _a, STEP)
 		_b.tick(STEP)
 		charged = charged or _b.attack.charging

@@ -219,7 +219,7 @@ func _test_chain() -> void:
 	var before: float = _b.health
 	var stamina: float = _a.stamina
 	var blade: float = 0.0
-	for i: int in 240:
+	for i: int in roundi(4.0 / STEP):
 		if _a.attack.chained:
 			break
 		blade = (_a.call("blade_pose") as Vector2).x
@@ -233,7 +233,7 @@ func _test_chain() -> void:
 	_check(_a.stamina == stamina - w.light_cost, "the second swing costs stamina")
 	_duel.call("_resolve_hits")
 	_check(_b.health < before, "the second swing lands")
-	for i: int in 240:
+	for i: int in roundi(4.0 / STEP):
 		if _a.attack.chained == 2:
 			break
 		_tick(STEP)
@@ -272,7 +272,7 @@ func _test_chain() -> void:
 	_check(_b.attack.riposte, "set-up riposte")
 	_b.press(&"light")
 	_duel.call("_resolve_hits")
-	for i: int in 240:
+	for i: int in roundi(4.0 / STEP):
 		if _b.attack.chained:
 			break
 		_tick(STEP)
@@ -340,7 +340,7 @@ func _test_riposte() -> void:
 		t.ai_attack_rate = case.y
 		_parry()
 		var passive: AiController = AiController.new(3)
-		for i: int in 12:
+		for i: int in roundi(0.2 / STEP):
 			passive.drive(_b, _a, STEP)
 			_tick(STEP)
 		_check(
@@ -445,7 +445,7 @@ func _test_stale_bounce() -> void:
 	_b.change(_b.block)
 	_b.block.can_parry = false
 	_b.receive_hit(_a, false)
-	for i: int in 240:
+	for i: int in roundi(4.0 / STEP):
 		if _a.state != _a.exhausted:
 			_tick(STEP)
 	_check(_a.state == _a.exhausted, "the blocked swing exhausts")
@@ -568,7 +568,7 @@ func _test_paused_input() -> void:
 
 ## Ticks until the attacker's current swing is in recovery or has chained.
 func _to_recovery() -> void:
-	for i: int in 240:
+	for i: int in roundi(4.0 / STEP):
 		if _a.state != _a.attack or _a.attack.chained:
 			return
 		if _a.attack.phase() == AttackState.Phase.RECOVERY:

@@ -66,7 +66,7 @@ func _test_hit_stop() -> void:
 	(_duel.get("ai") as AiController).mode = AiController.Mode.IDLE
 	_fresh()
 	_a.press(&"light")
-	for i: int in 60:
+	for i: int in roundi(1.0 / STEP):
 		_duel.call("_physics_process", STEP)
 		if _b.health < _b.tuning.max_health:
 			break
@@ -187,10 +187,7 @@ func _test_final_blow() -> void:
 	var from: Vector3 = _b.position
 	_duel.call("_physics_process", STEP)
 	_check(_b.position == from and _b.dead.fallen() == 0.0, "the loser stays up in the freeze")
-	# At the engine's own step, or movement comes out scaled.
-	var step: float = 1.0 / Engine.physics_ticks_per_second
-	for i: int in ceili((t.final_hit_stop + t.thrown_time) / step) + 2:
-		_duel.call("_physics_process", step)
+	_frames(t.final_hit_stop + t.thrown_time)
 	var thrown: Vector3 = _b.position - from
 	_check(absf(thrown.length() - t.thrown_distance) < 0.2, "thrown %.2f m" % thrown.length())
 	_check(thrown.dot(from - _a.position) > 0.0, "the loser flies away from the winner")
@@ -278,7 +275,7 @@ func _test_short_windup_swoosh() -> void:
 		_fresh()
 		sounds.clear()
 		_a.press(&"light")
-		for i: int in 60:
+		for i: int in roundi(1.0 / STEP):
 			_duel.call("_physics_process", STEP)
 		_check(sounds.count("Swing") == 1, "one swoosh with a %.2f s wind-up" % length)
 	_a.loadout.light_windup = windup

@@ -23,20 +23,16 @@ func _test_retreat() -> void:
 
 func _test_attack_step() -> void:
 	var w: Loadout = _a.loadout
-	var stop: float = w.attack_step_stop
-	# Bodies are pushed apart below about 1.6 m, so the near case needs a wider stop to be seen.
-	w.attack_step_stop = 2.0
-	for apart: float in [1.8, 2.6]:
+	var near: float = w.attack_step_stop
+	for apart: float in [near, near + w.attack_step]:
 		_fresh()
 		_b.position = Vector3(0.0, 0.0, 0.7 - apart)
 		_a.press(&"light")
 		_tick(STEP)
-		var moved: float = 0.0
-		while _a.attack.time < w.light_windup:
-			_tick(STEP)
-			moved += _a.velocity.length() * STEP
-		if apart > w.attack_step_stop:
-			_check(moved > 0.8, "a swing steps towards a far opponent: %f" % moved)
+		var from: Vector3 = _a.position
+		_tick(w.light_windup)
+		var moved: float = _a.position.distance_to(from)
+		if apart > near:
+			_check(absf(moved - w.attack_step) < 0.05, "a swing steps in: %f" % moved)
 		else:
 			_check(moved < 0.05, "and stays put up close: %f" % moved)
-	w.attack_step_stop = stop
