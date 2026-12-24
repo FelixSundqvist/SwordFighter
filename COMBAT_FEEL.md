@@ -17,9 +17,9 @@ Our principles for making blows feel good, and what to try. Nothing here is deci
 ## Our ratios
 Freeze, with a light blow as 1. Starting points to adjust by playing; the values live in `tuning/`.
 
-| Light | Block, heavy | Parry | Counter | Final blow |
-|---|---|---|---|---|
-| 1 | 2.5 | 4 | 5 | 10 |
+| Light | Block, heavy | Punish, release | Parry | Counter, full charge | Final blow |
+|---|---|---|---|---|---|
+| 1 | 2.5 | 3.5 | 4 | 5 | 10 |
 
 ## What fits a multiplayer game
 - A freeze is part of the rules, in the fixed step, the same for everyone.
