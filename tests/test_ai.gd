@@ -26,6 +26,7 @@ func _tests() -> void:
 	await _test_after_a_parry()
 	_test_ai_escape()
 	_test_ai_adapts()
+	_test_ai_sees_held_counter()
 	_test_punish()
 	_test_against_a_jump()
 	_test_ai_chain()
@@ -142,6 +143,22 @@ func _test_ai_adapts() -> void:
 	_b.attack.has_hit = true
 	ai.drive(_b, _a, STEP)
 	_check(ai.parried_share < once, "a blow that was not parried counts against")
+
+
+## A held counter lunges further than a plain swing, and is a threat from there.
+func _test_ai_sees_held_counter() -> void:
+	var w: Loadout = _a.loadout
+	var apart: float = w.reach + Fighter.RADIUS + (w.attack_step + w.riposte_held_step) / 2.0
+	for held: bool in [false, true]:
+		_fresh()
+		_b.position.z = _a.position.z - apart
+		_a.press(&"light")
+		_tick(STEP)
+		_a.attack.held = held
+		var ai: AiController = AiController.new(3)
+		ai.call("_defend", _b, _a, STEP)
+		var seen: float = ai.get("_seen_for")
+		_check((seen > 0.0) == held, "from %.1f m, a held counter is seen: %s" % [apart, held])
 
 
 func _test_ai_escape() -> void:

@@ -291,7 +291,7 @@ func _defend(me: Fighter, foe: Fighter, delta: float) -> bool:
 			foe.loadout.reach
 			+ Fighter.RADIUS
 			+ foe.attack.leap_left()
-			+ (0.0 if foe.attack.leap else foe.loadout.attack_step)
+			+ (0.0 if foe.attack.leap else foe.attack.step_length())
 		)
 	)
 	if (

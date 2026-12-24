@@ -122,6 +122,11 @@ func left() -> float:
 	return windup() + active() + recovery() - time
 
 
+## How far this swing can step towards the other. A held counter lunges further.
+func step_length() -> float:
+	return fighter.loadout.riposte_held_step if held else fighter.loadout.attack_step
+
+
 ## Ground the leap has yet to cover.
 func leap_left() -> float:
 	if not leap:
@@ -212,8 +217,7 @@ func _step_in(delta: float) -> void:
 		return
 	var to: Vector3 = fighter.opponent.position - fighter.position
 	var room: float = Vector2(to.x, to.z).length() - fighter.loadout.attack_step_stop
-	var lunge: float = fighter.loadout.riposte_held_step if held else fighter.loadout.attack_step
-	var pace: float = lunge / maxf(delta, windup() - from)
+	var pace: float = step_length() / maxf(delta, windup() - from)
 	stepped = stepped or room > 0.0
 	fighter.velocity = -fighter.global_basis.z * clampf(room / delta, 0.0, pace)
 
