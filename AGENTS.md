@@ -24,9 +24,9 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
   `godot --path . --script res://tools/screenshot.gd -- build/shot.png [frames] [panel]`
 - Start a chosen fight (also works after the screenshot arguments): `godot --path . -- --opponent=riposte --you=shield --them=sword --distance=2 --seed=7`
   Add `--tune=impact` to open the tuning menu on a category (the start of its title).
-- To check swing motion, hit, block or parry (step 3), capture one swing and look at it (opens a window; `light`, `heavy` or `leap`, then start options).
-  Add `game` after the kind to see what the player sees, with what their own body hides:
+- To check swing motion, hit, block or parry (step 3), capture one swing and look at it (opens a window; `light`, `heavy` or `leap`, then start options):
   `godot --path . --fixed-fps 120 --script res://tools/capture_swing.gd -- build/swing.png light --opponent=block_only`
+  Add `game` after the kind to see what the player sees, with what their own body hides.
 - To check combat numbers or AI (step 3), look for lopsided results with computer against computer (start options work; 200 duels by default). It does not judge feel:
   `godot --headless --path . --script res://tools/balance.gd -- [duels] --you=shield --them=sword`
 
