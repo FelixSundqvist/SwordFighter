@@ -262,9 +262,10 @@ func _resolve_hits() -> void:
 				var struck: bool = result in [&"blocked", &"parried"]
 				var heard: Loadout = attacker.opponent.loadout if struck else attacker.loadout
 				_play(String(result).to_pascal_case(), heard)
-				# The player parried: ring for the riposte.
-				if result == &"parried" and attacker == enemy:
-					_play("Riposte", attacker.opponent.loadout)
+				# Either side's parry rings; lower when it is the player who is open.
+				if result == &"parried":
+					var bell: String = "Riposte" if attacker == enemy else "RiposteTheirs"
+					_play(bell, attacker.opponent.loadout)
 				if attacker.attack.riposte:
 					_play("RiposteHit", attacker.loadout)
 				_impact(attacker, swing[1], result)
@@ -416,7 +417,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_mark()
 
 
-## A line in the log to find the moment by, when something feels wrong mid-fight.
+## For when something feels wrong mid-fight: stops the fight and asks what it was.
 func _mark() -> void:
 	_marks += 1
 	player.show_event("MARK %d" % _marks, Color.WHITE)

@@ -192,8 +192,8 @@ func _consider_riposte(me: Fighter, to: Vector3, delta: float) -> bool:
 		me.press(&"light")
 		return false
 	_counter_in = maxf(0.0, _counter_in - delta)
-	# Steps in, so a short dodge does not carry the other out of reach.
-	if to.length() > me.loadout.reach - me.opponent.loadout.parried_dodge_distance:
+	# Steps in while it holds the counter, so dodging early does not carry the other out of reach.
+	if to.length() > me.loadout.attack_step_stop:
 		me.move_dir = to.normalized()
 	return true
 

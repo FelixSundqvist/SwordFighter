@@ -12,7 +12,7 @@ Remove an item when it is done; git keeps the history.
   - Dodge and jump per weapon: the shield's shorter dodge, and whether the jumps should differ.
   - Pace: stamina recovery that speeds up, the slower retreat.
 - Play the jump and leaping attack and adjust (the flatter arc and the faster sword-only leap). If it stays, teach the opponent to leap.
-- On hold: play the parry exchange against the normal opponent and adjust: the lock, the escape dodge, held ripostes and the chase. Their values changed after the only playtest of it, so it needs a new one.
+- Parry exchange: keep judging the escape and the held counter against the normal opponent (so far played mostly against the counter practice mode), and whether blocking a held counter is possible in practice.
 - Test the gamepad controls; only keyboard has been available so far.
 
 ## Next (proposed, not yet agreed)

@@ -4,7 +4,15 @@ extends "res://tests/duel_test.gd"
 
 func _tests() -> void:
 	for sound: String in [
-		"Swing", "Hit", "Blocked", "Parried", "GuardBreak", "Riposte", "RiposteSwing", "RiposteHit"
+		"Swing",
+		"Hit",
+		"Blocked",
+		"Parried",
+		"GuardBreak",
+		"Riposte",
+		"RiposteTheirs",
+		"RiposteSwing",
+		"RiposteHit"
 	]:
 		var player: AudioStreamPlayer = _duel.get_node("Audio/" + sound)
 		_check((player.stream as AudioStreamRandomizer).streams_count > 0, sound + " has audio")
@@ -20,6 +28,7 @@ func _tests() -> void:
 	_test_hit_effects()
 	_test_dust()
 	_test_mark()
+	_test_no_dying()
 	_test_weapon_sounds()
 	_test_final_blow()
 	_test_riposte_cue()

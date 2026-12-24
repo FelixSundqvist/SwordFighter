@@ -193,6 +193,8 @@ func try_attack() -> bool:
 	change(attack)
 	if riposte_left > 0.0 and not attack.heavy:
 		attack.riposte = true
+		var waited: float = tuning.riposte_window - riposte_left
+		attack.held = waited >= loadout.riposte_held_after
 		# Cuts from wherever the blade is now: still in the guard, or on its way down.
 		attack.swing_from = Vector2(-_sword.rotation_degrees.y, _body.rotation_degrees.x)
 	elif not attack.heavy:
@@ -207,16 +209,14 @@ func can_dodge() -> bool:
 	return stamina > 0.0 and exhaustion <= 0.0 and clock >= dodge_ready_at
 
 
-## `escaping` is the short, dear dodge out of a parry.
+## `escaping` is the dodge out of a parry: the same move, at a dearer price.
 func try_dodge(escaping: bool = false) -> bool:
 	if buffered != &"dodge" or not can_dodge():
 		return false
 	consume()
 	spend(loadout.parried_dodge_cost if escaping else loadout.dodge_cost)
 	change(dodge)
-	if escaping:
-		dodge.distance = loadout.parried_dodge_distance
-	else:
+	if not escaping:
 		quick_until = clock + loadout.dodge_time + loadout.dodge_attack_window
 	return true
 

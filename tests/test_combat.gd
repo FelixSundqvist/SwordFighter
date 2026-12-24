@@ -129,6 +129,7 @@ func _tests() -> void:
 	_test_blocked_cost()
 	_test_state_look()
 	_test_parried_dodge()
+	_test_held_riposte()
 	_test_stale_bounce()
 	_test_chip()
 	_test_blocking_rules()
@@ -415,7 +416,7 @@ func _test_parried_dodge() -> void:
 	while _a.state == _a.dodge:
 		moved += _a.velocity.length() * STEP
 		_tick(STEP)
-	_check(moved < _a.loadout.parried_dodge_distance * 1.1, "and is a short one: %.2f m" % moved)
+	_check(moved > _a.loadout.dodge_distance * 0.9, "and goes as far as any dodge: %.2f m" % moved)
 	_check(_a.position != from, "it moves the fighter")
 
 	_parry()
@@ -435,12 +436,18 @@ func _test_parried_dodge() -> void:
 	_a.press(&"dodge")
 	_tick(STEP)
 	_check(_a.state == _a.stagger, "a hit cannot be dodged out of")
-	_tick(t.hit_stagger)
-	_a.press(&"dodge")
-	_tick(STEP)
-	_check(_a.dodge.distance == _a.loadout.dodge_distance, "a normal dodge keeps its full distance")
 	t.parried_stagger = stagger
 	_a.loadout.parried_dodge_delay = delay
+
+
+func _test_held_riposte() -> void:
+	for wait: float in [0.0, _a.loadout.riposte_held_after + STEP * 2.0]:
+		_parry()
+		# _b parried, so the counter is _b's.
+		_tick(wait)
+		_b.press(&"light")
+		_tick(STEP)
+		_check(_b.attack.riposte and _b.attack.held == (wait > 0.0), "held after %.2f" % wait)
 
 
 func _test_stale_bounce() -> void:

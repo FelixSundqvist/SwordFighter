@@ -3,12 +3,10 @@ extends FighterState
 
 var time: float = 0.0
 var direction: Vector3 = Vector3.ZERO
-var distance: float = 0.0
 
 
 func enter() -> void:
 	time = 0.0
-	distance = fighter.loadout.dodge_distance
 	# No direction held: step backwards.
 	direction = (
 		fighter.move_dir.normalized() if fighter.move_dir.length() > 0.1 else fighter.global_basis.z
@@ -19,7 +17,7 @@ func enter() -> void:
 func tick(delta: float) -> void:
 	var before: float = travelled()
 	time += delta
-	fighter.velocity = direction * distance * (travelled() - before) / delta
+	fighter.velocity = direction * fighter.loadout.dodge_distance * (travelled() - before) / delta
 	# The end of a dodge flows into a jump or a quick cut.
 	var cut: bool = fighter.buffered == &"light"
 	if not invulnerable() and (fighter.try_jump() or (cut and fighter.try_attack())):

@@ -46,11 +46,11 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A dodge flows into a jump or leap once its invulnerability is over.
 - Dodge: a step with invulnerability frames; costs stamina and has a cooldown.
 - Parry: press block just before the hit lands. The window is tight, so a parry feels earned.
-- Riposte: a light press shortly after a parry counters with a quicker cut. It cannot be parried.
-- Being parried locks you: no walking, attacking or blocking. The only early way out is a dodge, shorter than a normal one and dearer in stamina, so the one who parried keeps an edge even if you escape. Dodging at once beats a prompt riposte, a slightly later riposte catches that dodge, and a riposte that waits too long can be blocked.
+- Riposte: a light press shortly after a parry counters with a quicker cut. It cannot be parried. One held back a moment lunges further, to catch an early dodge.
+- Being parried locks you: no walking, attacking or blocking. The only early way out is a dodge, as far as a normal one but dearer in stamina, so the one who parried keeps an edge even if you escape. Dodging at once beats a prompt riposte, a slightly later riposte catches that dodge, and a riposte that waits too long can be blocked.
 - An opponent that passes on its riposte can still attack with a heavy.
 - The opponent sometimes holds its riposte back to catch an early dodge, presses on if you escape, and tries to dodge out of your parries. It guesses; it does not react to your dodge faster than you could.
-- While a riposte is ready the blade glows gold. For your own, the screen also says so with a shrinking bar, and a bell rings. Running out of stamina cancels it. The counter itself keeps the glow, is named on screen, has its own swing and contact sounds, and on contact, blocked or not, gets the longest freeze but for the final blow, and the strongest shake. A fully charged heavy that lands or is blocked matches both.
+- While a riposte is ready the blade glows gold. For your own, the screen also says so with a shrinking bar. A bell rings for either side's parry, lower when you are the one parried. Running out of stamina cancels it. The counter itself keeps the glow, is named on screen, has its own swing and contact sounds, and on contact, blocked or not, gets the longest freeze but for the final blow, and the strongest shake. A fully charged heavy that lands or is blocked matches both.
 - Commitment: a swing can be cancelled only during early wind-up, by dodging or blocking.
 - A block only covers attacks from the front.
 - Arena: octagonal, 20 m across, walled, no ring-outs.

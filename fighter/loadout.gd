@@ -41,6 +41,10 @@ extends Resource
 @export var dodge_windup: float = 0.32
 ## Wind-up of the counter after a parry.
 @export var riposte_windup: float = 0.3
+## A counter started this long after the parry is a held one, and lunges.
+@export var riposte_held_after: float = 0.15
+## Metres a held counter can lunge, in place of attack_step, to catch an early dodge.
+@export var riposte_held_step: float = 2.0
 
 @export_group("Heavy attack")
 ## Seconds from press to strike. Higher is slower and easier to react to.
@@ -111,8 +115,6 @@ extends Resource
 @export var dodge_attack_window: float = 0.2
 ## Seconds after being parried before you can dodge out.
 @export var parried_dodge_delay: float = 0.28
-## Shorter than a normal dodge, so a late counter can still catch you.
-@export var parried_dodge_distance: float = 0.6
 ## More than a normal dodge: the one who parried keeps an edge even if you escape.
 @export var parried_dodge_cost: float = 35.0
 

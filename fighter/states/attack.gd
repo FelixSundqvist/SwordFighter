@@ -25,6 +25,8 @@ var released: bool = false
 var charge: float = 0.0
 ## Being held back right now.
 var charging: bool = false
+## A counter that was held back.
+var held: bool = false
 ## The swing carried the feet forward.
 var stepped: bool = false
 ## The leap caught its target open.
@@ -52,6 +54,7 @@ func enter() -> void:
 	charge = 0.0
 	charging = false
 	stepped = false
+	held = false
 	riposte = false
 	leap = false
 	opened = false
@@ -209,7 +212,8 @@ func _step_in(delta: float) -> void:
 		return
 	var to: Vector3 = fighter.opponent.position - fighter.position
 	var room: float = Vector2(to.x, to.z).length() - fighter.loadout.attack_step_stop
-	var pace: float = fighter.loadout.attack_step / maxf(delta, windup() - from)
+	var lunge: float = fighter.loadout.riposte_held_step if held else fighter.loadout.attack_step
+	var pace: float = lunge / maxf(delta, windup() - from)
 	stepped = stepped or room > 0.0
 	fighter.velocity = -fighter.global_basis.z * clampf(room / delta, 0.0, pace)
 
