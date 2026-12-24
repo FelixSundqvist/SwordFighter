@@ -26,7 +26,6 @@ Remove an item when it is done; git keeps the history.
 - A swing stays dangerous over its whole arc while active, also where the drawn blade has already passed.
 - A block covers the whole front half, wider than the drawn blade and shield.
 - Up close your own body hides most of the parry flash; the light on the ground and the sparks still show.
-- Final blow: the freeze right before the loser flies away feels slightly awkward. To try: a shorter freeze (`final_hit_stop`), or let the loser start moving slowly during it.
 - Sounds are disliked; CC0 sword recordings still to be chosen.
 - The arena wall may hide the lower body when your back is to it (not confirmed).
 - Restarting does not replay the same fight. Left on purpose for now.

@@ -103,3 +103,4 @@ Format: decision, then reason and rejected options where they were given.
 - **An attack is paid as its strike starts,** not on the button press. A cancelled swing is free, which makes feinting cheap; watched in PLAN.md.
 - **The charge creeps in any direction,** replaces forward only, **and glows blue,** replaces orange. The stamina bar eases down when spent.
 - **A runner must be catchable.** Backing away is 0.65 of walking speed (first tried 0.7), and a swing steps up to 1.3 m forward. Slower retreat alone was not enough: the feet stopped during a swing and the other got out of reach. Not tried: a passivity penalty, a sprint.
+- **The loser gathers speed through the final freeze,** replaces standing still until it ends. Stopping and then flying felt awkward. Only the winner holds still, which keeps the weight. Not tried: a shorter freeze.

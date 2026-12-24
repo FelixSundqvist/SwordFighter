@@ -2,7 +2,7 @@ class_name DeadState
 extends FighterState
 ## Thrown back by the final blow. The round is over, so the distance changes nothing.
 
-## Stays zero while the final blow freezes the fight, so the body flies after it.
+## Creeps up while the final blow freezes the fight, so the body takes off in one motion.
 var time: float = 0.0
 var _away: Vector3 = Vector3.ZERO
 
@@ -15,15 +15,21 @@ func enter() -> void:
 
 
 func tick(delta: float) -> void:
+	var before: float = _travelled()
 	time += delta
-	# Fastest at first, and still on landing.
-	var speed: float = 2.0 * fighter.tuning.thrown_distance / _length()
-	fighter.velocity = _away * speed * (1.0 - fallen())
+	# Physics moves a whole step, also when `delta` is a slowed one.
+	var step: float = fighter.get_physics_process_delta_time()
+	fighter.velocity = _away * (_travelled() - before) / step
 
 
 ## How far through the fall: 0 standing, 1 on the ground.
 func fallen() -> float:
 	return minf(1.0, time / _length())
+
+
+## Metres flown: fastest at first, and still on landing.
+func _travelled() -> float:
+	return fighter.tuning.thrown_distance * fallen() * (2.0 - fallen())
 
 
 func height() -> float:

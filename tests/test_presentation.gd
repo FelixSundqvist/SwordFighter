@@ -185,9 +185,16 @@ func _test_final_blow() -> void:
 	_check(_b.state == _b.dead, "the blow is the last")
 	_check(_duel.get("hit_stop_left") == t.final_hit_stop, "the final blow freezes longest")
 	var from: Vector3 = _b.position
-	_duel.call("_physics_process", STEP)
-	_check(_b.position == from and _b.dead.fallen() == 0.0, "the loser stays up in the freeze")
-	_frames(t.final_hit_stop + t.thrown_time)
+	var held: float = _a.attack.time
+	var speed: float = 0.0
+	var smooth: bool = true
+	while _duel.get("hit_stop_left") > STEP:
+		_duel.call("_physics_process", STEP)
+		smooth = smooth and _b.velocity.length() >= speed
+		speed = _b.velocity.length()
+	_check(smooth and speed > 0.0, "the loser gathers speed through the freeze")
+	_check(_a.attack.time == held, "the winner holds still meanwhile")
+	_frames(t.thrown_time)
 	var thrown: Vector3 = _b.position - from
 	_check(absf(thrown.length() - t.thrown_distance) < 0.2, "thrown %.2f m" % thrown.length())
 	_check(thrown.dot(from - _a.position) > 0.0, "the loser flies away from the winner")

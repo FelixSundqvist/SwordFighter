@@ -129,6 +129,7 @@ func _physics_process(delta: float) -> void:
 	# Input above is still read, so a press during the freeze is kept.
 	if hit_stop_left > 0.0:
 		hit_stop_left -= delta
+		_take_off(delta)
 		return
 	if player_ai != null:
 		player_ai.drive(player, enemy, delta)
@@ -141,6 +142,16 @@ func _physics_process(delta: float) -> void:
 	_resolve_hits()
 	_check_round(delta)
 	camera.follow(player, enemy, delta)
+
+
+## The loser gathers speed through the final freeze: standing still and then flying looked jerky.
+func _take_off(delta: float) -> void:
+	var t: Tuning = player.tuning
+	var through: float = clampf(1.0 - hit_stop_left / maxf(delta, t.final_hit_stop), 0.0, 1.0)
+	for fighter: Fighter in [player, enemy]:
+		if fighter.state == fighter.dead:
+			fighter.tick(delta * pow(through, 3.0))
+			camera.follow(player, enemy, delta)
 
 
 func _swoosh(fighter: Fighter, delta: float) -> void:
