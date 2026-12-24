@@ -13,6 +13,7 @@ Remove an item when it is done; git keeps the history.
   - Pace: stamina recovery that speeds up, the slower retreat.
 - Play the jump and leaping attack and adjust (the flatter arc and the faster sword-only leap). If it stays, teach the opponent to leap.
 - Contact effects: can a hit, block and parry be told apart without the words? Are the heavy ring and the release too much in a real fight, and does the ring still read as a parry?
+- Sounds: can a light be told from a heavy without looking, and is dodge too much when it happens so often? Levels are under "Sound" in the tuning menu.
 - Adapting opponent: does it feel like it gets wise to you, or like it suddenly becomes another fighter? If a good parrier still dominates, try a small cost for a block that missed the parry.
 - Parry exchange: keep judging the escape and the held counter against the normal opponent (so far played mostly against the counter practice mode), and whether blocking a held counter is possible in practice.
 - Test the gamepad controls; only keyboard has been available so far.
@@ -37,8 +38,8 @@ Remove an item when it is done; git keeps the history.
 - The sparks off the back of a released fighter are hard to tell from the ring.
 - A block covers the whole front half, wider than the drawn blade and shield.
 - Up close your own body hides most of the parry flash; the light on the ground and the sparks still show.
-- Sounds are disliked: too thin, no weight or impact. On hold until the user has worked out what they want. Single CC0 sword clips and low hits layered under them did not fix it. A loadout can replace any sound (`sounds` in its file); none does yet.
-- The bass drop as a fighter gives out is a temporary placeholder (`assets/ai/exhausted_drop/`), to be replaced with the other sounds.
+- Stock sounds are disliked (too thin, no weight), so the user may make their own from audio/SOUNDS.md. A loadout can replace any sound (`sounds` in its file); none does yet.
+- The sounds in `assets/ai/` are temporary placeholders, the bass drop as a fighter gives out among them.
 - The arena wall may hide the lower body when your back is to it (not confirmed).
 - Closing the game while a mark note is open loses that mark.
 - Restarting does not replay the same fight. Left on purpose for now.

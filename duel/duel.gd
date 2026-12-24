@@ -175,12 +175,20 @@ func _take_off(delta: float) -> void:
 			camera.follow(player, enemy, delta)
 
 
+## The sounds of moving: a swing about to land, a dodge or jump setting off.
 func _swoosh(fighter: Fighter, delta: float) -> void:
+	if fighter.state == fighter.dodge and _passed(fighter.dodge.time, delta * 0.5, delta):
+		_play("Dodge", fighter.loadout)
+	elif fighter.state == fighter.jump and _passed(fighter.jump.time, delta * 0.5, delta):
+		_play("Jump", fighter.loadout)
 	if fighter.state != fighter.attack:
 		return
 	var at: float = maxf(0.0, fighter.attack.windup() - player.tuning.swoosh_lead)
 	if fighter.attack.time > at and fighter.attack.time - delta <= at:
-		_play("RiposteSwing" if fighter.attack.riposte else "Swing", fighter.loadout)
+		var heavy: bool = fighter.attack.heavy or fighter.attack.leap
+		var swing: String = "HeavySwing" if heavy else "Swing"
+		var played: String = "RiposteSwing" if fighter.attack.riposte else swing
+		_play(played, fighter.loadout, _weight(fighter.attack))
 
 
 ## Dust as weight comes down: a landing, a heavy step, giving out, the loser hitting the floor.
@@ -218,6 +226,7 @@ func _on_the_body(target: Fighter, seconds: float) -> void:
 	var away: Vector3 = (target.position - target.opponent.position).normalized()
 	var back: Vector3 = target.position + away * 0.4 + Vector3.UP * 1.2
 	target.flash_left = seconds
+	_play("Release", target.opponent.loadout)
 	_back.through(t, back, away + Vector3.UP * 0.4, t.release_color, t.release_spray_scale)
 	_dust[target].puff(t, target.position, 1.0)
 
@@ -241,8 +250,17 @@ func _charge_cue(fighter: Fighter, delta: float) -> void:
 		_play("ChargeFull", fighter.loadout)
 
 
+## How big a blow sounds, 0 to 1: a heavy is most of the way, a full charge all of it.
+func _weight(attack: AttackState) -> float:
+	if attack.leap:
+		return 1.0
+	return 0.6 + 0.4 * attack.power() if attack.heavy else 0.0
+
+
+## A `weight` from 0 to 1 makes a swing or contact quieter and higher, or louder and deeper.
+## Below 0, the sound is played as it is.
 ## `of` is whose weapon is heard: its own sound, if it has one, replaces the default.
-func _play(sound: String, of: Loadout) -> void:
+func _play(sound: String, of: Loadout, weight: float = -1.0) -> void:
 	# Looked up before the headless skip, so a renamed player fails the checks too.
 	var player_node: AudioStreamPlayer = $Audio.get_node(sound)
 	var own: AudioStream = of.sounds.get(sound)
@@ -255,10 +273,35 @@ func _play(sound: String, of: Loadout) -> void:
 			copy.stream = own
 			$Audio.add_child(copy)
 		player_node = $Audio.get_node(key)
+	_mix(player_node, sound, weight)
 	sound_played.emit(sound)
 	# Headless checks have no ears, and Godot reports sounds cut off at quit as leaks.
 	if DisplayServer.get_name() != "headless":
 		player_node.play()
+
+
+## Sets level, pitch and echo at each play, so the tuning menu takes effect at once.
+func _mix(node: AudioStreamPlayer, sound: String, weight: float) -> void:
+	var t: Tuning = player.tuning
+	# "Yours" and "Theirs" are the same sound, at another pitch.
+	var key: String = "volume_" + sound.trim_suffix("Yours").trim_suffix("Theirs").to_snake_case()
+	var level: Variant = t.get(key)
+	if level == null:
+		push_error("No %s in the tuning" % key)
+		return
+	node.volume_db = linear_to_db(level)
+	if weight >= 0.0:
+		# The pitch it was made with, so weighing it does not add up over plays.
+		if not node.has_meta(&"pitch"):
+			node.set_meta(&"pitch", node.pitch_scale)
+		node.volume_db -= t.sound_weight_db * (1.0 - weight)
+		node.pitch_scale = node.get_meta(&"pitch") * (1.0 - t.sound_weight_pitch * weight)
+	var bus: int = AudioServer.get_bus_index(node.bus)
+	AudioServer.set_bus_volume_db(bus, linear_to_db(t.volume_all))
+	var echo: AudioEffectReverb = AudioServer.get_bus_effect(bus, 0)
+	echo.wet = t.echo_amount
+	echo.room_size = t.echo_size
+	echo.damping = t.echo_damping
 
 
 ## Both swings are collected before either lands, so neither side gets priority.
@@ -279,7 +322,7 @@ func _resolve_hits() -> void:
 				# A blow on a guard sounds like the guard, a blow on the body like the weapon.
 				var struck: bool = result in [&"blocked", &"parried"]
 				var heard: Loadout = attacker.opponent.loadout if struck else attacker.loadout
-				_play(String(result).to_pascal_case(), heard)
+				_play(String(result).to_pascal_case(), heard, _weight(attacker.attack))
 				# Either side's parry rings; lower when it is the player who is open.
 				if result == &"parried":
 					var bell: String = "Riposte" if attacker == enemy else "RiposteTheirs"
@@ -287,6 +330,10 @@ func _resolve_hits() -> void:
 				if attacker.attack.riposte:
 					_play("RiposteHit", attacker.loadout)
 				_impact(attacker, swing[1], result)
+				var reeling: bool = attacker.opponent.state == attacker.opponent.stagger
+				# A release has its own sound, and a parry its bell.
+				if reeling and result != &"parried" and not attacker.attack.released:
+					_play("Stagger", attacker.opponent.loadout, _weight(attacker.attack))
 			var note: String = " while open" if attacker.attack.opened else ""
 			print("%s -> %s: %s%s" % [attacker.name, attacker.opponent.name, result, note])
 

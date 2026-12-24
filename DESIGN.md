@@ -74,7 +74,8 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A sword attack reads as wind-up, swing, then a snap right before the hit. The blade is fastest just after it.
 - A blade that meets a guard bounces back, further on a parry.
 - Sound: a swoosh per swing, and distinct sounds for a hit, block, parry and guard break.
-- (not built) Contact sounds have weight, grow with the importance of the blow, and differ by weapon and shield.
+- Swing and contact sounds grow louder and deeper with the weight of the blow, repeats vary, and all are heard with a trace of one echo. What each sound should be: audio/SOUNDS.md.
+- (not built) Contact sounds have real weight, and differ by weapon and shield.
 - A landed, blocked or parried blow freezes both fighters briefly (hit-stop).
 - A hit that lands bursts in flash and sparks of its own colour, seen through the body in front of it. Heavier blows burst bigger; a counter (gold), a full charge and the final blow are biggest, and the final one lingers. A block and a guard break puff are seen through the body too; a guard break is at full size.
 - The shape of the sparks tells the outcome too: a hit sprays onward, a block or guard break stays a short puff at the guard, and a parry or a heavy strike that lands opens a ring facing the camera.
@@ -92,21 +93,21 @@ A state the other player has to react to shows in more than one way, never by co
 
 | State or event | Colour (word) | Body and blade | Effects | Sound |
 |---|---|---|---|---|
-| Light, heavy wind-up | yellow, orange | blade drawn back, further for heavy | dust from a heavy step | swoosh just before the hit |
+| Light, heavy wind-up | yellow, orange | blade drawn back, further for heavy | dust from a heavy step | swoosh just before the hit, fuller for heavy |
 | Charging, full charge | light to deep blue | blade heats, swells, flickers when full | glow; ring and sparks when full; bar for your own | chime when full |
-| Leap | orange red | dives with the blade overhead | dust on landing | swoosh |
+| Leap | orange red | dives with the blade overhead | dust on landing | heavy swoosh |
 | Recovering from a swing | purple | blade carried through | | |
 | Block | light grey | guard across the body or shield in front | | |
 | Blocked | | guard jolts back | orange puff and flash, freeze, small shake | metal |
 | Parry | white, then magenta on the parried | parried blade knocked away, body thrown | ring, freeze, shake | metal and bell, lower when you are parried |
 | Counter ready, counter | gold | thick glowing blade | bar and screen text for your own | own swing and hit sounds |
-| Dodge | cyan | squashes, sword drops | | |
-| Jump | purple | leaves the ground | dust on landing | |
+| Dodge | cyan | squashes, sword drops | | short whoosh |
+| Jump | purple | leaves the ground | dust on landing | rising whoosh |
 | Light, heavy hit | | knocked off balance, further for heavy | spray for light, ring for heavy; freeze, shake for heavy | punch |
-| Staggered | magenta | sword drops | | |
+| Staggered | magenta | sword drops | | dull thud, under the blow that caused it |
 | Guard break | magenta | knocked off balance | puff, freeze, shake | plate |
 | Exhausted | dark purple | bent over, sword tip down, heaving | dust as they give out | a quick bass drop on entering, lower for your own |
-| Released | purple burst | flashes white, knocked back | large ring, sparks off the back, dust, longer freeze | the hit's own |
+| Released | purple burst | flashes white, knocked back | large ring, sparks off the back, dust, longer freeze | its own burst of air and low thump |
 | Defeated | grey | thrown and lands | dust, longest freeze | the hit's own |
 
 ## Stamina, starting rules (implemented, to be tuned by playing)

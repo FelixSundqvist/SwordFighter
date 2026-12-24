@@ -149,6 +149,49 @@ extends Resource
 ## Degrees the attacker's blade is knocked back by a parry.
 @export var parry_bounce: float = 125.0
 
+@export_group("Sound")
+## Loudness of every sound. 1 is the file as it is.
+@export var volume_all: float = 1.0
+## Loudness of a light swing. 1 is the file as it is.
+@export var volume_swing: float = 0.79
+## Loudness of a heavy swing or leap. 1 is the file as it is.
+@export var volume_heavy_swing: float = 1.0
+## Loudness of a dodge. 1 is the file as it is.
+@export var volume_dodge: float = 0.35
+## Loudness of a jump. 1 is the file as it is.
+@export var volume_jump: float = 0.4
+## Loudness of a blade on a body. 1 is the file as it is.
+@export var volume_hit: float = 1.0
+## Loudness of a blade on a guard. 1 is the file as it is.
+@export var volume_blocked: float = 1.0
+## Loudness of the metal of a parry. 1 is the file as it is.
+@export var volume_parried: float = 1.0
+## Loudness of a guard giving way. 1 is the file as it is.
+@export var volume_guard_break: float = 1.0
+## Loudness of the struck one reeling. 1 is the file as it is.
+@export var volume_stagger: float = 0.63
+## Loudness of a blow that releases. 1 is the file as it is.
+@export var volume_release: float = 1.0
+## Loudness of the parry bell. 1 is the file as it is.
+@export var volume_riposte: float = 1.0
+## Loudness of a counter's swing. 1 is the file as it is.
+@export var volume_riposte_swing: float = 1.0
+## Loudness of a counter's contact. 1 is the file as it is.
+@export var volume_riposte_hit: float = 1.0
+## Loudness of the chime of a full charge. 1 is the file as it is.
+@export var volume_charge_full: float = 1.0
+## Loudness of giving out. 1 is the file as it is.
+@export var volume_exhausted: float = 1.0
+## How much quieter (dB) the swing and contact of a light blow are than a full charge's.
+@export var sound_weight_db: float = 5.0
+## How much deeper a full charge sounds, as a share of the pitch.
+@export var sound_weight_pitch: float = 0.2
+## Share of the sound that echoes back. Too much turns blows muddy.
+@export var echo_amount: float = 0.04
+## How large the echoing space sounds, 0 to 1.
+@export var echo_size: float = 0.18
+## How fast the echo loses its brightness, 0 to 1.
+@export var echo_damping: float = 0.8
 @export_group("Movement")
 ## Share of walking speed when backing straight away from the opponent.
 @export var retreat_scale: float = 0.65

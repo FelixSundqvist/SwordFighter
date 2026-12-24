@@ -14,7 +14,12 @@ func _tests() -> void:
 		"RiposteSwing",
 		"RiposteHit",
 		"Exhausted",
-		"ExhaustedYours"
+		"ExhaustedYours",
+		"HeavySwing",
+		"Dodge",
+		"Jump",
+		"Stagger",
+		"Release"
 	]:
 		var player: AudioStreamPlayer = _duel.get_node("Audio/" + sound)
 		_check((player.stream as AudioStreamRandomizer).streams_count > 0, sound + " has audio")
@@ -36,6 +41,7 @@ func _tests() -> void:
 	_test_riposte_cue()
 	_test_tuning_panel()
 	_test_short_windup_swoosh()
+	_test_state_sounds()
 
 
 func _test_slider_range() -> void:
@@ -501,6 +507,72 @@ func _test_short_windup_swoosh() -> void:
 		_check(sounds.count("Swing") == 1, "one swoosh with a %.2f s wind-up" % length)
 	_a.loadout.light_windup = windup
 	ai.mode = AiController.Mode.NORMAL
+	_duel.disconnect("sound_played", record)
+
+
+func _test_state_sounds() -> void:
+	var heard: Array[String] = []
+	var record: Callable = func(sound: String) -> void: heard.append(sound)
+	_duel.connect("sound_played", record)
+	for action: StringName in [&"dodge", &"jump"]:
+		_fresh()
+		heard.clear()
+		_a.press(action)
+		for i: int in 3:
+			_tick(STEP)
+			_duel.call("_swoosh", _a, STEP)
+		_check(heard == [String(action).capitalize()], "%s is heard once: %s" % [action, heard])
+
+	_fresh()
+	heard.clear()
+	_a.press(&"heavy")
+	_tick(STEP)
+	_a.attack.time = _a.attack.windup()
+	_duel.call("_swoosh", _a, _a.attack.windup())
+	_check(heard == ["HeavySwing"], "a heavy swing has its own swoosh: %s" % [heard])
+
+	_fresh()
+	_swing(_a)
+	heard.clear()
+	_duel.call("_resolve_hits")
+	_check(heard.has("Stagger") and not heard.has("Release"), "a stagger: %s" % [heard])
+
+	_fresh()
+	_b.spend(_b.stamina)
+	_b.change(_b.idle)
+	_swing(_a)
+	heard.clear()
+	_duel.call("_resolve_hits")
+	_check(heard.has("Release") and not heard.has("Stagger"), "a release: %s" % [heard])
+
+	var hit: AudioStreamPlayer = _duel.get_node("Audio/Hit")
+	var levels: Array[Vector2] = []
+	for heavy: bool in [false, true, false]:
+		_fresh()
+		_swing(_a, heavy)
+		_duel.call("_resolve_hits")
+		levels.append(Vector2(hit.volume_db, hit.pitch_scale))
+	_check(levels[1].x > levels[0].x and levels[1].y < levels[0].y, "a heavy is louder and deeper")
+	_check(levels[2] == levels[0], "the weighing does not add up")
+	var bus: int = AudioServer.get_bus_index(hit.bus)
+	_check(bus > 0, "heard in the arena")
+
+	var t: Tuning = _a.tuning
+	var before: float = hit.volume_db
+	t.volume_hit *= 0.5
+	t.echo_amount *= 2.0
+	_fresh()
+	_swing(_a)
+	_duel.call("_resolve_hits")
+	_check(hit.volume_db < before - 5.0, "a level slider is heard at once")
+	var echo: AudioEffectReverb = AudioServer.get_bus_effect(bus, 0)
+	_check(is_equal_approx(echo.wet, t.echo_amount), "so is the echo")
+	t.volume_hit *= 2.0
+	t.echo_amount /= 2.0
+	for sound: Node in _duel.get_node("Audio").get_children():
+		var key: String = String(sound.name).trim_suffix("Yours").trim_suffix("Theirs")
+		if not String(sound.name).contains("_"):
+			_check(t.get("volume_" + key.to_snake_case()) != null, "%s has a slider" % sound.name)
 	_duel.disconnect("sound_played", record)
 
 
