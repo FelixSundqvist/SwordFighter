@@ -74,6 +74,7 @@ The user judges changes by playing, so get each one to them quickly.
 1. Build the smallest version that can be played, run `tools/check.sh`, and hand over the start command with a line or two on what to try.
    No screenshots, swing captures, balance runs, simulations or review yet, unless something looks broken or the user asks.
    Before describing how a new curve or formula behaves, print its values at a few points.
+   For something judged by taste, such as a sound, make about three clearly different variants to compare.
    Give run commands to use in the Terminal panel: a run started with `!` pastes the whole fight log into the chat.
 2. Adjust from what they say, the same quick way. Read the log of their run yourself, before starting Godot again (only the last five runs are kept):
    newest file in `~/Library/Application Support/Godot/app_userdata/Melee Duel Prototype/logs/`. Checks log to `build/check.log` instead.
