@@ -24,7 +24,8 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
   `godot --path . --script res://tools/screenshot.gd -- build/shot.png [frames] [panel]`
 - Start a chosen fight (also works after the screenshot arguments): `godot --path . -- --opponent=riposte --you=shield --them=sword --distance=2 --seed=7`
   Add `--tune=impact` to open the tuning menu on a category (the start of its title).
-- To check swing motion, hit, block or parry (step 3), capture one swing and look at it (opens a window; `light`, `heavy` or `leap`, then start options):
+- To check swing motion, hit, block or parry (step 3), capture one swing and look at it (opens a window; `light`, `heavy` or `leap`, then start options).
+  Add `game` after the kind to see what the player sees, with what their own body hides:
   `godot --path . --fixed-fps 120 --script res://tools/capture_swing.gd -- build/swing.png light --opponent=block_only`
 - To check combat numbers or AI (step 3), look for lopsided results with computer against computer (start options work; 200 duels by default). It does not judge feel:
   `godot --headless --path . --script res://tools/balance.gd -- [duels] --you=shield --them=sword`
@@ -68,6 +69,8 @@ tools/            check script, screenshot, swing capture and balance scripts, g
 The user judges changes by playing, so get each one to them quickly.
 1. Build the smallest version that can be played, run `tools/check.sh`, and hand over the start command with a line or two on what to try.
    No screenshots, swing captures, balance runs, simulations or review yet, unless something looks broken or the user asks.
+   Before describing how a new curve or formula behaves, print its values at a few points.
+   Give run commands to use in the Terminal panel: a run started with `!` pastes the whole fight log into the chat.
 2. Adjust from what they say, the same quick way. Read the log of their run yourself, before starting Godot again (only the last five runs are kept):
    newest file in `~/Library/Application Support/Godot/app_userdata/Melee Duel Prototype/logs/`. Checks log to `build/check.log` instead.
 3. When they want to keep it: add the missing tests, update DESIGN.md and DECISIONS.md, look at visual changes, then commit.

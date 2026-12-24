@@ -1,7 +1,8 @@
 extends SceneTree
 ## Saves one picture of a swing: frames around the moment it lands, is blocked or is parried.
 ## godot --path . --fixed-fps 120 --script res://tools/capture_swing.gd --
-##     <file.png> [light|heavy|leap] [start options]
+##     <file.png> [light|heavy|leap] [game] [start options]
+## "game" shows what the player sees, with what their own body hides; else high and to the side.
 ## Without options the opponent stands idle and in reach.
 
 ## Physics ticks from contact, denser where the blade is fastest.
@@ -9,11 +10,14 @@ extends SceneTree
 const OFFSETS: Array[int] = [-36, -24, -12, -6, -3, -2, -1, 0, 3, 8, 16, 30]
 const COLUMNS: int = 4
 const TILE: Vector2i = Vector2i(480, 400)
+const GAME_TILE: Vector2i = Vector2i(640, 360)
 ## Ticks before the press, so a blocking opponent has its guard up.
 const SETTLE: int = 30
 const TIMEOUT: int = 600
 ## Ticks between the jump and the attack that makes it a leap.
 const LEAP_PRESS: int = 12
+
+var _tile: Vector2i = TILE
 
 
 func _initialize() -> void:
@@ -25,9 +29,13 @@ func _run() -> void:
 	var args: Array = Array(OS.get_cmdline_user_args()).filter(
 		func(arg: String) -> bool: return not arg.begins_with("--")
 	)
+	var from_game: bool = args.has("game")
+	args.erase("game")
+	if from_game:
+		_tile = GAME_TILE
 	var kind: String = args[1] if args.size() > 1 else "light"
 	if args.is_empty() or kind not in ["light", "heavy", "leap"]:
-		_fail("usage: capture_swing.gd -- <file.png> [light|heavy|leap] [start options]")
+		_fail("usage: capture_swing.gd -- <file.png> [light|heavy|leap] [game] [start options]")
 		return
 	var duel: Node = (load("res://duel/duel.tscn") as PackedScene).instantiate()
 	# Defaults, set before the duel reads the start options so that those win.
@@ -41,7 +49,7 @@ func _run() -> void:
 	var camera: Camera3D = Camera3D.new()
 	camera.fov = 46.0
 	# Its own viewport: the window's size and whether it is covered do not change the picture.
-	var view: SubViewport = _viewport(TILE)
+	var view: SubViewport = _viewport(_tile)
 	view.add_child(camera)
 	var middle: Vector3 = (player.position + enemy.position) / 2.0 + Vector3.UP * 0.8
 	camera.look_at_from_position(middle + Vector3(2.6, 4.2, 1.4), middle)
@@ -65,6 +73,10 @@ func _run() -> void:
 		if tick < SETTLE or player.clock == clock:
 			continue
 		clock = player.clock
+		if from_game:
+			var seen: Camera3D = duel.get_node("Camera") as Camera3D
+			camera.global_transform = seen.global_transform
+			camera.fov = seen.fov
 		frames.append(_draw(view))
 		if contact < 0:
 			if player.attack.has_hit:
@@ -109,17 +121,17 @@ func _draw(view: SubViewport) -> Image:
 ## Lays the chosen frames out left to right, top to bottom, each marked with its time.
 func _sheet(frames: Array[Image], contact: int) -> Image:
 	var rows: int = ceili(OFFSETS.size() / float(COLUMNS))
-	var sheet: SubViewport = _viewport(TILE * Vector2i(COLUMNS, rows))
+	var sheet: SubViewport = _viewport(_tile * Vector2i(COLUMNS, rows))
 	for i: int in OFFSETS.size():
 		var offset: int = OFFSETS[i]
 		var tile: TextureRect = TextureRect.new()
 		# A swing that lands very early has no frame that far back.
 		tile.texture = ImageTexture.create_from_image(frames[maxi(0, contact + offset)])
-		tile.position = Vector2(TILE * Vector2i(i % COLUMNS, i / COLUMNS))
+		tile.position = Vector2(_tile * Vector2i(i % COLUMNS, i / COLUMNS))
 		sheet.add_child(tile)
 		var edge: ReferenceRect = ReferenceRect.new()
 		edge.editor_only = false
-		edge.size = Vector2(TILE)
+		edge.size = Vector2(_tile)
 		edge.border_color = Color.YELLOW if offset == 0 else Color.BLACK
 		edge.border_width = 10.0 if offset == 0 else 2.0
 		tile.add_child(edge)
