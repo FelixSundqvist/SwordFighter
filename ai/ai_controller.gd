@@ -21,6 +21,8 @@ enum Mode {
 var mode: Mode = Mode.NORMAL
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
+## Share of its recent blows that were parried.
+var parried_share: float = 0.0
 var _wait: float = 0.0
 ## Seconds on its feet before a practice mode puts it down again.
 var _gap: float = 0.0
@@ -43,6 +45,8 @@ var _foe_parried: bool = false
 var _chase: float = 0.0
 ## Seconds until it tries to dodge out of a parry; below 0 until it has decided.
 var _escape_in: float = -1.0
+var _was_parried: bool = false
+var _was_connected: bool = false
 
 
 func _init(seed_value: int) -> void:
@@ -60,6 +64,7 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 	if me.clock < delta * 2.0:
 		_chase = 0.0
 	_wait -= delta
+	_watch_parries(me)
 	if mode == Mode.IDLE or mode == Mode.BLOCK_ONLY or me.state == me.dead or foe.state == foe.dead:
 		return
 	if mode in [Mode.EXHAUSTED, Mode.GUARD_BROKEN, Mode.AVOIDANT]:
@@ -100,12 +105,30 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 		and rng.randf() < me.tuning.ai_attack_rate * delta
 	):
 		# A light press while a riposte is ready would counter after all, so only heavies then.
-		var heavy: bool = me.riposte_left > 0.0 or rng.randf() < me.tuning.ai_heavy_share
+		var t: Tuning = me.tuning
+		# Only the normal opponent adapts, so the practice modes stay the same every time.
+		var wary: float = 0.0
+		if mode == Mode.NORMAL:
+			wary = clampf(parried_share / maxf(0.01, t.ai_adapt_full), 0.0, 1.0)
+		var heavies: float = lerpf(t.ai_heavy_share, t.ai_adapt_heavy_share, wary)
+		var heavy: bool = me.riposte_left > 0.0 or rng.randf() < heavies
 		if mode == Mode.CHAIN or mode == Mode.HEAVY_ONLY:
 			heavy = mode == Mode.HEAVY_ONLY
 		me.press(&"heavy" if heavy else &"light")
-		if heavy and rng.randf() < me.tuning.ai_charge_share:
+		var held: float = lerpf(t.ai_charge_share, t.ai_adapt_charge_share, wary)
+		if heavy and rng.randf() < held:
 			_charge_for = rng.randf() * me.loadout.charge_max_time
+
+
+## Keeps a running share of its blows that were parried; hits and blocks count against it.
+func _watch_parries(me: Fighter) -> void:
+	var parried: bool = me.state == me.stagger and me.stagger.escapable
+	var connected: bool = me.state == me.attack and me.attack.has_hit
+	if (parried and not _was_parried) or (connected and not _was_connected):
+		var weight: float = 1.0 / maxf(1.0, me.tuning.ai_adapt_memory)
+		parried_share = lerpf(parried_share, 1.0 if parried else 0.0, weight)
+	_was_parried = parried
+	_was_connected = connected
 
 
 ## The modes that do one thing and nothing else.

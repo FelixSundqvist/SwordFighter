@@ -25,6 +25,7 @@ func _tests() -> void:
 	_test_ai_cannot_dodge()
 	await _test_after_a_parry()
 	_test_ai_escape()
+	_test_ai_adapts()
 	_test_punish()
 	_test_against_a_jump()
 	_test_ai_chain()
@@ -126,6 +127,21 @@ func _test_after_a_parry() -> void:
 			_check(swings >= 2, "the opponent presses on after the escape: %d swings" % swings)
 	t.ai_riposte_delay_share = share
 	t.ai_riposte_share = riposte_share
+
+
+func _test_ai_adapts() -> void:
+	var ai: AiController = AiController.new(8)
+	_be_parried(_b, _a)
+	ai.drive(_b, _a, STEP)
+	ai.drive(_b, _a, STEP)
+	var once: float = 1.0 / _b.tuning.ai_adapt_memory
+	_check(is_equal_approx(ai.parried_share, once), "a parry is counted once")
+	_fresh()
+	ai.drive(_b, _a, STEP)
+	_swing(_b)
+	_b.attack.has_hit = true
+	ai.drive(_b, _a, STEP)
+	_check(ai.parried_share < once, "a blow that was not parried counts against")
 
 
 func _test_ai_escape() -> void:

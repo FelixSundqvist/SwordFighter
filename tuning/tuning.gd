@@ -178,6 +178,14 @@ extends Resource
 @export var ai_heavy_share: float = 0.3
 ## Share of the opponent's heavy swings it holds back, for up to the longest charge.
 @export var ai_charge_share: float = 0.5
+## How many of its recent blows the opponent judges your parrying by.
+@export var ai_adapt_memory: float = 6.0
+## Share of those blows parried at which it has changed as far as it goes.
+@export var ai_adapt_full: float = 0.4
+## Share of heavy attacks it grows towards as you parry more.
+@export var ai_adapt_heavy_share: float = 0.7
+## Share of heavies it holds back, grown towards in the same way.
+@export var ai_adapt_charge_share: float = 0.85
 ## Share of the opponent's landed light swings it follows with a second.
 @export var ai_chain_share: float = 0.35
 ## Share of the opponent's parries it answers with a riposte.

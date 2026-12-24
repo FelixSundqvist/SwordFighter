@@ -136,7 +136,10 @@ func refresh(duel: Node) -> void:
 		lines.append("%s: %s %s | hp %.0f st %.0f regen x%.2f%s" % values)
 	var dying: String = "  NO DYING" if fighters[0].immortal else ""
 	lines.append(
-		"opponent: %s  seed %d%s" % [AiController.Mode.keys()[ai.mode], ai.rng.seed, dying]
+		(
+			"opponent: %s  seed %d  parried %.0f%%%s"
+			% [AiController.Mode.keys()[ai.mode], ai.rng.seed, ai.parried_share * 100.0, dying]
+		)
 	)
 	lines.append(
 		(
