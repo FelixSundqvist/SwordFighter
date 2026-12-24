@@ -1,13 +1,7 @@
 class_name Clash
 extends CPUParticles3D
-## Flash and sparks of a contact: white for a parry, orange for a block, purple for a release.
-
-const TINT: Color = Color(1.0, 0.97, 0.88)
-const BLOCK_TINT: Color = Color(1.0, 0.65, 0.25)
-## The colour family of the open states it ends.
-const RELEASE_TINT: Color = Color(0.85, 0.45, 1.0)
-## A heavy strike reaching full charge.
-const CHARGE_TINT: Color = Color(0.25, 0.45, 1.0)
+## Flash and sparks of a contact: white for a parry, orange for a block,
+## red-orange for a hit, purple for a release.
 
 var _left: float = 0.0
 var _time: float = 1.0
@@ -51,8 +45,17 @@ func burst(toward: Fighter, tint: Color, strength: float) -> void:
 	flare(toward.tuning, at, spray, tint, strength)
 
 
+## A burst drawn over everything: the attacker's own body stands between the camera and the hit.
+func hit(attacker: Fighter, tint: Color, strength: float, seconds: float) -> void:
+	burst(attacker, tint, strength)
+	_glow.no_depth_test = true
+	_time = maxf(0.01, seconds)
+	_left = _time
+
+
 func flare(t: Tuning, at: Vector3, spray: Vector3, tint: Color, strength: float) -> void:
 	position = at
+	_glow.no_depth_test = false
 	direction = spray
 	_glow.albedo_color = tint
 	_light.light_color = _glow.albedo_color

@@ -7,13 +7,14 @@ Remove an item when it is done; git keeps the history.
 - Keep tuning by playing:
   - Attack: the charged heavy, the step into a swing, the three-cut chain, the quick cut out of a dodge, punish damage.
   - Defence: block impact, escaping a stagger, the knockback when a fighter gets free.
+  - Hit effects: size by weight of blow, and whether cyan reads as a hit while it also means dodging.
   - Pace: stamina recovery that speeds up, the slower retreat.
 - Play the jump and leaping attack and adjust. If it stays, teach the opponent to leap.
 - On hold: play the parry exchange against the normal opponent and adjust: the lock, the escape dodge, held ripostes and the chase. Their values changed after the only playtest of it, so it needs a new one.
 - Test the gamepad controls; only keyboard has been available so far.
 
 ## Next (proposed, not yet agreed)
-- Combat feel, one step at a time: COMBAT_FEEL.md. The recoil, parry and final blow are in; next are contact effects for hits.
+- Combat feel, one step at a time: COMBAT_FEEL.md. The recoil, parry and final blow and contact effects are in; next is a thin stroke while the blade is fast.
 - Feints, to decide: are they still wanted? A cancelled swing is free now, and a charged heavy already hides its timing.
   If so, should a charge be cancellable? It is not today.
 
@@ -28,6 +29,7 @@ Remove an item when it is done; git keeps the history.
 ## Known problems
 - Watch: stamina is paid as the strike starts, so a swing cancelled early is free and feinting is cheap. If it gets spammed, try a small cost for cancelling.
 - A swing stays dangerous over its whole arc while active, also where the drawn blade has already passed.
+- Two hits landing together show only one burst.
 - A block covers the whole front half, wider than the drawn blade and shield.
 - Up close your own body hides most of the parry flash; the light on the ground and the sparks still show.
 - Sounds are disliked; CC0 sword recordings still to be chosen.

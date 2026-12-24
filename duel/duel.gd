@@ -82,6 +82,11 @@ func apply_options(args: PackedStringArray) -> PackedStringArray:
 					(player if option == "--you" else enemy).loadout = loadouts[value]
 				else:
 					accepted = ", ".join(loadouts.keys())
+			"--tune":
+				if panel.open(value):
+					_update_mouse()
+				else:
+					accepted = "the start of a category title, such as impact"
 			"--distance":
 				var metres: float = value.to_float()
 				if value.is_valid_float() and metres >= MIN_DISTANCE and metres <= MAX_DISTANCE:
@@ -170,7 +175,9 @@ func _charge_cue(fighter: Fighter, delta: float) -> void:
 		return
 	if attack.charge >= full and attack.charge - delta < full:
 		var blade: Node3D = fighter.get_node("SwordPivot/Wrist/Blade")
-		clash.flare(fighter.tuning, blade.global_position, Vector3.UP, Clash.CHARGE_TINT, 0.6)
+		clash.flare(
+			fighter.tuning, blade.global_position, Vector3.UP, fighter.tuning.charge_color, 0.6
+		)
 		_play("ChargeFull")
 
 
@@ -258,17 +265,26 @@ func _impact(attacker: Fighter, heavy: bool, result: StringName) -> void:
 	hit_stop_left = maxf(hit_stop_left, freeze)
 	if result == &"parried":
 		attacker.recoil.start(attacker, t.parry_recoil, t.heavy_recoil_time)
-		clash.burst(attacker, Clash.TINT, 1.0)
+		clash.burst(attacker, t.parry_color, 1.0)
 	elif result == &"blocked":
 		var jolt: float = t.heavy_recoil if big else t.block_recoil
 		target.recoil.start(target, jolt, t.recoil_time)
-		clash.burst(attacker, Clash.BLOCK_TINT, t.block_spark_scale)
+		clash.burst(attacker, t.block_color, t.block_spark_scale)
 	elif big or riposte or final:
 		target.recoil.start(target, t.heavy_recoil, t.heavy_recoil_time)
 	else:
 		target.recoil.start(target, t.recoil, t.recoil_time)
 	if released:
-		clash.burst(target, Clash.RELEASE_TINT, 1.0)
+		clash.burst(target, t.release_color, 1.0)
+	elif result == &"guard_break":
+		clash.burst(attacker, t.block_color, 1.0)
+	elif result == &"hit":
+		var size: float = t.heavy_hit_scale if big else t.light_hit_scale
+		var tint: Color = t.counter_color if riposte else t.hit_color
+		if riposte or charged or final:
+			size = 1.0
+		var seconds: float = t.final_flash_time if final else t.flash_time
+		clash.hit(attacker, tint, size, seconds)
 	if riposte or charged:
 		camera.shake(t.riposte_shake, t.shake_time)
 	elif result == &"parried":

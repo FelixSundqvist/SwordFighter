@@ -31,7 +31,7 @@ Freeze, with a light blow as 1. Starting points to adjust by playing; the values
 From kendo: short, sharp, restrained. A thin brush-like stroke for the cut, dust from the front foot, stillness after the blow.
 
 ## What to try, in order
-1. Contact (blocks done, hits next): a small light and a few sparks for hits and blocks, larger for rarer blows, different from the parry.
+1. Contact (done): a small light and a few sparks for hits and blocks, larger for rarer blows, different from the parry.
 2. Cut: a thin stroke while the blade is fast.
 3. Weight: dust from a leap or a heavy step, and a longer held end pose after big blows.
 4. Sound: layers of swing, contact and low thump, graded the same way, with slight pitch changes so repeats differ. Needs recordings we have a licence for.

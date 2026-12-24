@@ -73,6 +73,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A blade that meets a guard bounces back, further on a parry.
 - Sound: a swoosh per swing, and distinct sounds for a hit, block, parry and guard break.
 - A landed, blocked or parried blow freezes both fighters briefly (hit-stop).
+- A hit that lands bursts in flash and sparks of its own colour, seen through the body in front of it. Heavier blows burst bigger; a counter (gold), a full charge and the final blow are biggest, and the final one lingers. A guard break bursts like a block, at full size.
 - A block is felt, but less than a parry: a freeze, a small shake, the guard jolted back, and a small orange flash with sparks.
 - Heavy strikes and guard breaks freeze longer and shake the camera.
 - A parry has its own longer freeze and a small shake. The blades flash and spark where they meet, and the attacker is thrown off balance further than by any hit (only drawn).
@@ -95,7 +96,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 
 ## Debug tools (debug builds only)
 Until there are real animations, each fighter shows its state as a floating word, and what a blow did pops up over the one it reached. The body takes the colour of the state, in every build: yellow to red for an attack, white, grey and cyan for protected, purple and pink for open, gold for a counter.
-Keys 1 overlay, 2 hitboxes, 3 tuning sliders (in categories that open on click; a message confirms saving), 4 opponent mode (normal, idle, attack only, block only, riposte: never attacks first, parries and counters, exhausted and guard broken: held that way until hit, chain, heavy only, avoidant: keeps away and dodges), 5 your loadout, 6 opponent loadout, P pause, I step, O slow motion. State changes, hits and the opponent mode (each round and when changed) are printed to the output log, in every build.
+Keys 1 overlay, 2 hitboxes, 3 tuning sliders and colour pickers (in categories that open on click, or from a start option; a message confirms saving), 4 opponent mode (normal, idle, attack only, block only, riposte: never attacks first, parries and counters, exhausted and guard broken: held that way until hit, chain, heavy only, avoidant: keeps away and dodges), 5 your loadout, 6 opponent loadout, P pause, I step, O slow motion. State changes, hits and the opponent mode (each round and when changed) are printed to the output log, in every build.
 
 ## Proposed, not decided
 - Start as 1v1.

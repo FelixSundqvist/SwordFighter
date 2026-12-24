@@ -40,6 +40,15 @@ extends Resource
 @export var block_arc_degrees: float = 180.0
 
 @export_group("Impact and feel")
+## Colours of the contact effects, one per outcome so they can be told apart.
+@export var hit_color: Color = Color(1.0, 0.38, 0.06)
+@export var counter_color: Color = Color(1.0, 0.8, 0.2)
+@export var block_color: Color = Color(1.0, 0.65, 0.25)
+@export var parry_color: Color = Color(1.0, 0.97, 0.88)
+## The colour family of the open states a release ends.
+@export var release_color: Color = Color(0.85, 0.45, 1.0)
+## A heavy strike reaching full charge.
+@export var charge_color: Color = Color(0.25, 0.45, 1.0)
 ## Both fighters freeze this long when a blow lands, is blocked or is parried.
 @export var hit_stop: float = 0.03
 ## A heavy strike or guard break freezes longer and shakes the camera (strength in metres).
@@ -72,6 +81,11 @@ extends Resource
 @export var flash_time: float = 0.12
 @export var spark_speed: float = 7.0
 @export var spark_time: float = 0.4
+## Hit flash size as a share of a parry's. Counter, full charge and final blow are 1.
+@export var light_hit_scale: float = 0.7
+@export var heavy_hit_scale: float = 0.85
+## The final blow's flash lingers.
+@export var final_flash_time: float = 0.35
 ## The loser of a round is thrown this far and high (metres), landing after this many seconds.
 @export var thrown_distance: float = 3.0
 @export var thrown_height: float = 0.7

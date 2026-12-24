@@ -17,6 +17,7 @@ func _tests() -> void:
 	_test_recoil()
 	_test_poses()
 	_test_parry_impact()
+	_test_hit_effects()
 	_test_final_blow()
 	_test_riposte_cue()
 	_test_tuning_panel()
@@ -153,6 +154,32 @@ func _test_recoil() -> void:
 	_check((_duel.get_node("Clash") as Clash).emitting, "a block sparks")
 
 
+func _test_hit_effects() -> void:
+	var t: Tuning = _a.tuning
+	var clash: Clash = _duel.get_node("Clash")
+	var glow: StandardMaterial3D = clash.get("_glow")
+	_fresh()
+	_swing(_a)
+	_duel.call("_resolve_hits")
+	_check(glow.albedo_color == t.hit_color, "a hit bursts in its colour")
+	_check(glow.no_depth_test, "a hit shows through the body in front of it")
+
+	_fresh()
+	_b.block_held = true
+	_tick(STEP)
+	_b.block.can_parry = false
+	_swing(_a)
+	_b.stamina = 1.0
+	_duel.call("_resolve_hits")
+	_check(glow.albedo_color == t.block_color, "a guard break bursts in the block colour")
+	_check(not glow.no_depth_test, "a guard's effect stays behind the bodies")
+
+	_check((_duel.call("apply_options", ["--tune=impact"]) as PackedStringArray).is_empty(), "tune")
+	var panel: TuningPanel = _duel.get_node("TuningPanel")
+	_check(panel.visible, "a start option opens the menu")
+	panel.visible = false
+
+
 func _test_parry_impact() -> void:
 	var t: Tuning = _a.tuning
 	var clash: Clash = _duel.get_node("Clash")
@@ -236,6 +263,9 @@ func _test_tuning_panel() -> void:
 	root.add_child(panel)
 	panel.build([scratch] as Array[Resource])
 	var status: Label = panel.get("_status")
+	var picker: ColorPickerButton = panel.find_children("*", "ColorPickerButton", true, false)[0]
+	picker.color_changed.emit(Color.GREEN)
+	_check(scratch.hit_color == Color.GREEN, "a colour picker changes its value")
 
 	var sliders: Array[Node] = panel.find_children("*", "HSlider", true, false)
 	var hidden: int = 0
@@ -250,6 +280,8 @@ func _test_tuning_panel() -> void:
 		),
 		"no empty engine category"
 	)
+
+	_check(not panel.open("nothing"), "an unknown category is refused")
 
 	var toggle: Button
 	var save: Button
