@@ -27,6 +27,7 @@ var spawn: Vector3 = SPAWN
 
 ## One each, so two landings do not take each other's dust.
 var _dust: Dictionary[Fighter, Dust] = {}
+var _marks: int = 0
 
 @onready var player: Fighter = $Player
 @onready var enemy: Fighter = $Enemy
@@ -388,6 +389,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		step_once = paused
 	elif event.is_action_pressed("debug_slowmo"):
 		Engine.time_scale = 0.25 if Engine.time_scale == 1.0 else 1.0
+	elif event.is_action_pressed("debug_mark"):
+		_mark()
+
+
+## A line in the log to find the moment by, when something feels wrong mid-fight.
+func _mark() -> void:
+	_marks += 1
+	print("[%.2f] MARK %d" % [player.clock, _marks])
+	player.show_event("MARK %d" % _marks, Color.WHITE)
 
 
 func _update_mouse() -> void:

@@ -19,6 +19,7 @@ func _tests() -> void:
 	_test_parry_impact()
 	_test_hit_effects()
 	_test_dust()
+	_test_mark()
 	_test_final_blow()
 	_test_riposte_cue()
 	_test_tuning_panel()
@@ -180,6 +181,15 @@ func _test_hit_effects() -> void:
 	var panel: TuningPanel = _duel.get_node("TuningPanel")
 	_check(panel.visible, "a start option opens the menu")
 	panel.visible = false
+
+
+func _test_mark() -> void:
+	_fresh()
+	var press: InputEventAction = InputEventAction.new()
+	press.action = "debug_mark"
+	press.pressed = true
+	_duel.call("_unhandled_input", press)
+	_check(_duel.get("_marks") == 1, "the mark key marks")
 
 
 ## Heavy steps and leap landings raise dust; a heavy that does not step and a light do not.

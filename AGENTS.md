@@ -73,6 +73,7 @@ The user judges changes by playing, so get each one to them quickly.
    Give run commands to use in the Terminal panel: a run started with `!` pastes the whole fight log into the chat.
 2. Adjust from what they say, the same quick way. Read the log of their run yourself, before starting Godot again (only the last five runs are kept):
    newest file in `~/Library/Application Support/Godot/app_userdata/Melee Duel Prototype/logs/`. Checks log to `build/check.log` instead.
+   `MARK n` lines are moments they flagged with M: ask about those, with what happened just before.
 3. When they want to keep it: add the missing tests, update DESIGN.md and DECISIONS.md, look at visual changes, then commit.
    Reread all of PLAN.md and COMBAT_FEEL.md against the change, not only the finished item: fix lines it makes outdated,
    and add what still needs playing to the tuning list.
