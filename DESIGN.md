@@ -130,6 +130,7 @@ Keys 1 overlay, 2 hitboxes, 3 tuning sliders and colour pickers (in categories t
 - (not built) Testing tools and practice modes, start options included, are left out of the released game; only modes we choose to keep are in it.
 
 ## Proposed, not decided
+- Each weapon style has its own way of making space: sword only by dodging, mostly backwards; sword and shield by blocking, mostly while moving forwards; the claymore by shoving the other away.
 - Start as 1v1.
 
 ## Open
