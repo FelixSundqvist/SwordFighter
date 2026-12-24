@@ -52,6 +52,10 @@ extends Resource
 @export var parry_color: Color = Color(1.0, 0.97, 0.88)
 ## The colour family of the open states a release ends.
 @export var release_color: Color = Color(0.85, 0.45, 1.0)
+## Colour of the light on a blade as a heavy strike starts to charge.
+@export var charge_glow_from: Color = Color(0.35, 0.75, 1.0)
+## Colour that light turns to as the charge grows.
+@export var charge_glow_to: Color = Color(0.1, 0.2, 1.0)
 ## A heavy strike reaching full charge.
 @export var charge_color: Color = Color(0.25, 0.45, 1.0)
 ## Both fighters freeze this long when a blow lands, is blocked or is parried.

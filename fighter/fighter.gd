@@ -6,8 +6,6 @@ const RADIUS: float = 0.4
 ## Presses that combine: a jump with any of the others is one leap.
 const LEAP_PRESSES: Array[StringName] = [&"jump", &"light", &"heavy", &"leap"]
 const RIPOSTE_GLOW: Material = preload("res://fighter/riposte_glow.tres")
-const CHARGE_FROM: Color = Color(0.35, 0.75, 1.0)
-const CHARGE_TO: Color = Color(0.1, 0.2, 1.0)
 
 @export var tuning: Tuning
 @export var loadout: Loadout
@@ -510,7 +508,7 @@ func _pose_charge(thick: float) -> void:
 	_charge_light.visible = shown > 0.0
 	if shown <= 0.0:
 		return
-	var tint: Color = CHARGE_FROM.lerp(CHARGE_TO, shown)
+	var tint: Color = tuning.charge_glow_from.lerp(tuning.charge_glow_to, shown)
 	# Counted in charge, not clock time, so it flickers at the same rate at any speed.
 	if attack.power() >= 1.0 and fmod(attack.charge, 0.16) < 0.08:
 		tint = Color.WHITE
