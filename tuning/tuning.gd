@@ -62,6 +62,20 @@ extends Resource
 @export var hit_stop: float = 0.03
 ## A heavy strike or guard break freezes longer and shakes the camera (strength in metres).
 @export var heavy_hit_stop: float = 0.08
+## Seconds both freeze when a heavy strike lands on the body. A step below a parry.
+@export var heavy_landed_hit_stop: float = 0.1
+## Degrees a heavy strike that lands knocks the body off balance. Only drawn.
+@export var heavy_landed_recoil: float = 34.0
+## Size of the ring when a blow releases someone, with a parry's ring as 1.
+@export var release_ring_scale: float = 1.4
+## Size of the sparks off the back of someone released.
+@export var release_spray_scale: float = 1.3
+## Degrees an exhausted fighter bends over. Only drawn.
+@export var exhausted_lean: float = 40.0
+## How much of its height an exhausted fighter sinks with each breath. Only drawn.
+@export var exhausted_breath: float = 0.12
+## Breaths a second while exhausted.
+@export var exhausted_breath_rate: float = 1.8
 ## A hit that takes someone out of a long stagger or exhaustion knocks them this far (metres).
 @export var knockback_distance: float = 2.2
 ## A block of a light blow: felt, but less than a parry.

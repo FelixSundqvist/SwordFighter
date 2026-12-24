@@ -12,6 +12,7 @@ Remove an item when it is done; git keeps the history.
   - Dodge and jump per weapon: the shield's shorter dodge, and whether the jumps should differ.
   - Pace: stamina recovery that speeds up, the slower retreat.
 - Play the jump and leaping attack and adjust (the flatter arc and the faster sword-only leap). If it stays, teach the opponent to leap.
+- Contact effects: can a hit, block and parry be told apart without the words? Are the heavy ring and the release too much in a real fight, and does the ring still read as a parry?
 - Adapting opponent: does it feel like it gets wise to you, or like it suddenly becomes another fighter? If a good parrier still dominates, try a small cost for a block that missed the parry.
 - Parry exchange: keep judging the escape and the held counter against the normal opponent (so far played mostly against the counter practice mode), and whether blocking a held counter is possible in practice.
 - Test the gamepad controls; only keyboard has been available so far.
@@ -33,6 +34,8 @@ Remove an item when it is done; git keeps the history.
 - Watch: stamina is paid as the strike starts, so a swing cancelled early is free and feinting is cheap. If it gets spammed, try a small cost for cancelling.
 - A swing stays dangerous over its whole arc while active, also where the drawn blade has already passed.
 - Two hits landing together show only one burst.
+- A block or guard break puff is behind your own body when you attack; only its flash and light show.
+- The sparks off the back of a released fighter are hard to tell from the ring.
 - Hit, block and parry cannot be told apart by colour alone. Try shape or sound.
 - A block covers the whole front half, wider than the drawn blade and shield.
 - Up close your own body hides most of the parry flash; the light on the ground and the sparks still show.

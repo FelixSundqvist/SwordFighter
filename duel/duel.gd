@@ -27,6 +27,8 @@ var spawn: Vector3 = SPAWN
 
 ## One each, so two landings do not take each other's dust.
 var _dust: Dictionary[Fighter, Dust] = {}
+## Sparks off the back of someone released, at the same moment as the ring.
+var _back: Clash = Clash.new()
 var _marks: int = 0
 var _note: MarkNote = MarkNote.new()
 ## The fight holds still while a note is typed, then goes on as it was.
@@ -44,6 +46,7 @@ func _ready() -> void:
 	for fighter: Fighter in [player, enemy]:
 		_dust[fighter] = Dust.new()
 		add_child(_dust[fighter])
+	add_child(_back)
 	add_child(_note)
 	_note.closed.connect(func() -> void: paused = _paused_before_note)
 	player.opponent = enemy
@@ -180,7 +183,7 @@ func _swoosh(fighter: Fighter, delta: float) -> void:
 		_play("RiposteSwing" if fighter.attack.riposte else "Swing", fighter.loadout)
 
 
-## Dust as weight comes down: a landing, a heavy step, the loser hitting the floor.
+## Dust as weight comes down: a landing, a heavy step, giving out, the loser hitting the floor.
 func _raise_dust(fighter: Fighter, delta: float) -> void:
 	var t: Tuning = fighter.tuning
 	var attack: AttackState = fighter.attack
@@ -198,10 +201,22 @@ func _raise_dust(fighter: Fighter, delta: float) -> void:
 		and _passed(fighter.jump.time, fighter.loadout.jump_time, delta)
 	):
 		strength = t.small_dust_scale
+	elif fighter.state == fighter.exhausted and _passed(fighter.exhausted.time, delta * 0.5, delta):
+		strength = 1.0
 	elif fighter.state == fighter.dead and _passed(fighter.dead.time, t.thrown_time, delta):
 		strength = 1.0
 	if strength > 0.0:
 		_dust[fighter].puff(t, at, strength)
+
+
+## A release is felt on the one released: they flash, spray sparks behind and skid up dust.
+func _on_the_body(target: Fighter, seconds: float) -> void:
+	var t: Tuning = target.tuning
+	var away: Vector3 = (target.position - target.opponent.position).normalized()
+	var back: Vector3 = target.position + away * 0.4 + Vector3.UP * 1.2
+	target.flash_left = seconds
+	_back.through(t, back, away + Vector3.UP * 0.4, t.release_color, t.release_spray_scale)
+	_dust[target].puff(t, target.position, 1.0)
 
 
 ## True on the one step that takes `time` to `mark`.
@@ -304,7 +319,10 @@ func _impact(attacker: Fighter, heavy: bool, result: StringName) -> void:
 	var light_block: bool = result == &"blocked" and not big
 	var released: bool = attacker.attack.released
 	big = big or punished or released
+	var heavy_landed: bool = heavy and result == &"hit"
 	var freeze: float = t.heavy_hit_stop if big else t.hit_stop
+	if heavy_landed:
+		freeze = t.heavy_landed_hit_stop
 	if light_block:
 		freeze = t.block_hit_stop
 	elif punished or released:
@@ -322,26 +340,31 @@ func _impact(attacker: Fighter, heavy: bool, result: StringName) -> void:
 	hit_stop_left = maxf(hit_stop_left, freeze)
 	if result == &"parried":
 		attacker.recoil.start(attacker, t.parry_recoil, t.heavy_recoil_time)
-		clash.burst(attacker, t.parry_color, 1.0)
+		clash.burst(attacker, t.parry_color, 1.0, Clash.Shape.RING)
 	elif result == &"blocked":
 		var jolt: float = t.heavy_recoil if big else t.block_recoil
 		target.recoil.start(target, jolt, t.recoil_time)
-		clash.burst(attacker, t.block_color, t.block_spark_scale)
+		clash.burst(attacker, t.block_color, t.block_spark_scale, Clash.Shape.PUFF)
 	elif big or riposte or final:
-		target.recoil.start(target, t.heavy_recoil, t.heavy_recoil_time)
+		var knock: float = t.heavy_landed_recoil if heavy_landed else t.heavy_recoil
+		target.recoil.start(target, knock, t.heavy_recoil_time)
 	else:
 		target.recoil.start(target, t.recoil, t.recoil_time)
 	if released:
-		clash.burst(target, t.release_color, 1.0)
+		var linger: float = t.final_flash_time if final else t.flash_time
+		clash.hit(attacker, t.release_color, t.release_ring_scale, linger, Clash.Shape.RING)
+		_on_the_body(target, freeze)
 	elif result == &"guard_break":
-		clash.burst(attacker, t.block_color, 1.0)
+		clash.burst(attacker, t.block_color, 1.0, Clash.Shape.PUFF)
 	elif result == &"hit":
 		var size: float = t.heavy_hit_scale if big else t.light_hit_scale
 		var tint: Color = t.counter_color if riposte else t.hit_color
 		if riposte or charged or final:
 			size = 1.0
 		var seconds: float = t.final_flash_time if final else t.flash_time
-		clash.hit(attacker, tint, size, seconds)
+		# A heavy strike opens a ring like a parry's, smaller and in the hit's colour.
+		var shape: Clash.Shape = Clash.Shape.RING if heavy else Clash.Shape.SPRAY
+		clash.hit(attacker, tint, size, seconds, shape)
 	if riposte or charged:
 		camera.shake(t.riposte_shake, t.shake_time)
 	elif result == &"parried":

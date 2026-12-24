@@ -109,7 +109,7 @@ func _test_heavy_impact() -> void:
 		camera._process(1.0)
 		_swing(_a, heavy)
 		_duel.call("_resolve_hits")
-		var freeze: float = _a.tuning.heavy_hit_stop if heavy else _a.tuning.hit_stop
+		var freeze: float = _a.tuning.heavy_landed_hit_stop if heavy else _a.tuning.hit_stop
 		_check(_duel.get("hit_stop_left") == freeze, "heavy %s freezes for %.2f" % [heavy, freeze])
 		camera._process(STEP)
 		var moved: bool = camera.h_offset != 0.0 or camera.v_offset != 0.0
@@ -135,7 +135,7 @@ func _test_heavy_impact() -> void:
 	_swing(_b)
 	_duel.call("_resolve_hits")
 	_check(_a.health < _a.tuning.max_health and _b.health < _b.tuning.max_health, "both land")
-	_check(_duel.get("hit_stop_left") == _a.tuning.heavy_hit_stop, "the longer freeze wins")
+	_check(_duel.get("hit_stop_left") == _a.tuning.heavy_landed_hit_stop, "the longer freeze wins")
 
 
 func _test_recoil() -> void:
@@ -145,7 +145,7 @@ func _test_recoil() -> void:
 		_swing(_a, heavy)
 		var stood: Vector3 = _b.position
 		_duel.call("_resolve_hits")
-		var expected: float = t.heavy_recoil if heavy else t.recoil
+		var expected: float = t.heavy_landed_recoil if heavy else t.recoil
 		_check(_b.recoil.left(_b.clock) == expected, "heavy %s tips the target" % heavy)
 		_check(_a.recoil.left(_a.clock) == 0.0, "the one who lands a blow stays steady")
 		_tick((t.heavy_recoil_time if heavy else t.recoil_time) + STEP)
@@ -176,6 +176,19 @@ func _test_hit_effects() -> void:
 	_duel.call("_resolve_hits")
 	_check(glow.albedo_color == t.hit_color, "a hit bursts in its colour")
 	_check(glow.no_depth_test, "a hit shows through the body in front of it")
+	_check(clash.flatness == 0.0, "a hit sprays")
+
+	_fresh()
+	_swing(_a, true)
+	_duel.call("_resolve_hits")
+	_check(clash.flatness == 1.0 and glow.albedo_color == t.hit_color, "a heavy hit opens a ring")
+
+	_fresh()
+	_swing(_a)
+	_guard(_b)
+	_tick(STEP)
+	_duel.call("_resolve_hits")
+	_check(clash.flatness == 1.0 and clash.gravity == Vector3.ZERO, "a parry opens a ring")
 
 	_fresh()
 	_b.block_held = true
@@ -186,6 +199,12 @@ func _test_hit_effects() -> void:
 	_duel.call("_resolve_hits")
 	_check(glow.albedo_color == t.block_color, "a guard break bursts in the block colour")
 	_check(not glow.no_depth_test, "a guard's effect stays behind the bodies")
+	_check(clash.flatness > 0.0 and clash.flatness < 1.0, "a guard break puffs")
+
+	_fresh()
+	_swing(_a)
+	_duel.call("_resolve_hits")
+	_check(clash.flatness == 0.0 and clash.spread < 90.0, "a ring or puff does not stick")
 
 	_check((_duel.call("apply_options", ["--tune=impact"]) as PackedStringArray).is_empty(), "tune")
 	var panel: TuningPanel = _duel.get_node("TuningPanel")
@@ -267,6 +286,46 @@ func _test_dust() -> void:
 		_duel.call("_raise_dust", _a, STEP)
 		var expected: bool = (case[0] and case[1]) or case[2]
 		_check(dust.emitting == expected, "dust for heavy, stepped, leap %s" % [case])
+
+	_fresh()
+	_a.spend(_a.stamina)
+	_a.change(_a.idle)
+	dust.emitting = false
+	_tick(STEP)
+	_duel.call("_raise_dust", _a, STEP)
+	_check(dust.emitting, "dust as a fighter gives out")
+	dust.emitting = false
+	_tick(STEP)
+	_duel.call("_raise_dust", _a, STEP)
+	_check(not dust.emitting, "only once")
+	# As the practice mode holds it.
+	_a.exhaustion = _a.tuning.exhausted_time
+	_tick(STEP)
+	_duel.call("_raise_dust", _a, STEP)
+	_check(not dust.emitting, "nor again when the time is held")
+
+	var body: Node3D = _a.get("_body")
+	_a.call("_pose", 1.0)
+	var upright: float = body.scale.y
+	_tick(0.5 / _a.tuning.exhausted_breath_rate)
+	_a.call("_pose", 1.0)
+	_check(body.scale.y < upright - _a.tuning.exhausted_breath * 0.5, "it heaves")
+
+	_fresh()
+	_b.spend(_b.stamina)
+	_b.change(_b.idle)
+	_swing(_a)
+	_duel.call("_resolve_hits")
+	var clash: Clash = _duel.get_node("Clash")
+	var glow: StandardMaterial3D = clash.get("_glow")
+	_check(clash.flatness == 1.0 and glow.no_depth_test, "a release opens a ring over the bodies")
+	_check((_duel.get("_back") as Clash).emitting, "sparks off the back")
+	_check((_duel.get("_dust") as Dictionary)[_b].emitting, "dust under the released")
+	var skin: StandardMaterial3D = _b.get("_material")
+	_b.call("_pose", STEP)
+	_check(skin.emission_enabled, "the released flashes")
+	_b.call("_pose", 1.0)
+	_check(not skin.emission_enabled, "the flash passes")
 
 
 func _test_parry_impact() -> void:

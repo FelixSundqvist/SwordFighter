@@ -28,6 +28,8 @@ var dodge_ready_at: float = 0.0
 var quick_until: float = -1.0
 ## Time left to turn a parry into a riposte.
 var riposte_left: float = 0.0
+## Seconds the body still shows white from a blow. Only drawn.
+var flash_left: float = 0.0
 ## Seconds of exhaustion still to serve. A clean hit ends it.
 var exhaustion: float = 0.0
 var block_released_at: float = -100.0
@@ -445,7 +447,10 @@ func _pose(delta: float) -> void:
 			angle -= 35.0 * drawn - (shiver if attack.power() >= 1.0 else 0.0)
 			lean += 8.0 * drawn
 	elif state == exhausted:
-		lean = -25.0
+		# Bent over and heaving until the breath is back.
+		lean = -tuning.exhausted_lean
+		var breath: float = 0.5 - 0.5 * cos(TAU * tuning.exhausted_breath_rate * exhausted.time)
+		squash = 1.0 - tuning.exhausted_breath * breath
 	elif state == stagger and bounce > 0.0:
 		# Parried: the sword stays knocked away.
 		angle = -bounce
@@ -464,6 +469,9 @@ func _pose(delta: float) -> void:
 	_pose_charge(thick)
 	# Nearly the full colour: the word above says who does what.
 	_material.albedo_color = color.lerp(StateLook.COLORS.get(StateLook.word(self), color), 0.85)
+	flash_left = maxf(0.0, flash_left - delta)
+	_material.emission_enabled = flash_left > 0.0
+	_material.emission = Color.WHITE
 	_shield.visible = loadout.has_shield
 	# Negative yaw is the right-hand side when facing -Z.
 	# Without a shield the blade is the guard: hands low on the right, blade up across the body.

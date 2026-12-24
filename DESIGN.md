@@ -77,13 +77,14 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - (not built) Contact sounds have weight, grow with the importance of the blow, and differ by weapon and shield.
 - A landed, blocked or parried blow freezes both fighters briefly (hit-stop).
 - A hit that lands bursts in flash and sparks of its own colour, seen through the body in front of it. Heavier blows burst bigger; a counter (gold), a full charge and the final blow are biggest, and the final one lingers. A guard break bursts like a block, at full size.
-- Dust rises off the floor where weight comes down: most on a leap landing and the loser's fall, less on a jump landing and a heavy step. A light swing raises none.
+- The shape of the sparks tells the outcome too: a hit sprays onward, a block or guard break stays a short puff at the guard, and a parry or a heavy strike that lands opens a ring facing the camera.
+- Dust rises off the floor where weight comes down: most on a leap landing and the loser's fall, less on a jump landing and a heavy step. It also rises as a fighter gives out. A light swing raises none.
 - A block is felt, but less than a parry: a freeze, a small shake, the guard jolted back, and a small orange flash with sparks.
-- Heavy strikes and guard breaks freeze longer and shake the camera.
+- Heavy strikes and guard breaks freeze longer and shake the camera. A heavy strike that lands freezes and knocks off balance a step below a parry.
 - A parry has its own longer freeze and a small shake. The blades flash and spark where they meet, and the attacker is thrown off balance further than by any hit (only drawn).
 - The blow that ends a round freezes longest. The winner holds still while the loser gathers speed, flies back and lands on the ground, in one motion.
 - A struck fighter is visibly knocked off balance, further by heavy strikes, counters and guard breaks. Only drawn: it never changes distance.
-- A hit that takes a fighter out of exhaustion, a parry or a guard break does knock them back, with a purple burst and a longer freeze.
+- A hit that takes a fighter out of exhaustion, a parry or a guard break does knock them back, with a purple burst and a longer freeze. The burst is a large ring seen through the bodies, and the one released flashes white, sprays sparks off the back and raises dust.
 - What is drawn matches the rules: the blade reaches as far as a hit does, a guard lies across the body, a helpless fighter lets the sword drop, and the shield moves and falls with the body.
 
 ## Stamina, starting rules (implemented, to be tuned by playing)
@@ -92,6 +93,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A missed or blocked attack has a longer recovery (the opening).
 - Blocking a light hit costs less than attacking. A parry costs nothing and staggers the attacker.
 - Stamina returns after a short delay while idle, staggered or exhausted, slowly at first and then faster, so backing off properly pays. Spending starts the curve again. Blocking while still is free; moving while blocking drains it very slightly, and running out this way exhausts.
+- An exhausted fighter is bent over with the sword tip down, and heaves with each breath until it is over.
 - Running out of stamina: the current action finishes, then nothing works for a moment. A clean hit ends it, so it is punished only once, and stamina starts to return at once.
 - A block that loses its last stamina breaks instead (stagger, no extra exhaustion).
 - A blocked attack costs the attacker the same stamina again, unless it breaks the guard.

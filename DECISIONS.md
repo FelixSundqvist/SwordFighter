@@ -116,3 +116,6 @@ Format: decision, then reason and rejected options where they were given.
 - **Testing tools and practice modes do not ship.** They are for developing and tuning; the released game has only the modes we choose to keep.
 - **The opponent holds more heavies the more you parry it,** because good timing gave the parrier the upper hand every time. Held heavies vary the moment of the hit and leave a good parry as strong as before. Not chosen: a smaller counter. A cost for a mistimed parry is kept in reserve; cancelled swings fool little, as they stop before the parry press.
 - **AI-generated assets are allowed as placeholders,** replaces "no AI-generated assets". 3D models are needed soon for prototyping. Folder, file prefix and a log keep them findable; none ship. Rejected for now: a separate tracking tool.
+- **The sparks' shape tells the outcome,** so it does not rest on colour alone.
+- **Heavy hits and releases borrow the parry's ring,** because the parry was the effect that felt best in play. A step smaller and in their own colours, so a parry stays the strongest. The cost: a ring no longer means only a parry.
+- **A release is shown on the body as well as between the fighters,** since the knockback carries the released one away from the burst. Exhaustion got a collapse and panting for the same reason: a state should be seen, not only read.
