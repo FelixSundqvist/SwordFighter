@@ -49,7 +49,7 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 ```
 fighter/          fighter scene, movement, attacks, stamina, health
   states/         one script per fighter state
-  loadouts/       sword_only.tres, sword_shield.tres
+  loadouts/       one .tres per weapon
 input/            player control
 ai/               computer opponent
 duel/             round rules, first to 2 wins
@@ -59,7 +59,7 @@ camera/           third-person camera
 ui/               health and stamina bars, menus
 tuning/           shared game values, live slider panel
 assets/           third-party, one folder per pack with its license; ai/ for AI placeholders
-tests/            combat, opponent (AI) and presentation suites, frame rate comparison
+tests/            headless test suites, frame rate comparison
 tools/            check script, screenshot, swing capture and balance scripts, git hooks
 ```
 
