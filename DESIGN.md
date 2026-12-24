@@ -24,7 +24,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
   - Sword and shield: the balanced one. Slower movement and attacks, a shorter and slower dodge, less chip damage, a more forgiving parry.
   - Dodge and jump numbers belong to the loadout, so each weapon can move differently.
   - Sword only is the glass cannon: it also hits harder than sword and shield. (not built)
-  - Claymore: high strength, middling defence, lower speed, more reach and a wider swing. (not built)
+  - Claymore: high strength, middling defence, lower speed, more reach and a wider swing. It is drawn with a thicker, longer blade and a wider swing, and its light chain has two cuts.
 
 ## Combat, first prototype
 - Attacks: light and heavy only, no directional aiming.
@@ -35,7 +35,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
   - A blade that heats and swells, a ring and sparks at full, the state word and a bar for your own show how far it is.
   - The opponent charges too, and tries to dodge a full charge it would otherwise block.
   - The more of its recent blows you parry, the more often the normal opponent swings heavy and holds it back, so the moment cannot be counted from the start of the swing.
-- Chain: a light press during a light swing or riposte that gets through (hit or guard break) follows with a quicker cut, alternating sides. Three swings at most; a miss or a block cannot chain. The later swings are quicker than a normal light attack on purpose. After a hit, there is only a tiny moment to dodge or raise a fresh block before the next cut; a guard already held comes up by itself.
+- Chain: a light press during a light swing or riposte that gets through (hit or guard break) follows with a quicker cut, alternating sides. Three swings at most, two with the claymore; a miss or a block cannot chain. The later swings are quicker than a normal light attack on purpose. After a hit, there is only a tiny moment to dodge or raise a fresh block before the next cut; a guard already held comes up by itself.
 - Quick cut: a light press at the end of a dodge, or just after it, has a shorter wind-up, to meet an opponent that steps in. Not after the dodge out of a parry.
 - Punish: a hit on someone recovering from a swing or exhausted does more damage and lands harder. A leap against an open target has its own bigger damage instead.
 - Jump: costs stamina, dodges nothing and cannot be steered. You cannot block or dodge until you have landed. On its own it is only a risk.

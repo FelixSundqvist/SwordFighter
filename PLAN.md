@@ -11,6 +11,7 @@ Remove an item when it is done; git keeps the history.
   - Dust: size and look; it can read as pebbles.
   - Dodge and jump per weapon: the shield's shorter dodge, and whether the jumps should differ.
   - Pace: stamina recovery that speeds up, the slower retreat.
+- Claymore, tune more (first numbers, little played): its strength against both other weapons (computer against computer it has been far ahead of sword and shield), whether its reach counts when the other steps in, its stamina, and its own sounds. If reach stays useless, try push-back on its contacts.
 - Play the jump and leaping attack and adjust (the flatter arc and the faster sword-only leap). If it stays, teach the opponent to leap.
 - Contact effects: can a hit, block and parry be told apart without the words? Are the heavy ring and the release too much in a real fight, and does the ring still read as a parry?
 - Sounds: can a light be told from a heavy without looking, and is dodge too much when it happens so often? Levels are under "Sound" in the tuning menu.
@@ -26,7 +27,7 @@ Remove an item when it is done; git keeps the history.
 ## Later (ideas)
 - A parry starts the parrier's stamina recovery at once, to reward standing and meeting an attack over running.
 - Smooth motion on screens that are not 60 or 120 Hz (physics interpolation). Fights are already the same; only the picture may stutter.
-- Claymore loadout, and more damage for sword only (both agreed in DESIGN.md).
+- More damage for sword only (agreed in DESIGN.md).
 - Opponents with different habits, then a ladder of five.
 - A second human player. Split screen or shared camera is still open.
 - Knockback on heavy strikes.

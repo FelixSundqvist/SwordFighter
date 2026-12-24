@@ -37,6 +37,7 @@ func _tests() -> void:
 	_test_mark()
 	_test_no_dying()
 	_test_weapon_sounds()
+	_test_weapon_drawing()
 	_test_final_blow()
 	_test_riposte_cue()
 	_test_tuning_panel()
@@ -239,6 +240,22 @@ func _test_mark() -> void:
 	note.path = path
 
 
+## A weapon is told apart by sight: a thicker blade and a wider drawn swing.
+func _test_weapon_drawing() -> void:
+	var sword: Loadout = _a.loadout
+	var seen: Array[Vector2] = []
+	for loadout: Loadout in [sword, _duel.get("CLAYMORE") as Loadout]:
+		_a.loadout = loadout
+		_fresh()
+		_a.press(&"heavy")
+		_tick(loadout.heavy_windup - loadout.swing_time)
+		_a.call("_process", 0.0)
+		var blade: MeshInstance3D = _a.get_node("SwordPivot/Wrist/Blade")
+		seen.append(Vector2(blade.scale.x, absf(_a.blade_pose().x)))
+	_check(seen[1].x > seen[0].x and seen[1].y > seen[0].y, "claymore looks bigger: %s" % [seen])
+	_a.loadout = sword
+
+
 ## A weapon's own sound replaces the default, and on a guard it is the defender's that is heard.
 func _test_weapon_sounds() -> void:
 	var audio: Node = _duel.get_node("Audio")
@@ -256,7 +273,8 @@ func _test_weapon_sounds() -> void:
 	var player_node: AudioStreamPlayer = audio.get_node("Blocked_%d" % own.get_instance_id())
 	_check(player_node.stream == own, "the shield's block is heard")
 	_b.loadout.sounds.erase("Blocked")
-	_duel.call("toggle_loadout", _b)
+	_b.loadout = _a.loadout
+	_duel.call("restart")
 
 
 func _test_no_dying() -> void:

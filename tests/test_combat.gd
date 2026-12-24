@@ -117,6 +117,10 @@ func _tests() -> void:
 	_check(_b.loadout.move_speed < _a.loadout.move_speed, "shield is slower")
 	_check(_b.loadout.chip_fraction < _a.loadout.chip_fraction, "shield takes less chip")
 	_duel.call("toggle_loadout", _b)
+	var heavy: Loadout = _b.loadout
+	_check(heavy.title == "claymore" and heavy.reach > _a.loadout.reach, "then the claymore")
+	_duel.call("toggle_loadout", _b)
+	_check(_b.loadout == _a.loadout, "and back to the sword")
 
 	_test_holding_block()
 	_test_guard_break_recovery()

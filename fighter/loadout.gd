@@ -2,6 +2,8 @@ class_name Loadout
 extends Resource
 ## Numbers that differ between weapon setups. Times are in seconds.
 
+## What the overlay calls it.
+@export var title: String = "sword"
 @export var has_shield: bool = false
 ## Sounds this weapon replaces, by player name in duel_audio.tscn. The rest play the default.
 @export var sounds: Dictionary[String, AudioStream] = {}
@@ -147,6 +149,8 @@ extends Resource
 @export var chip_fraction: float = 0.2
 
 @export_group("Swing motion")
+## Only drawn: how thick the blade is.
+@export var blade_thickness: float = 1.0
 ## The strike speeds up into the hit, peaks just after it, then brakes to a stop.
 @export var swing_time: float = 0.2
 ## Seconds the blade takes to brake after the hit. Only drawn.

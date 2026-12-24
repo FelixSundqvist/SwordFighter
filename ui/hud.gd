@@ -5,7 +5,7 @@ extends CanvasLayer
 const HELP: String = (
 	"WASD move  J/click light  K/E heavy, hold to charge  L/right click block  Shift dodge  "
 	+ "Space jump, with attack to leap  Q lock\n"
-	+ "1 overlay  2 hitboxes  3 sliders  4 opponent mode  5 your shield  6 their shield  7 no dying  "
+	+ "1 overlay  2 hitboxes  3 sliders  4 opponent mode  5 your weapon  6 their weapon  7 no dying  "
 	+ "P pause  I step  O slow-mo  M note  R restart"
 )
 
@@ -111,7 +111,7 @@ func refresh(duel: Node) -> void:
 	var ai: AiController = duel.get("ai")
 	var gear: Array[String] = []
 	for f: Fighter in fighters:
-		gear.append("sword + shield" if f.loadout.has_shield else "sword")
+		gear.append(f.loadout.title)
 	_score.text = "You %d : %d Opponent\n%s  vs  %s" % [wins[0], wins[1], gear[0], gear[1]]
 	if ai.mode != AiController.Mode.NORMAL:
 		_score.text += "\nopponent: %s" % AiController.Mode.keys()[ai.mode]

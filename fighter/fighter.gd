@@ -460,7 +460,7 @@ func _pose(delta: float) -> void:
 	var gold: bool = riposte_left > 0.0 or (state == attack and attack.riposte)
 	_blade.material_override = RIPOSTE_GLOW if gold else null
 	# A thicker blade reads from behind, where the colour alone was missed.
-	var thick: float = 2.5 if gold else 1.0
+	var thick: float = loadout.blade_thickness * (2.5 if gold else 1.0)
 	# The tip ends at the reach, so a blow that lands is seen to touch.
 	var mesh: BoxMesh = _blade.mesh as BoxMesh
 	var length: float = loadout.reach + _wrist.position.z
@@ -560,7 +560,8 @@ func blade_pose() -> Vector2:
 
 ## Sword angle (x) and body lean (y): pull back, snap into the hit, carry through, return.
 func _swing_pose() -> Vector2:
-	var wide: float = 130.0 if attack.heavy else 80.0
+	# A wider arc is drawn as a wider swing; 100 degrees is the plain sword's.
+	var wide: float = (130.0 if attack.heavy else 80.0) * loadout.arc_degrees / 100.0
 	var side: float = _swing_side()
 	var back: Vector2 = Vector2(-wide * side, 18.0 if attack.heavy else 10.0)
 	var through: Vector2 = Vector2(wide * side, -22.0 if attack.heavy else -14.0)

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1")
+title = "sword + shield"
 has_shield = true
 move_speed = 3.4
 light_windup = 0.52

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="Loadout" format=3]
+
+[ext_resource type="Script" path="res://fighter/loadout.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "claymore"
+blade_thickness = 1.8
+move_speed = 3.2
+reach = 2.3
+arc_degrees = 140.0
+attack_step_stop = 1.8
+light_windup = 0.52
+light_recovery = 0.3
+light_damage = 17.0
+light_cost = 10.0
+light_block_drain = 11.0
+chain_windup = 0.42
+chain_length = 2.0
+dodge_windup = 0.46
+riposte_windup = 0.4
+heavy_windup = 0.85
+heavy_recovery = 0.65
+heavy_damage = 34.0
+heavy_cost = 26.0
+heavy_block_drain = 50.0
+leap_windup = 0.65
+leap_recovery = 0.75
+leap_damage = 33.0
+leap_open_damage = 58.0
+leap_cost = 25.0
+dodge_time = 0.42
+dodge_iframes = 0.2
+dodge_distance = 2.0
+parry_window = 0.12
+chip_fraction = 0.14
+swing_time = 0.24
+follow_time = 0.16
