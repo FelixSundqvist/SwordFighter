@@ -229,11 +229,12 @@ func _test_chain() -> void:
 		blade = (_a.call("blade_pose") as Vector2).x
 		_tick(STEP)
 	_check(_a.attack.chained == 1 and _a.attack.windup() == w.chain_windup, "a landed swing chains")
-	_check(_a.stamina == stamina - w.light_cost, "the second swing costs stamina")
+	_check(_a.stamina == stamina, "nothing is paid before the strike")
 	_check(absf((_a.call("blade_pose") as Vector2).x - blade) < 6.0, "no blade jump into the chain")
 
 	_a.press(&"light")
 	_tick(w.chain_windup + STEP)
+	_check(_a.stamina == stamina - w.light_cost, "the second swing costs stamina")
 	_duel.call("_resolve_hits")
 	_check(_b.health < before, "the second swing lands")
 	for i: int in 240:
@@ -509,7 +510,7 @@ func _test_exhaustion() -> void:
 	_tick(STEP * 2.0)
 	_guard(_a)
 	_tick(STEP)
-	_check(_a.state == _a.attack, "the last swing cannot be cancelled away")
+	_check(_a.state == _a.block and _a.stamina == 1.0, "a swing not yet paid for can be cancelled")
 
 	_fresh()
 	_a.stamina = 1.0
@@ -668,6 +669,7 @@ func _test_leap() -> void:
 			_tick(STEP * 3.0)
 			var name: String = "%s, %d steps apart" % [order, apart]
 			_check(_a.state == _a.attack and _a.attack.leap, "leaps: " + name)
+			_tick(w.leap_windup)
 			var spent: float = t.max_stamina - _a.stamina
 			_check(is_equal_approx(spent, t.jump_cost + w.leap_cost), "same cost: " + name)
 
@@ -910,8 +912,8 @@ func _test_charge() -> void:
 	for way: Vector3 in [Vector3.FORWARD, Vector3.BACK]:
 		_a.move_dir = way
 		_tick(STEP)
-		var pace: float = w.move_speed * w.charge_move_scale if way == Vector3.FORWARD else 0.0
-		_check(absf(_a.velocity.length() - pace) < 0.05, "charging creeps forward only")
+		var pace: float = w.move_speed * w.charge_move_scale
+		_check(_a.velocity.is_equal_approx(way * pace), "charging creeps any way")
 	_a.move_dir = Vector3.ZERO
 	_a.heavy_held = false
 	_tick(w.swing_time + STEP)
@@ -958,3 +960,10 @@ func _test_charge() -> void:
 	_a.receive_hit(_b, false)
 	_check(_a.state == _a.stagger, "a hit breaks the charge")
 	_a.heavy_held = false
+
+	_fresh()
+	_a.press(&"light")
+	_tick(STEP)
+	_a.press(&"block")
+	_tick(STEP)
+	_check(_a.stamina == _a.tuning.max_stamina, "a swing cut off before the strike is free")

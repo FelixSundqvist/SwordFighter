@@ -100,3 +100,5 @@ Format: decision, then reason and rejected options where they were given.
 - **Practice modes hold the opponent** exhausted or guard broken, or make it only chain or only swing heavy, because those states were hard to set up by playing.
 - **Stamina recovery speeds up,** from half the old rate to one and a half times it over 1 s, replaces a steady rate, which gave no reason to disengage for longer than needed. The first second gives the same total as before. After a punish it starts mid-curve.
 - **A chargeable heavy attack,** to make the blow hard to predict and to answer constant blocking. Full at 0.8 s, let go by itself at 1.6 s, up to 1.8 times the damage. A full charge empties a blocker's stamina. The holder creeps forward only, at 0.18 of walking speed (first tried 0.3).
+- **An attack is paid as its strike starts,** not on the button press. A cancelled swing is free, which makes feinting cheap; watched in PLAN.md.
+- **The charge creeps in any direction,** replaces forward only, **and glows blue,** replaces orange. The stamina bar eases down when spent.

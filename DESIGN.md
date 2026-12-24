@@ -28,7 +28,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - Charged heavy: holding the heavy button stops the swing drawn right back, and letting go strikes. It hides the moment of the blow.
   - Damage grows with the time held and is at its most well before the strike is let go by itself, so holding on is a bluff.
   - A blocker loses more stamina the longer the charge, and a full charge takes all of it, which breaks the guard. It can still be parried or dodged.
-  - While holding you can only creep forward. You cannot dodge or block, and being hit breaks the charge.
+  - While holding you can only creep, in any direction. You cannot dodge or block, and being hit breaks the charge.
   - A blade that heats and swells, a ring and sparks at full, the state word and a bar for your own show how far it is.
   - The opponent charges too, and tries to dodge a full charge it would otherwise block.
 - Chain: a light press during a light swing or riposte that gets through (hit or guard break) follows with a quicker cut, alternating sides. Three swings at most; a miss or a block cannot chain. The later swings are quicker than a normal light attack on purpose. After a hit, there is only a tiny moment to dodge or raise a fresh block before the next cut; a guard already held comes up by itself.
@@ -80,7 +80,8 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - What is drawn matches the rules: the blade reaches as far as a hit does, a guard lies across the body, a helpless fighter lets the sword drop, and the shield moves and falls with the body.
 
 ## Stamina, starting rules (implemented, to be tuned by playing)
-- Attacks cost stamina; heavy attacks cost more.
+- Attacks cost stamina; heavy attacks cost more. It is paid as the strike starts, so a swing cut off before that costs nothing.
+- The stamina bar slides down when stamina is spent instead of jumping.
 - A missed or blocked attack has a longer recovery (the opening).
 - Blocking a light hit costs less than attacking. A parry costs nothing and staggers the attacker.
 - Stamina returns after a short delay while idle, staggered or exhausted, slowly at first and then faster, so backing off properly pays. Spending starts the curve again. Blocking while still is free; moving while blocking drains it very slightly, and running out this way exhausts.

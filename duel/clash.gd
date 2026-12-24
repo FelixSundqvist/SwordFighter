@@ -7,7 +7,7 @@ const BLOCK_TINT: Color = Color(1.0, 0.65, 0.25)
 ## The colour family of the open states it ends.
 const RELEASE_TINT: Color = Color(0.85, 0.45, 1.0)
 ## A heavy strike reaching full charge.
-const CHARGE_TINT: Color = Color(1.0, 0.25, 0.1)
+const CHARGE_TINT: Color = Color(0.25, 0.45, 1.0)
 
 var _left: float = 0.0
 var _time: float = 1.0

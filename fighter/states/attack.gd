@@ -32,6 +32,8 @@ var leap_from: float = 0.0
 ## Where the blade was when a chain or riposte started, as (angle, lean).
 var swing_from: Vector2 = Vector2.ZERO
 var _queued: bool = false
+## The stamina has been taken: as the strike starts, so a swing cut off before it is free.
+var _paid: bool = false
 var _whiff_applied: bool = false
 
 
@@ -51,6 +53,7 @@ func enter() -> void:
 	leap = false
 	opened = false
 	_queued = false
+	_paid = false
 
 
 func windup() -> float:
@@ -77,6 +80,13 @@ func power() -> float:
 
 func damage_scale() -> float:
 	return lerpf(1.0, fighter.loadout.charge_damage_scale, power())
+
+
+## Stamina the strike costs.
+func cost() -> float:
+	if leap:
+		return fighter.loadout.leap_cost
+	return fighter.loadout.heavy_cost if heavy else fighter.loadout.light_cost
 
 
 func active() -> float:
@@ -146,10 +156,11 @@ func tick(delta: float) -> void:
 		time += delta
 	fighter.velocity = -fighter.global_basis.z * (to_go - leap_left()) / delta
 	if charging:
-		# Forward only: it presses in, but cannot circle or back away.
-		var ahead: Vector3 = -fighter.global_basis.z
 		var pace: float = fighter.loadout.move_speed * fighter.loadout.charge_move_scale
-		fighter.velocity = ahead * maxf(0.0, fighter.move_dir.dot(ahead)) * pace
+		fighter.velocity = fighter.move_dir * pace
+	if not _paid and time >= windup():
+		_paid = true
+		fighter.spend(cost())
 	# A leap flies where it was aimed, so a sidestep beats it.
 	if phase() == Phase.WINDUP and not leap:
 		fighter.turn(delta)
@@ -188,7 +199,6 @@ func _turns_into_leap() -> bool:
 		return false
 	if fighter.buffered != &"jump" or fighter.stamina <= 0.0:
 		return false
-	fighter.stamina += fighter.loadout.heavy_cost if heavy else fighter.loadout.light_cost
 	fighter.press(&"light")
 	return fighter.try_jump()
 
@@ -196,7 +206,6 @@ func _turns_into_leap() -> bool:
 func _chain() -> void:
 	var from: Vector2 = fighter.blade_pose()
 	var next: int = chained + 1
-	fighter.spend(fighter.loadout.light_cost)
 	fighter.change(fighter.attack)
 	chained = next
 	swing_from = from

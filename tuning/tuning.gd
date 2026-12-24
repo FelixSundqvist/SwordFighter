@@ -7,6 +7,8 @@ extends Resource
 @export var max_stamina: float = 100.0
 @export var stamina_regen: float = 38.0
 @export var regen_delay: float = 0.5
+## How softly the bar slides down when stamina is spent (seconds; about three of these to settle).
+@export var stamina_drain_time: float = 0.08
 ## Recovery starts at this share of stamina_regen and builds to the full share over the ramp time.
 ## Both shares at 1 give a steady rate.
 @export var regen_start_scale: float = 0.5

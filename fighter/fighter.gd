@@ -6,8 +6,8 @@ const RADIUS: float = 0.4
 ## Presses that combine: a jump with any of the others is one leap.
 const LEAP_PRESSES: Array[StringName] = [&"jump", &"light", &"heavy", &"leap"]
 const RIPOSTE_GLOW: Material = preload("res://fighter/riposte_glow.tres")
-const CHARGE_FROM: Color = Color(1.0, 0.55, 0.1)
-const CHARGE_TO: Color = Color(1.0, 0.1, 0.05)
+const CHARGE_FROM: Color = Color(0.35, 0.75, 1.0)
+const CHARGE_TO: Color = Color(0.1, 0.2, 1.0)
 
 @export var tuning: Tuning
 @export var loadout: Loadout
@@ -190,7 +190,6 @@ func try_attack() -> bool:
 		return false
 	attack.heavy = buffered == &"heavy"
 	consume()
-	spend(loadout.heavy_cost if attack.heavy else loadout.light_cost)
 	change(attack)
 	if riposte_left > 0.0 and not attack.heavy:
 		attack.riposte = true
@@ -249,7 +248,6 @@ func try_leap() -> bool:
 
 func _leap() -> void:
 	consume()
-	spend(loadout.leap_cost)
 	riposte_left = 0.0
 	attack.heavy = false
 	attack.leap_from = jump.height()
@@ -506,7 +504,7 @@ func _charge_shown() -> float:
 	return attack.power() * clampf(to_go, 0.0, 1.0)
 
 
-## The blade heats from orange to red and swells; once full it flickers white.
+## The blade glows from light to deep blue and swells; once full it flickers white.
 func _pose_charge(thick: float) -> void:
 	var shown: float = _charge_shown()
 	_charge_light.visible = shown > 0.0

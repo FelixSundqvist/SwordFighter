@@ -42,11 +42,22 @@ func _bar(at: Vector2, fill: Color) -> ProgressBar:
 	style.bg_color = fill
 	bar.add_theme_stylebox_override("fill", style)
 	bar.show_percentage = false
+	bar.step = 0.0
 	bar.position = at
 	bar.size = Vector2(300.0, 18.0)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bar)
 	return bar
+
+
+func _bar_fill(bar: ProgressBar) -> StyleBoxFlat:
+	return bar.get_theme_stylebox("fill") as StyleBoxFlat
+
+
+## Stamina spent slides off the bar instead of vanishing; what returns shows at once.
+func _drain(bar: ProgressBar, value: float, seconds: float) -> void:
+	var share: float = 1.0 - exp(-get_process_delta_time() / maxf(0.001, seconds))
+	bar.value = value if value >= bar.value else lerpf(bar.value, value, share)
 
 
 func _label(at: Vector2) -> Label:
@@ -79,11 +90,13 @@ func _show_charge(f: Fighter) -> void:
 	var full: bool = f.attack.power() >= 1.0
 	_riposte.text = "FULL CHARGE" if full else "CHARGING"
 	_riposte.visible = true
-	_riposte.add_theme_color_override("font_color", Color.ORANGE_RED if full else Color.ORANGE)
+	_riposte.add_theme_color_override(
+		"font_color", Color.ROYAL_BLUE if full else Color.DEEP_SKY_BLUE
+	)
 	_riposte_bar.visible = true
 	_riposte_bar.max_value = f.loadout.charge_max_time
 	_riposte_bar.value = f.attack.charge
-	_riposte_bar.modulate = Color(1.0, 0.35, 0.3) if full else Color(1.0, 0.7, 0.4)
+	_bar_fill(_riposte_bar).bg_color = Color.ROYAL_BLUE if full else Color.DEEP_SKY_BLUE
 
 
 func refresh(duel: Node) -> void:
@@ -93,7 +106,7 @@ func refresh(duel: Node) -> void:
 		_bars[i * 2].max_value = f.tuning.max_health
 		_bars[i * 2].value = f.health
 		_bars[i * 2 + 1].max_value = f.tuning.max_stamina
-		_bars[i * 2 + 1].value = f.stamina
+		_drain(_bars[i * 2 + 1], f.stamina, f.tuning.stamina_drain_time)
 	var wins: Array = duel.get("wins")
 	var ai: AiController = duel.get("ai")
 	var gear: Array[String] = []
@@ -109,7 +122,7 @@ func refresh(duel: Node) -> void:
 	_riposte_bar.visible = window > 0.0
 	_riposte_bar.max_value = fighters[0].tuning.riposte_window
 	_riposte_bar.value = window
-	_riposte_bar.modulate = Color.WHITE
+	_bar_fill(_riposte_bar).bg_color = Color.GOLD
 	_show_charge(fighters[0])
 	_message.text = message
 	_debug.visible = show_debug
