@@ -19,6 +19,8 @@ var heavy_held: bool = false
 var locked_on: bool = true
 var buffered: StringName = &""
 var health: float = 0.0
+## Practice: blows stop at the last point of health.
+var immortal: bool = false
 var stamina: float = 0.0
 var clock: float = 0.0
 var dodge_ready_at: float = 0.0
@@ -351,6 +353,8 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 			stagger.push = away.normalized() * tuning.knockback_distance
 	# Only a swing that got through can flow into a second.
 	attacker.attack.landed = result != &"blocked"
+	if health <= 0.0 and immortal:
+		health = 1.0
 	if health <= 0.0:
 		health = 0.0
 		change(dead)

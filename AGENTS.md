@@ -23,7 +23,7 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - To check a visual change (step 3 of Playtest first), take a screenshot and look at it (opens a window briefly, 120 physics frames = 1 s):
   `godot --path . --script res://tools/screenshot.gd -- build/shot.png [frames] [panel]`
 - Start a chosen fight (also works after the screenshot arguments): `godot --path . -- --opponent=riposte --you=shield --them=sword --distance=2 --seed=7`
-  Add `--tune=impact` to open the tuning menu on a category (the start of its title).
+  Add `--tune=impact` to open the tuning menu on a category (the start of its title), `--nodie` so neither fighter can die.
 - To check swing motion, hit, block or parry (step 3), capture one swing and look at it (opens a window; `light`, `heavy` or `leap`, then start options):
   `godot --path . --fixed-fps 120 --script res://tools/capture_swing.gd -- build/swing.png light --opponent=block_only`
   Add `game` after the kind to see what the player sees, with what their own body hides.
@@ -75,7 +75,8 @@ The user judges changes by playing, so get each one to them quickly.
    Give run commands to use in the Terminal panel: a run started with `!` pastes the whole fight log into the chat.
 2. Adjust from what they say, the same quick way. Read the log of their run yourself, before starting Godot again (only the last five runs are kept):
    newest file in `~/Library/Application Support/Godot/app_userdata/Melee Duel Prototype/logs/`. Checks log to `build/check.log` instead.
-   `MARK n` lines are moments they flagged with M: ask about those, with what happened just before.
+   M stops the fight and takes their note on what felt wrong; `build/marks.txt` keeps every one.
+   When they are back from playing, read the new marks, find what happened just before each in the log, and suggest a fix for each before changing anything.
 3. When they want to keep it: add the missing tests, update DESIGN.md and DECISIONS.md, look at visual changes, then commit.
    Reread all of PLAN.md and COMBAT_FEEL.md against the change, not only the finished item: fix lines it makes outdated,
    and add what still needs playing to the tuning list.

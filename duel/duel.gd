@@ -28,6 +28,9 @@ var spawn: Vector3 = SPAWN
 ## One each, so two landings do not take each other's dust.
 var _dust: Dictionary[Fighter, Dust] = {}
 var _marks: int = 0
+var _note: MarkNote = MarkNote.new()
+## The fight holds still while a note is typed, then goes on as it was.
+var _paused_before_note: bool = false
 
 @onready var player: Fighter = $Player
 @onready var enemy: Fighter = $Enemy
@@ -41,6 +44,8 @@ func _ready() -> void:
 	for fighter: Fighter in [player, enemy]:
 		_dust[fighter] = Dust.new()
 		add_child(_dust[fighter])
+	add_child(_note)
+	_note.closed.connect(func() -> void: paused = _paused_before_note)
 	player.opponent = enemy
 	enemy.opponent = player
 	player.label_height = 0.5
@@ -89,6 +94,12 @@ func apply_options(args: PackedStringArray) -> PackedStringArray:
 					(player if option == "--you" else enemy).loadout = loadouts[value]
 				else:
 					accepted = ", ".join(loadouts.keys())
+			"--nodie":
+				if value == "":
+					player.immortal = true
+					enemy.immortal = true
+				else:
+					accepted = "no value"
 			"--tune":
 				if panel.open(value):
 					_update_mouse()
@@ -106,15 +117,8 @@ func apply_options(args: PackedStringArray) -> PackedStringArray:
 				else:
 					accepted = "a whole number"
 			_:
-				(
-					problems
-					. append(
-						(
-							"unknown option %s, expected --opponent, --you, --them, --distance or --seed"
-							% arg
-						)
-					)
-				)
+				var known: String = "--opponent, --you, --them, --distance, --seed, --tune or --nodie"
+				problems.append("unknown option %s, expected %s" % [arg, known])
 		if accepted != "":
 			problems.append("bad %s, expected %s" % [arg, accepted])
 	return problems
@@ -133,7 +137,8 @@ func toggle_loadout(fighter: Fighter) -> void:
 
 func _physics_process(delta: float) -> void:
 	# Read input even while paused, so a press is kept for the next step.
-	if player_ai == null:
+	# Keys typed into a note are not fight commands.
+	if player_ai == null and not _note.visible:
 		PlayerInput.drive(player, camera.yaw)
 	if paused and not step_once:
 		return
@@ -394,6 +399,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_loadout(player)
 	elif event.is_action_pressed("debug_loadout_enemy"):
 		toggle_loadout(enemy)
+	elif event.is_action_pressed("debug_immortal"):
+		player.immortal = not player.immortal
+		enemy.immortal = player.immortal
+		print("No dying: %s" % ("on" if player.immortal else "off"))
 	elif event.is_action_pressed("debug_opponent"):
 		ai.mode = ((ai.mode + 1) % AiController.Mode.size()) as AiController.Mode
 		_log_mode("Opponent mode changed")
@@ -410,8 +419,13 @@ func _unhandled_input(event: InputEvent) -> void:
 ## A line in the log to find the moment by, when something feels wrong mid-fight.
 func _mark() -> void:
 	_marks += 1
-	print("[%.2f] MARK %d" % [player.clock, _marks])
 	player.show_event("MARK %d" % _marks, Color.WHITE)
+	var mode: String = (AiController.Mode.keys()[ai.mode] as String).to_lower()
+	var options: String = " ".join(OS.get_cmdline_user_args())
+	var values: Array = [_marks, player.clock, mode, player.state_name(), enemy.state_name()]
+	_paused_before_note = paused
+	paused = true
+	_note.open("MARK %d at %.2f, %s, you %s, them %s" % values + " [%s]" % options)
 
 
 func _update_mouse() -> void:

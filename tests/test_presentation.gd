@@ -189,8 +189,18 @@ func _test_mark() -> void:
 	var press: InputEventAction = InputEventAction.new()
 	press.action = "debug_mark"
 	press.pressed = true
+	var note: MarkNote = _duel.get("_note")
+	var path: String = note.path
+	note.path = "user://test_marks.txt"
 	_duel.call("_unhandled_input", press)
 	_check(_duel.get("_marks") == 1, "the mark key marks")
+	_check(note.visible and _duel.get("paused"), "the fight waits for the note")
+	(note.get("_edit") as LineEdit).text_submitted.emit("dodge felt late")
+	_check(not note.visible and not _duel.get("paused"), "the fight goes on")
+	var saved: String = FileAccess.get_file_as_string(note.path)
+	_check(saved.contains("MARK 1") and saved.contains("dodge felt late"), "saved: " + saved)
+	DirAccess.remove_absolute(note.path)
+	note.path = path
 
 
 ## A weapon's own sound replaces the default, and on a guard it is the defender's that is heard.
@@ -211,6 +221,23 @@ func _test_weapon_sounds() -> void:
 	_check(player_node.stream == own, "the shield's block is heard")
 	_b.loadout.sounds.erase("Blocked")
 	_duel.call("toggle_loadout", _b)
+
+
+func _test_no_dying() -> void:
+	var press: InputEventAction = InputEventAction.new()
+	press.action = "debug_immortal"
+	press.pressed = true
+	_duel.call("_unhandled_input", press)
+	_fresh()
+	_b.health = 1.0
+	_swing(_a)
+	_duel.call("_resolve_hits")
+	_check(_b.health == 1.0 and _b.state != _b.dead, "nobody dies with no dying on")
+	_duel.call("_unhandled_input", press)
+	_check(not _a.immortal and not _b.immortal, "the key switches it off again")
+	_check((_duel.call("apply_options", ["--nodie"]) as PackedStringArray).is_empty(), "--nodie")
+	_check(_a.immortal and _b.immortal, "the start option switches it on")
+	_duel.call("_unhandled_input", press)
 
 
 ## Heavy steps and leap landings raise dust; a heavy that does not step and a light do not.

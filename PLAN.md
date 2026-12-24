@@ -37,4 +37,5 @@ Remove an item when it is done; git keeps the history.
 - Up close your own body hides most of the parry flash; the light on the ground and the sparks still show.
 - Sounds are disliked: too thin, no weight or impact. On hold until the user has worked out what they want. Single CC0 sword clips and low hits layered under them did not fix it. A loadout can replace any sound (`sounds` in its file); none does yet.
 - The arena wall may hide the lower body when your back is to it (not confirmed).
+- Closing the game while a mark note is open loses that mark.
 - Restarting does not replay the same fight. Left on purpose for now.

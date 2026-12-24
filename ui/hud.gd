@@ -5,8 +5,8 @@ extends CanvasLayer
 const HELP: String = (
 	"WASD move  J/click light  K/E heavy, hold to charge  L/right click block  Shift dodge  "
 	+ "Space jump, with attack to leap  Q lock\n"
-	+ "1 overlay  2 hitboxes  3 sliders  4 opponent mode  5 your shield  6 their shield  "
-	+ "P pause  I step  O slow-mo  M mark  R restart"
+	+ "1 overlay  2 hitboxes  3 sliders  4 opponent mode  5 your shield  6 their shield  7 no dying  "
+	+ "P pause  I step  O slow-mo  M note  R restart"
 )
 
 var message: String = ""
@@ -134,7 +134,10 @@ func refresh(duel: Node) -> void:
 		var values: Array = [f.name, f.state_name(), f.state.info(), f.health, f.stamina]
 		values.append_array([f.regen_scale, note])
 		lines.append("%s: %s %s | hp %.0f st %.0f regen x%.2f%s" % values)
-	lines.append("opponent: %s  seed %d" % [AiController.Mode.keys()[ai.mode], ai.rng.seed])
+	var dying: String = "  NO DYING" if fighters[0].immortal else ""
+	lines.append(
+		"opponent: %s  seed %d%s" % [AiController.Mode.keys()[ai.mode], ai.rng.seed, dying]
+	)
 	lines.append(
 		(
 			"paused: %s  speed x%.2f  fps %d"
