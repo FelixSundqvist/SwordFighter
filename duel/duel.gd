@@ -299,7 +299,9 @@ func _mix(node: AudioStreamPlayer, sound: String, weight: float) -> void:
 		if not node.has_meta(&"pitch"):
 			node.set_meta(&"pitch", node.pitch_scale)
 		node.volume_db -= t.sound_weight_db * (1.0 - weight)
-		node.pitch_scale = node.get_meta(&"pitch") * (1.0 - t.sound_weight_pitch * weight)
+		# Never down to 0, which the sliders would otherwise allow and Godot rejects.
+		var lower: float = maxf(0.1, 1.0 - t.sound_weight_pitch * weight)
+		node.pitch_scale = node.get_meta(&"pitch") * lower
 	var bus: int = AudioServer.get_bus_index(node.bus)
 	AudioServer.set_bus_volume_db(bus, linear_to_db(t.volume_all))
 	var echo: AudioEffectReverb = AudioServer.get_bus_effect(bus, 0)

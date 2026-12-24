@@ -43,6 +43,7 @@ func _tests() -> void:
 	_test_tuning_panel()
 	_test_short_windup_swoosh()
 	_test_state_sounds()
+	_test_weighted_pitch()
 
 
 func _test_slider_range() -> void:
@@ -595,6 +596,16 @@ func _test_state_sounds() -> void:
 
 
 ## Degrees the blade moves over the `span` seconds that end at `time`.
+func _test_weighted_pitch() -> void:
+	var t: Tuning = _a.tuning
+	var before: float = t.sound_weight_pitch
+	t.sound_weight_pitch = 1.0
+	_duel.call("_play", "Swing", _a.loadout, 1.0)
+	var swing: AudioStreamPlayer = _duel.get_node("Audio/Swing")
+	_check(swing.pitch_scale > 0.0, "the deepest sound still has a pitch")
+	t.sound_weight_pitch = before
+
+
 func _blade_travel(time: float, span: float) -> float:
 	return _blade_angle(time) - _blade_angle(time - span)
 
