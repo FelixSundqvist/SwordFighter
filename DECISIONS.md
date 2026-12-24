@@ -119,3 +119,4 @@ Format: decision, then reason and rejected options where they were given.
 - **The sparks' shape tells the outcome,** so it does not rest on colour alone.
 - **Heavy hits and releases borrow the parry's ring,** because the parry was the effect that felt best in play. A step smaller and in their own colours, so a parry stays the strongest. The cost: a ring no longer means only a parry.
 - **A release is shown on the body as well as between the fighters,** since the knockback carries the released one away from the burst. Exhaustion got a collapse and panting for the same reason: a state should be seen, not only read.
+- **Giving out has its own sound,** so the other player hears that the opening is there. A quick bass drop, temporary: panting was not the cue wanted, and a deep drum was too slow and heavy.

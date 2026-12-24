@@ -12,7 +12,9 @@ func _tests() -> void:
 		"Riposte",
 		"RiposteTheirs",
 		"RiposteSwing",
-		"RiposteHit"
+		"RiposteHit",
+		"Exhausted",
+		"ExhaustedYours"
 	]:
 		var player: AudioStreamPlayer = _duel.get_node("Audio/" + sound)
 		_check((player.stream as AudioStreamRandomizer).streams_count > 0, sound + " has audio")
@@ -292,8 +294,13 @@ func _test_dust() -> void:
 	_a.change(_a.idle)
 	dust.emitting = false
 	_tick(STEP)
+	var heard: Array[String] = []
+	var record: Callable = func(sound: String) -> void: heard.append(sound)
+	_duel.connect("sound_played", record)
 	_duel.call("_raise_dust", _a, STEP)
+	_duel.disconnect("sound_played", record)
 	_check(dust.emitting, "dust as a fighter gives out")
+	_check(heard == ["ExhaustedYours"], "and the drop says so: %s" % [heard])
 	dust.emitting = false
 	_tick(STEP)
 	_duel.call("_raise_dust", _a, STEP)

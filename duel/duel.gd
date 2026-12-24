@@ -203,6 +203,9 @@ func _raise_dust(fighter: Fighter, delta: float) -> void:
 		strength = t.small_dust_scale
 	elif fighter.state == fighter.exhausted and _passed(fighter.exhausted.time, delta * 0.5, delta):
 		strength = 1.0
+		# Lower for your own, as with the parry bells.
+		var drop: String = "ExhaustedYours" if fighter == player else "Exhausted"
+		_play(drop, fighter.loadout)
 	elif fighter.state == fighter.dead and _passed(fighter.dead.time, t.thrown_time, delta):
 		strength = 1.0
 	if strength > 0.0:

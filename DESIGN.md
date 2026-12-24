@@ -87,6 +87,28 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A hit that takes a fighter out of exhaustion, a parry or a guard break does knock them back, with a purple burst and a longer freeze. The burst is a large ring seen through the bodies, and the one released flashes white, sprays sparks off the back and raises dust.
 - What is drawn matches the rules: the blade reaches as far as a hit does, a guard lies across the body, a helpless fighter lets the sword drop, and the shield moves and falls with the body.
 
+## How states are communicated
+A state the other player has to react to shows in more than one way, never by colour alone. The ways are pose and blade, particle effects (sparks, rings, dust), flashes, freeze and camera shake, and sound. A new state, or a change to how one is shown, updates its row here. The word and colour stand in for real animations.
+
+| State or event | Colour (word) | Body and blade | Effects | Sound |
+|---|---|---|---|---|
+| Light, heavy wind-up | yellow, orange | blade drawn back, further for heavy | dust from a heavy step | swoosh just before the hit |
+| Charging, full charge | light to deep blue | blade heats, swells, flickers when full | glow; ring and sparks when full; bar for your own | chime when full |
+| Leap | orange red | dives with the blade overhead | dust on landing | swoosh |
+| Recovering from a swing | purple | blade carried through | | |
+| Block | light grey | guard across the body or shield in front | | |
+| Blocked | | guard jolts back | orange puff and flash, freeze, small shake | metal |
+| Parry | white, then magenta on the parried | parried blade knocked away, body thrown | ring, freeze, shake | metal and bell, lower when you are parried |
+| Counter ready, counter | gold | thick glowing blade | bar and screen text for your own | own swing and hit sounds |
+| Dodge | cyan | squashes, sword drops | | |
+| Jump | purple | leaves the ground | dust on landing | |
+| Light, heavy hit | | knocked off balance, further for heavy | spray for light, ring for heavy; freeze, shake for heavy | punch |
+| Staggered | magenta | sword drops | | |
+| Guard break | magenta | knocked off balance | puff, freeze, shake | plate |
+| Exhausted | dark purple | bent over, sword tip down, heaving | dust as they give out | a quick bass drop on entering, lower for your own |
+| Released | purple burst | flashes white, knocked back | large ring, sparks off the back, dust, longer freeze | the hit's own |
+| Defeated | grey | thrown and lands | dust, longest freeze | the hit's own |
+
 ## Stamina, starting rules (implemented, to be tuned by playing)
 - Attacks cost stamina; heavy attacks cost more. It is paid as the strike starts, so a swing cut off before that costs nothing.
 - The stamina bar slides down when stamina is spent instead of jumping.

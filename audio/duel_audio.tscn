@@ -26,6 +26,11 @@
 [ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_bell_heavy_000.ogg" id="24_bell"]
 [ext_resource type="AudioStream" path="res://assets/kenney_rpg_audio/draw_knife2.ogg" id="25_draw"]
 [ext_resource type="AudioStream" path="res://assets/kenney_impact_sounds/impact_bell_heavy_002.ogg" id="26_gong"]
+[ext_resource type="AudioStream" path="res://assets/ai/exhausted_drop/ai_exhausted_drop.wav" id="27_drop"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_drop"]
+streams_count = 1
+stream_0/stream = ExtResource("27_drop")
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_rswing"]
 streams_count = 1
@@ -115,3 +120,10 @@ pitch_scale = 1.7
 [node name="RiposteTheirs" type="AudioStreamPlayer" parent="."]
 stream = SubResource("AudioStreamRandomizer_riposte")
 pitch_scale = 0.7
+
+[node name="Exhausted" type="AudioStreamPlayer" parent="."]
+stream = SubResource("AudioStreamRandomizer_drop")
+
+[node name="ExhaustedYours" type="AudioStreamPlayer" parent="."]
+stream = SubResource("AudioStreamRandomizer_drop")
+pitch_scale = 0.8
