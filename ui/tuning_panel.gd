@@ -1,8 +1,10 @@
 class_name TuningPanel
 extends CanvasLayer
-## A slider for every number in the given resources. Changes apply at once.
+## A slider per number and a picker per colour in the given resources. Changes apply at once.
 
 var _status: Label
+var _scroll: ScrollContainer
+var _toggles: Array[Button] = []
 
 
 func build(resources: Array[Resource]) -> void:
@@ -21,12 +23,12 @@ func build(resources: Array[Resource]) -> void:
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_status)
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(scroll)
+	_scroll = ScrollContainer.new()
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(_scroll)
 	var rows: VBoxContainer = VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(rows)
+	_scroll.add_child(rows)
 	for resource: Resource in resources:
 		var header: Label = Label.new()
 		header.text = "--- %s ---" % resource.resource_path.get_file().get_basename()
@@ -37,12 +39,41 @@ func build(resources: Array[Resource]) -> void:
 		for property: Dictionary in resource.get_property_list():
 			if property.usage & PROPERTY_USAGE_GROUP:
 				title = property.name
-			elif property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE and property.type == TYPE_FLOAT:
-				# Made on the first slider, so the engine's own empty groups get no category.
+			elif (
+				property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE
+				and property.type in [TYPE_FLOAT, TYPE_COLOR]
+			):
+				# Made on the first row, so the engine's own empty groups get no category.
 				if title != "":
 					section = _add_section(rows, title)
 					title = ""
-				_add_row(section, resource, property.name, defaults.get(property.name))
+				if property.type == TYPE_COLOR:
+					_add_color_row(section, resource, property.name)
+				else:
+					_add_row(section, resource, property.name, defaults.get(property.name))
+
+
+## Shows the panel with every category whose title starts with `prefix` open.
+## False if there is none.
+func open(prefix: String) -> bool:
+	var found: Array[Button] = _toggles.filter(
+		func(toggle: Button) -> bool:
+			return (toggle.get_meta("title") as String).to_lower().begins_with(prefix.to_lower())
+	)
+	if prefix.is_empty() or found.is_empty():
+		return false
+	for toggle: Button in found:
+		toggle.button_pressed = true
+	visible = true
+	_scroll_to(found[0])
+	return true
+
+
+func _scroll_to(toggle: Button) -> void:
+	# The list has no positions until it has been laid out.
+	for i: int in 2:
+		await get_tree().process_frame
+	_scroll.scroll_vertical = int(toggle.position.y)
 
 
 func _save(resources: Array[Resource]) -> void:
@@ -62,6 +93,8 @@ func _add_section(rows: VBoxContainer, title: String) -> VBoxContainer:
 	toggle.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	toggle.focus_mode = Control.FOCUS_NONE
 	rows.add_child(toggle)
+	toggle.set_meta("title", title)
+	_toggles.append(toggle)
 	var section: VBoxContainer = VBoxContainer.new()
 	section.visible = false
 	rows.add_child(section)
@@ -93,3 +126,20 @@ func _add_row(rows: VBoxContainer, resource: Resource, key: String, default: flo
 			_status.text = "Unsaved changes"
 	)
 	rows.add_child(slider)
+
+
+func _add_color_row(rows: VBoxContainer, resource: Resource, key: String) -> void:
+	var label: Label = Label.new()
+	label.text = key
+	rows.add_child(label)
+	var picker: ColorPickerButton = ColorPickerButton.new()
+	picker.color = resource.get(key)
+	picker.edit_alpha = false
+	picker.custom_minimum_size.y = 24.0
+	picker.focus_mode = Control.FOCUS_NONE
+	picker.color_changed.connect(
+		func(color: Color) -> void:
+			resource.set(key, color)
+			_status.text = "Unsaved changes"
+	)
+	rows.add_child(picker)
