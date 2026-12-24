@@ -67,7 +67,8 @@ tools/            check script, screenshot, swing capture and balance scripts, g
 The user judges changes by playing, so get each one to them quickly.
 1. Build the smallest version that can be played, run `tools/check.sh`, and hand over the start command with a line or two on what to try.
    No screenshots, swing captures, balance runs, simulations or review yet, unless something looks broken or the user asks.
-2. Adjust from what they say, the same quick way.
+2. Adjust from what they say, the same quick way. Read the log of their run yourself, before starting Godot again (only the last five runs are kept):
+   newest file in `~/Library/Application Support/Godot/app_userdata/Melee Duel Prototype/logs/`. Checks log to `build/check.log` instead.
 3. When they want to keep it: add the missing tests, update DESIGN.md, DECISIONS.md and PLAN.md, look at visual changes, then commit.
 
 ## Review

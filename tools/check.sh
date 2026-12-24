@@ -17,8 +17,10 @@ scripts=$(find . -name '*.gd' -not -path './.godot/*')
 # Script paths are snake_case, so word splitting is safe.
 gdlint $scripts || note gdlint
 gdformat --check $scripts || note gdformat
+# Godot keeps only the last few logs, and those are for playtests.
+mkdir -p build && touch build/.gdignore
 run() {
-	out=$(godot --headless --path . "$@" 2>&1)
+	out=$(godot --headless --path . --log-file build/check.log "$@" 2>&1)
 	status=$?
 	case $out in *ERROR*) status=1 ;; esac
 	[ $status = 0 ] && return
