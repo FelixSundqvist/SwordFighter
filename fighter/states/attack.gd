@@ -21,6 +21,10 @@ var from_dodge: bool = false
 var punished: bool = false
 ## The blow knocked its target out of a long stagger or exhaustion.
 var released: bool = false
+## Seconds the heavy strike has been held back.
+var charge: float = 0.0
+## Being held back right now.
+var charging: bool = false
 ## The leap caught its target open.
 var opened: bool = false
 ## How high the jump was when the leap started.
@@ -41,6 +45,8 @@ func enter() -> void:
 	from_dodge = false
 	punished = false
 	released = false
+	charge = 0.0
+	charging = false
 	riposte = false
 	leap = false
 	opened = false
@@ -57,6 +63,20 @@ func windup() -> float:
 	if from_dodge:
 		return fighter.loadout.dodge_windup
 	return fighter.loadout.heavy_windup if heavy else fighter.loadout.light_windup
+
+
+## Where in the wind-up a heavy is held: drawn right back, only the strike left.
+func hold_at() -> float:
+	return maxf(0.0, windup() - fighter.loadout.swing_time)
+
+
+## How charged the strike is, 0 to 1.
+func power() -> float:
+	return clampf(charge / maxf(0.01, fighter.loadout.charge_full_time), 0.0, 1.0)
+
+
+func damage_scale() -> float:
+	return lerpf(1.0, fighter.loadout.charge_damage_scale, power())
 
 
 func active() -> float:
@@ -79,7 +99,7 @@ func phase() -> Phase:
 
 
 func can_cancel() -> bool:
-	return not leap and time < windup() * fighter.loadout.cancel_fraction
+	return not leap and charge <= 0.0 and time < windup() * fighter.loadout.cancel_fraction
 
 
 func left() -> float:
@@ -110,8 +130,26 @@ func height() -> float:
 
 func tick(delta: float) -> void:
 	var to_go: float = leap_left()
-	time += delta
+	# Only on reaching the hold point with the button still down, so letting go is final.
+	charging = (
+		heavy
+		and not leap
+		and fighter.heavy_held
+		and charge < fighter.loadout.charge_max_time
+		and time <= hold_at()
+		and time + delta >= hold_at()
+	)
+	if charging:
+		time = hold_at()
+		charge += delta
+	else:
+		time += delta
 	fighter.velocity = -fighter.global_basis.z * (to_go - leap_left()) / delta
+	if charging:
+		# Forward only: it presses in, but cannot circle or back away.
+		var ahead: Vector3 = -fighter.global_basis.z
+		var pace: float = fighter.loadout.move_speed * fighter.loadout.charge_move_scale
+		fighter.velocity = ahead * maxf(0.0, fighter.move_dir.dot(ahead)) * pace
 	# A leap flies where it was aimed, so a sidestep beats it.
 	if phase() == Phase.WINDUP and not leap:
 		fighter.turn(delta)
@@ -178,4 +216,6 @@ func _kind() -> String:
 
 func info() -> String:
 	var ends: Array[float] = [windup(), windup() + active(), windup() + active() + recovery()]
+	if charging:
+		return "heavy charge %.2fs x%.2f" % [charge, damage_scale()]
 	return "%s %s %.2fs" % [_kind(), Phase.keys()[phase()], ends[phase()] - time]

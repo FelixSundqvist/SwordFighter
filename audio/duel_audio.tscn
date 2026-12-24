@@ -107,3 +107,7 @@ stream = SubResource("AudioStreamRandomizer_rswing")
 
 [node name="RiposteHit" type="AudioStreamPlayer" parent="."]
 stream = SubResource("AudioStreamRandomizer_rhit")
+
+[node name="ChargeFull" type="AudioStreamPlayer" parent="."]
+stream = SubResource("AudioStreamRandomizer_riposte")
+pitch_scale = 1.7

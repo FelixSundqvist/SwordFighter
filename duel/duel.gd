@@ -137,6 +137,7 @@ func _physics_process(delta: float) -> void:
 	enemy.tick(delta)
 	for fighter: Fighter in [player, enemy]:
 		_swoosh(fighter, delta)
+		_charge_cue(fighter, delta)
 	_resolve_hits()
 	_check_round(delta)
 	camera.follow(player, enemy, delta)
@@ -148,6 +149,18 @@ func _swoosh(fighter: Fighter, delta: float) -> void:
 	var at: float = maxf(0.0, fighter.attack.windup() - player.tuning.swoosh_lead)
 	if fighter.attack.time > at and fighter.attack.time - delta <= at:
 		_play("RiposteSwing" if fighter.attack.riposte else "Swing")
+
+
+## Rings and sparks at the blade the moment a charge is full.
+func _charge_cue(fighter: Fighter, delta: float) -> void:
+	var attack: AttackState = fighter.attack
+	var full: float = fighter.loadout.charge_full_time
+	if fighter.state != attack or not attack.charging:
+		return
+	if attack.charge >= full and attack.charge - delta < full:
+		var blade: Node3D = fighter.get_node("SwordPivot/Wrist/Blade")
+		clash.flare(fighter.tuning, blade.global_position, Vector3.UP, Clash.CHARGE_TINT, 0.6)
+		_play("ChargeFull")
 
 
 func _play(sound: String) -> void:
@@ -192,6 +205,8 @@ func _show_result(attacker: Fighter, result: StringName, damage: float) -> void:
 			var open: String = "OPEN! " if attacker.attack.opened else ""
 			if attacker.attack.punished:
 				open = "PUNISH! "
+			if attacker.attack.charge > 0.0:
+				open += "CHARGED "
 			target.show_event("%s-%.0f" % [open, damage], Color.RED)
 		&"blocked":
 			target.show_event("BLOCKED -%.0f" % damage, Color.LIGHT_GRAY)
@@ -225,6 +240,9 @@ func _impact(attacker: Fighter, heavy: bool, result: StringName) -> void:
 		freeze = t.riposte_hit_stop
 	elif result == &"parried":
 		freeze = t.parry_hit_stop
+	var charged: bool = attacker.attack.power() >= 1.0 and result != &"parried"
+	if charged and not final:
+		freeze = maxf(freeze, t.riposte_hit_stop)
 	# The longer freeze wins when both blades land at once.
 	hit_stop_left = maxf(hit_stop_left, freeze)
 	if result == &"parried":
@@ -240,7 +258,7 @@ func _impact(attacker: Fighter, heavy: bool, result: StringName) -> void:
 		target.recoil.start(target, t.recoil, t.recoil_time)
 	if released:
 		clash.burst(target, Clash.RELEASE_TINT, 1.0)
-	if riposte:
+	if riposte or charged:
 		camera.shake(t.riposte_shake, t.shake_time)
 	elif result == &"parried":
 		camera.shake(t.parry_shake, t.shake_time)

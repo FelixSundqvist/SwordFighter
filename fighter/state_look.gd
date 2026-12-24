@@ -9,6 +9,8 @@ const COLORS: Dictionary[String, Color] = {
 	"THIRD CUT": Color.YELLOW,
 	"QUICK CUT": Color.YELLOW,
 	"HEAVY": Color.DARK_ORANGE,
+	"CHARGING": Color.DARK_ORANGE,
+	"FULL CHARGE": Color.CRIMSON,
 	"LEAP": Color.ORANGE_RED,
 	"STRIKE": Color.RED,
 	"BLOCK": Color.LIGHT_GRAY,
@@ -59,4 +61,10 @@ static func _attack_word(attack: AttackState) -> String:
 	if attack.chained > 0:
 		return "SECOND CUT" if attack.chained == 1 else "THIRD CUT"
 	var light: String = "QUICK CUT" if attack.from_dodge else "LIGHT"
-	return "HEAVY" if attack.heavy else light
+	return _heavy_word(attack) if attack.heavy else light
+
+
+static func _heavy_word(attack: AttackState) -> String:
+	if not attack.charging:
+		return "HEAVY"
+	return "FULL CHARGE" if attack.power() >= 1.0 else "CHARGING"

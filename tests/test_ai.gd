@@ -29,6 +29,7 @@ func _tests() -> void:
 	_test_against_a_jump()
 	_test_ai_chain()
 	_test_held_modes()
+	_test_ai_charge()
 	_test_riposte_mode()
 	_test_shield_parry_rate()
 
@@ -385,3 +386,29 @@ func _test_held_modes() -> void:
 				ai.drive(_b, _a, STEP)
 				_b.tick(STEP)
 			_check(_b.state == _b.idle, "a hit releases it, mode %d" % held)
+
+
+func _test_ai_charge() -> void:
+	var t: Tuning = _b.tuning
+	var shares: Array[float] = [t.ai_charge_share, t.ai_attack_rate]
+	t.ai_charge_share = 1.0
+	t.ai_attack_rate = 1000.0
+	_fresh()
+	var ai: AiController = AiController.new(3)
+	ai.mode = AiController.Mode.HEAVY_ONLY
+	var charged: bool = false
+	for i: int in 240:
+		ai.drive(_b, _a, STEP)
+		_b.tick(STEP)
+		charged = charged or _b.attack.charging
+	_check(charged, "the opponent charges")
+	# Cut off mid-hold, the plan to hold must not reach the next swing.
+	while not _b.attack.charging:
+		ai.drive(_b, _a, STEP)
+		_b.tick(STEP)
+	_b.change(_b.idle)
+	ai.mode = AiController.Mode.IDLE
+	ai.drive(_b, _a, STEP)
+	_check(not _b.heavy_held, "a cut off charge is forgotten")
+	t.ai_charge_share = shares[0]
+	t.ai_attack_rate = shares[1]

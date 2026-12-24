@@ -4,7 +4,7 @@ For the reviewer. Only judgement calls belong here; anything a machine can check
 
 ## Structure
 - A file sits in the feature folder that owns it (see AGENTS.md).
-- Player and AI reach a fighter only through `move_dir`, `block_held` and `press()`.
+- Player and AI reach a fighter only through `move_dir`, `block_held`, `heavy_held` and `press()`.
 - A new way for a fighter to behave is a state, not another flag checked across states.
 - Anything that decides a fight runs in the physics step. `_process` only draws.
 - Loadouts differ by data. No code asks which loadout resource it has.

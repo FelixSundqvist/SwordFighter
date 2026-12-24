@@ -34,6 +34,18 @@ extends Resource
 @export var heavy_cost: float = 24.0
 @export var heavy_block_drain: float = 40.0
 
+@export_group("Charged heavy attack")
+## Damage is at its most after this long holding; holding on only hides the moment.
+@export var charge_full_time: float = 0.8
+## The strike is let go by itself after this long.
+@export var charge_max_time: float = 1.6
+## Share of move_speed for creeping forward while charging.
+@export var charge_move_scale: float = 0.18
+## A full charge does this many times the heavy damage.
+@export var charge_damage_scale: float = 1.8
+## The heavy drain on a blocker grows towards this many times. A full charge takes all stamina.
+@export var charge_drain_scale: float = 1.8
+
 @export_group("Leaping attack")
 @export var leap_windup: float = 0.5
 @export var leap_active: float = 0.12

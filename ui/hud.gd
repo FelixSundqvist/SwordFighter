@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Health and stamina bars, round score, messages and the debug overlay.
 
 const HELP: String = (
-	"WASD move  J/click light  K/E heavy  L/right click block  Shift dodge  "
+	"WASD move  J/click light  K/E heavy, hold to charge  L/right click block  Shift dodge  "
 	+ "Space jump, with attack to leap  Q lock\n"
 	+ "1 overlay  2 hitboxes  3 sliders  4 opponent mode  5 your shield  6 their shield  "
 	+ "P pause  I step  O slow-mo  R restart"
@@ -72,6 +72,20 @@ func _announce_riposte(fighters: Array[Fighter], window: float) -> void:
 	_riposte.add_theme_color_override("font_color", colour)
 
 
+## Takes the riposte's place on screen; a heavy is never a riposte.
+func _show_charge(f: Fighter) -> void:
+	if f.state != f.attack or not f.attack.charging:
+		return
+	var full: bool = f.attack.power() >= 1.0
+	_riposte.text = "FULL CHARGE" if full else "CHARGING"
+	_riposte.visible = true
+	_riposte.add_theme_color_override("font_color", Color.ORANGE_RED if full else Color.ORANGE)
+	_riposte_bar.visible = true
+	_riposte_bar.max_value = f.loadout.charge_max_time
+	_riposte_bar.value = f.attack.charge
+	_riposte_bar.modulate = Color(1.0, 0.35, 0.3) if full else Color(1.0, 0.7, 0.4)
+
+
 func refresh(duel: Node) -> void:
 	var fighters: Array[Fighter] = [duel.get("player") as Fighter, duel.get("enemy") as Fighter]
 	for i: int in 2:
@@ -95,6 +109,8 @@ func refresh(duel: Node) -> void:
 	_riposte_bar.visible = window > 0.0
 	_riposte_bar.max_value = fighters[0].tuning.riposte_window
 	_riposte_bar.value = window
+	_riposte_bar.modulate = Color.WHITE
+	_show_charge(fighters[0])
 	_message.text = message
 	_debug.visible = show_debug
 	if not show_debug:

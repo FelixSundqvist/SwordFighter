@@ -25,6 +25,12 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 
 ## Combat, first prototype
 - Attacks: light and heavy only, no directional aiming.
+- Charged heavy: holding the heavy button stops the swing drawn right back, and letting go strikes. It hides the moment of the blow.
+  - Damage grows with the time held and is at its most well before the strike is let go by itself, so holding on is a bluff.
+  - A blocker loses more stamina the longer the charge, and a full charge takes all of it, which breaks the guard. It can still be parried or dodged.
+  - While holding you can only creep forward. You cannot dodge or block, and being hit breaks the charge.
+  - A blade that heats and swells, a ring and sparks at full, the state word and a bar for your own show how far it is.
+  - The opponent charges too, and tries to dodge a full charge it would otherwise block.
 - Chain: a light press during a light swing or riposte that gets through (hit or guard break) follows with a quicker cut, alternating sides. Three swings at most; a miss or a block cannot chain. The later swings are quicker than a normal light attack on purpose. After a hit, there is only a tiny moment to dodge or raise a fresh block before the next cut; a guard already held comes up by itself.
 - Quick cut: a light press at the end of a dodge, or just after it, has a shorter wind-up, to meet an opponent that steps in. Not after the dodge out of a parry.
 - Punish: a hit on someone recovering from a swing or exhausted does more damage and lands harder. A leap against an open target has its own bigger damage instead.

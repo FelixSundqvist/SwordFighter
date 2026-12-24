@@ -1,11 +1,13 @@
 class_name Fighter
 extends CharacterBody3D
-## One duellist. Player and AI both drive it through move_dir, block_held and press().
+## One duellist. Player and AI both drive it through move_dir, block_held, heavy_held and press().
 
 const RADIUS: float = 0.4
 ## Presses that combine: a jump with any of the others is one leap.
 const LEAP_PRESSES: Array[StringName] = [&"jump", &"light", &"heavy", &"leap"]
 const RIPOSTE_GLOW: Material = preload("res://fighter/riposte_glow.tres")
+const CHARGE_FROM: Color = Color(1.0, 0.55, 0.1)
+const CHARGE_TO: Color = Color(1.0, 0.1, 0.05)
 
 @export var tuning: Tuning
 @export var loadout: Loadout
@@ -14,6 +16,8 @@ const RIPOSTE_GLOW: Material = preload("res://fighter/riposte_glow.tres")
 var opponent: Fighter
 var move_dir: Vector3 = Vector3.ZERO
 var block_held: bool = false
+## Keeps a heavy strike charging.
+var heavy_held: bool = false
 var locked_on: bool = true
 var buffered: StringName = &""
 var health: float = 0.0
@@ -72,6 +76,8 @@ var _aim: Vector2 = Vector2.ZERO
 ## Added to the aim while open, as (yaw, pitch): blended on its own, so a cut never pops out of it.
 var _sag: Vector2 = Vector2.ZERO
 var _material: StandardMaterial3D = StandardMaterial3D.new()
+var _charge_glow: StandardMaterial3D = StandardMaterial3D.new()
+var _charge_light: OmniLight3D = OmniLight3D.new()
 
 @onready var _body: MeshInstance3D = $Body
 @onready var _sword: Node3D = $SwordPivot
@@ -86,6 +92,11 @@ func _ready() -> void:
 	for s: FighterState in [idle, block, attack, dodge, jump, stagger, dead, exhausted]:
 		s.fighter = self
 	_body.material_override = _material
+	_charge_glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_charge_light.omni_range = 4.0
+	_charge_light.position.z = -0.8
+	_charge_light.visible = false
+	_wrist.add_child(_charge_light)
 	_word = _floating_label(64)
 	_event = _floating_label(80)
 	health = tuning.max_health
@@ -102,6 +113,7 @@ func reset(spawn: Vector3) -> void:
 	stamina = tuning.max_stamina
 	buffered = &""
 	block_held = false
+	heavy_held = false
 	move_dir = Vector3.ZERO
 	velocity = Vector3.ZERO
 	clock = 0.0
@@ -286,6 +298,7 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 	var damage: float = weapon.heavy_damage if heavy else weapon.light_damage
 	if attacker.attack.leap:
 		damage = weapon.leap_damage
+	damage *= attacker.attack.damage_scale()
 	var result: StringName = &"hit"
 	if state == block and _within(attacker, tuning.block_arc_degrees):
 		if block.parry_open() and not attacker.attack.riposte:
@@ -297,7 +310,12 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 			)
 			riposte_left = tuning.riposte_window
 			return &"parried"
-		spend(weapon.heavy_block_drain if heavy else weapon.light_block_drain)
+		var held: float = lerpf(1.0, weapon.charge_drain_scale, attacker.attack.power())
+		var drain: float = weapon.heavy_block_drain * held if heavy else weapon.light_block_drain
+		# A full charge takes everything, which is what breaks the guard.
+		if attacker.attack.power() >= 1.0:
+			drain = stamina
+		spend(drain)
 		# Chip damage never kills: only a clean hit can.
 		health = maxf(minf(health, 1.0), health - damage * loadout.chip_fraction)
 		attacker.attack.extra_recovery += weapon.blocked_recovery
@@ -420,6 +438,12 @@ func _pose(delta: float) -> void:
 			squash = 1.0 - 0.4 * attack.crouch()
 		angle = pose.x
 		lean = pose.y
+		var drawn: float = _charge_shown()
+		if drawn > 0.0:
+			# Drawn further back the longer it is held, trembling once full.
+			var shiver: float = 3.0 * sin(clock * 70.0 + attack.charge * 70.0)
+			angle -= 35.0 * drawn - (shiver if attack.power() >= 1.0 else 0.0)
+			lean += 8.0 * drawn
 	elif state == exhausted:
 		lean = -25.0
 	elif state == stagger and bounce > 0.0:
@@ -437,6 +461,7 @@ func _pose(delta: float) -> void:
 	var length: float = loadout.reach + _wrist.position.z
 	_blade.scale = Vector3(thick, thick, length / mesh.size.z)
 	_blade.position.z = -length / 2.0
+	_pose_charge(thick)
 	# Nearly the full colour: the word above says who does what.
 	_material.albedo_color = color.lerp(StateLook.COLORS.get(StateLook.word(self), color), 0.85)
 	_shield.visible = loadout.has_shield
@@ -471,6 +496,32 @@ func _pose(delta: float) -> void:
 	_body.position.y = lerpf(0.9 * _body.scale.y, 0.4, fallen) + _lift
 	_body.position.z = 0.9 * tip
 	_pose_shield(fallen, tip)
+
+
+## How much of the charge is on show: all of it while held, gone by the time it lands.
+func _charge_shown() -> float:
+	if state != attack or attack.charge <= 0.0:
+		return 0.0
+	var to_go: float = (attack.windup() - attack.time) / maxf(0.01, loadout.swing_time)
+	return attack.power() * clampf(to_go, 0.0, 1.0)
+
+
+## The blade heats from orange to red and swells; once full it flickers white.
+func _pose_charge(thick: float) -> void:
+	var shown: float = _charge_shown()
+	_charge_light.visible = shown > 0.0
+	if shown <= 0.0:
+		return
+	var tint: Color = CHARGE_FROM.lerp(CHARGE_TO, shown)
+	# Counted in charge, not clock time, so it flickers at the same rate at any speed.
+	if attack.power() >= 1.0 and fmod(attack.charge, 0.16) < 0.08:
+		tint = Color.WHITE
+	_charge_glow.albedo_color = tint
+	_charge_light.light_color = tint
+	_charge_light.light_energy = 3.0 * shown
+	_blade.material_override = _charge_glow
+	_blade.scale.x = thick + 1.5 * shown
+	_blade.scale.y = _blade.scale.x
 
 
 ## Held at the left side, brought to the front while blocking. Sinks and falls with the body.

@@ -136,6 +136,7 @@ func _tests() -> void:
 	_test_dodge_cut()
 	_test_punish()
 	_test_regen_curve()
+	_test_charge()
 	_test_exhaustion()
 	_test_real_hits()
 	await _test_paused_input()
@@ -897,3 +898,63 @@ func _test_regen_curve() -> void:
 	_check(_a.stamina - from > early, "recovery speeds up")
 	_a.spend(1.0)
 	_check(_a.regen_scale == t.regen_start_scale, "spending starts the curve again")
+
+
+func _test_charge() -> void:
+	var w: Loadout = _a.loadout
+	_fresh()
+	_a.heavy_held = true
+	_a.press(&"heavy")
+	_tick(w.heavy_windup + 0.3)
+	_check(_a.attack.charging and not _a.can_hit(_b), "holding delays the strike")
+	for way: Vector3 in [Vector3.FORWARD, Vector3.BACK]:
+		_a.move_dir = way
+		_tick(STEP)
+		var pace: float = w.move_speed * w.charge_move_scale if way == Vector3.FORWARD else 0.0
+		_check(absf(_a.velocity.length() - pace) < 0.05, "charging creeps forward only")
+	_a.move_dir = Vector3.ZERO
+	_a.heavy_held = false
+	_tick(w.swing_time + STEP)
+	_check(_a.can_hit(_b), "letting go strikes")
+	var scale: float = _a.attack.damage_scale()
+	_b.receive_hit(_a, true)
+	_check(scale > 1.0, "a held strike does more")
+	_check(
+		is_equal_approx(_b.health, _a.tuning.max_health - w.heavy_damage * scale), "charge damage"
+	)
+
+	_fresh()
+	_a.heavy_held = true
+	_a.press(&"heavy")
+	_tick(w.heavy_windup + w.charge_max_time + STEP * 2.0)
+	_check(not _a.attack.charging and _a.attack.time > _a.attack.hold_at(), "forced release")
+	_check(is_equal_approx(_a.attack.damage_scale(), w.charge_damage_scale), "damage caps")
+	_a.heavy_held = false
+
+	for held: float in [w.charge_full_time / 2.0, w.charge_full_time]:
+		_fresh()
+		_b.block_held = true
+		_tick(STEP)
+		_b.block.can_parry = false
+		_swing(_a, true)
+		_a.attack.charge = held
+		var drain: float = w.heavy_block_drain * lerpf(1.0, w.charge_drain_scale, _a.attack.power())
+		var stamina: float = _b.stamina
+		var result: StringName = _b.receive_hit(_a, true)
+		if held == w.charge_full_time:
+			drain = stamina
+		_check(is_equal_approx(stamina - _b.stamina, drain), "a charge drains a blocker more")
+		var expected: StringName = &"guard_break" if held == w.charge_full_time else &"blocked"
+		_check(result == expected, "only a full charge breaks a fresh guard: " + result)
+
+	_fresh()
+	_a.heavy_held = true
+	_a.press(&"heavy")
+	_tick(w.heavy_windup)
+	for action: StringName in [&"dodge", &"block"]:
+		_a.press(action)
+		_tick(STEP)
+		_check(_a.state == _a.attack, "no way out of a charge: " + action)
+	_a.receive_hit(_b, false)
+	_check(_a.state == _a.stagger, "a hit breaks the charge")
+	_a.heavy_held = false

@@ -16,6 +16,7 @@ static func drive(fighter: Fighter, camera_yaw: float) -> void:
 		)
 	)
 	fighter.block_held = Input.is_action_pressed("block") and not clicked
+	fighter.heavy_held = Input.is_action_pressed("heavy") and not clicked
 	for action: StringName in [&"light", &"heavy", &"dodge", &"block", &"jump"]:
 		if Input.is_action_just_pressed(action) and not clicked:
 			fighter.press(action)

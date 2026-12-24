@@ -22,6 +22,8 @@ var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var _wait: float = 0.0
 ## Seconds on its feet before a practice mode puts it down again.
 var _gap: float = 0.0
+## How long it means to hold the heavy it is swinging.
+var _charge_for: float = 0.0
 var _seen_for: float = 0.0
 var _exposed_for: float = 0.0
 var _decided: bool = false
@@ -46,6 +48,9 @@ func _init(seed_value: int) -> void:
 func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 	me.move_dir = Vector3.ZERO
 	me.block_held = mode == Mode.BLOCK_ONLY
+	if me.state != me.attack or me.attack.time > me.attack.hold_at():
+		_charge_for = 0.0
+	me.heavy_held = me.attack.charge < _charge_for
 	if me.state == me.attack or me.state == me.stagger or me.clock < delta * 2.0:
 		_wait = me.tuning.ai_wait
 	if me.clock < delta * 2.0:
@@ -95,6 +100,8 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 		if mode == Mode.CHAIN or mode == Mode.HEAVY_ONLY:
 			heavy = mode == Mode.HEAVY_ONLY
 		me.press(&"heavy" if heavy else &"light")
+		if heavy and rng.randf() < me.tuning.ai_charge_share:
+			_charge_for = rng.randf() * me.loadout.charge_max_time
 
 
 ## Practice only, so it sets the state itself instead of sending commands.
@@ -254,17 +261,26 @@ func _defend(me: Fighter, foe: Fighter, delta: float) -> bool:
 			)
 			if _defence == &"dodge":
 				# Dodging out of a parry is decided in _consider_escape.
-				if me.can_dodge() and me.state != me.stagger:
+				if me.can_dodge() and me.state != me.stagger and not foe.attack.charging:
 					me.press(&"dodge")
 				else:
 					_defence = &"block"
 	if mode == Mode.RIPOSTE:
 		_defence = &"block"
 		_parrying = true
+	if foe.attack.charging and _defence == &"dodge":
+		_defence = &"block"
 	# A parry waits for the last moment; a plain block goes up at once.
 	var due: bool = (
 		foe.attack.windup() - foe.attack.time <= me.loadout.parry_window * me.tuning.ai_parry_timing
 	)
+	# A full charge breaks a guard, so get out of its way instead unless trying to parry it.
+	var breaks: bool = foe.attack.power() >= 1.0 and not _parrying
+	if breaks and _defence == &"block" and me.can_dodge() and me.state != me.stagger:
+		if due and not foe.attack.charging:
+			me.press(&"dodge")
+		me.block_held = false
+		return true
 	me.block_held = _defence == &"block" and (due or not _parrying)
 	if me.block_held and _parrying and me.state != me.block:
 		me.press(&"block")

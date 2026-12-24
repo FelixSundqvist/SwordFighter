@@ -131,6 +131,8 @@ extends Resource
 ## Seconds the opponent holds back at round start and after it swings or is staggered.
 @export var ai_wait: float = 0.6
 @export var ai_heavy_share: float = 0.3
+## Share of the opponent's heavy swings it holds back, for up to the longest charge.
+@export var ai_charge_share: float = 0.5
 ## Share of the opponent's landed light swings it follows with a second.
 @export var ai_chain_share: float = 0.35
 ## Share of the opponent's parries it answers with a riposte.

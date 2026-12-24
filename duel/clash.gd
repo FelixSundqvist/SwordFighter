@@ -6,6 +6,8 @@ const TINT: Color = Color(1.0, 0.97, 0.88)
 const BLOCK_TINT: Color = Color(1.0, 0.65, 0.25)
 ## The colour family of the open states it ends.
 const RELEASE_TINT: Color = Color(0.85, 0.45, 1.0)
+## A heavy strike reaching full charge.
+const CHARGE_TINT: Color = Color(1.0, 0.25, 0.1)
 
 var _left: float = 0.0
 var _time: float = 1.0
@@ -43,10 +45,15 @@ func _ready() -> void:
 
 ## Sparks spray from between the two towards `toward`.
 func burst(toward: Fighter, tint: Color, strength: float) -> void:
-	var t: Tuning = toward.tuning
 	var guard: Vector3 = toward.opponent.position
-	position = guard.lerp(toward.position, 0.5) + Vector3.UP * 1.3
-	direction = (toward.position - guard).normalized() + Vector3.UP * 0.6
+	var at: Vector3 = guard.lerp(toward.position, 0.5) + Vector3.UP * 1.3
+	var spray: Vector3 = (toward.position - guard).normalized() + Vector3.UP * 0.6
+	flare(toward.tuning, at, spray, tint, strength)
+
+
+func flare(t: Tuning, at: Vector3, spray: Vector3, tint: Color, strength: float) -> void:
+	position = at
+	direction = spray
 	_glow.albedo_color = tint
 	_light.light_color = _glow.albedo_color
 	initial_velocity_min = t.spark_speed * strength * 0.3
