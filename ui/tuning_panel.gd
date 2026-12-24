@@ -86,13 +86,16 @@ func _save(resources: Array[Resource]) -> void:
 	var failed: bool = false
 	for resource: Resource in resources:
 		# So a playtest log shows what was tuned, and what was changed by accident.
-		for change: String in changes(resource):
-			print("Saved ", change)
+		# Read before saving, printed only if the file was really written.
+		var altered: PackedStringArray = changes(resource)
 		var error: Error = ResourceSaver.save(resource)
 		if error != OK:
 			failed = true
 			_status.text = "Save failed, see the log"
 			push_error("Could not save %s: %s" % [resource.resource_path, error_string(error)])
+			continue
+		for change: String in altered:
+			print("Saved ", change)
 	if not failed:
 		saved.emit()
 
