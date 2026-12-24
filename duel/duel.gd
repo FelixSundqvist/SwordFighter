@@ -14,6 +14,10 @@ const MAX_DISTANCE: float = 19.0
 const SWORD: Loadout = preload("res://fighter/loadouts/sword_only.tres")
 const SHIELD: Loadout = preload("res://fighter/loadouts/sword_shield.tres")
 const CLAYMORE: Loadout = preload("res://fighter/loadouts/claymore.tres")
+## Every weapon by its start option, in the order keys 5 and 6 step through them.
+const LOADOUTS: Dictionary[String, Loadout] = {
+	"sword": SWORD, "shield": SHIELD, "claymore": CLAYMORE
+}
 
 var wins: Array[int] = [0, 0]
 var round_over_for: float = -1.0
@@ -53,7 +57,9 @@ func _ready() -> void:
 	player.opponent = enemy
 	enemy.opponent = player
 	player.label_height = 0.5
-	panel.build([player.tuning, SWORD, SHIELD, CLAYMORE] as Array[Resource])
+	var tunable: Array[Resource] = [player.tuning]
+	tunable.append_array(LOADOUTS.values())
+	panel.build(tunable)
 	for problem: String in apply_options(OS.get_cmdline_user_args()):
 		push_error(problem)
 	_new_round()
@@ -80,9 +86,6 @@ func _log_mode(what: String) -> void:
 func apply_options(args: PackedStringArray) -> PackedStringArray:
 	var problems: PackedStringArray = []
 	var modes: Array = AiController.Mode.keys().map(func(k: String) -> String: return k.to_lower())
-	var loadouts: Dictionary[String, Loadout] = {
-		"sword": SWORD, "shield": SHIELD, "claymore": CLAYMORE
-	}
 	for arg: String in args:
 		if not arg.begins_with("--"):
 			continue
@@ -96,10 +99,10 @@ func apply_options(args: PackedStringArray) -> PackedStringArray:
 				else:
 					accepted = ", ".join(modes)
 			"--you", "--them":
-				if value in loadouts:
-					(player if option == "--you" else enemy).loadout = loadouts[value]
+				if value in LOADOUTS:
+					(player if option == "--you" else enemy).loadout = LOADOUTS[value]
 				else:
-					accepted = ", ".join(loadouts.keys())
+					accepted = ", ".join(LOADOUTS.keys())
 			"--nodie":
 				if value == "":
 					player.immortal = true
@@ -137,7 +140,7 @@ func restart() -> void:
 
 ## Steps to the next weapon setup and restarts, so nobody changes mid-swing.
 func toggle_loadout(fighter: Fighter) -> void:
-	var cycle: Array[Loadout] = [SWORD, SHIELD, CLAYMORE]
+	var cycle: Array = LOADOUTS.values()
 	fighter.loadout = cycle[(cycle.find(fighter.loadout) + 1) % cycle.size()]
 	restart()
 
