@@ -156,11 +156,12 @@ func tick(delta: float) -> void:
 		time += delta
 	fighter.velocity = -fighter.global_basis.z * (to_go - leap_left()) / delta
 	if charging:
-		var pace: float = fighter.loadout.move_speed * fighter.loadout.charge_move_scale
-		fighter.velocity = fighter.move_dir * pace
+		fighter.velocity = stride() * fighter.loadout.charge_move_scale
 	if not _paid and time >= windup():
 		_paid = true
 		fighter.spend(cost())
+	if not leap and not charging:
+		_step_in(delta)
 	# A leap flies where it was aimed, so a sidestep beats it.
 	if phase() == Phase.WINDUP and not leap:
 		fighter.turn(delta)
@@ -191,6 +192,17 @@ func tick(delta: float) -> void:
 			extra_recovery += weapon.leap_whiff_recovery if leap else weapon.whiff_recovery
 		if left() <= 0.0:
 			fighter.change(fighter.idle)
+
+
+## Forward in the part of the wind-up that can no longer be cancelled.
+func _step_in(delta: float) -> void:
+	var from: float = windup() * fighter.loadout.cancel_fraction
+	if time < from or time >= windup() or fighter.opponent == null:
+		return
+	var to: Vector3 = fighter.opponent.position - fighter.position
+	var room: float = Vector2(to.x, to.z).length() - fighter.loadout.attack_step_stop
+	var pace: float = fighter.loadout.attack_step / maxf(delta, windup() - from)
+	fighter.velocity = -fighter.global_basis.z * clampf(room / delta, 0.0, pace)
 
 
 ## The attack button came just before the jump button: take the swing back and leap.

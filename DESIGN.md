@@ -17,6 +17,8 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A duel goes to the first fighter with 2 round wins.
 - Simple stamina system. Over-attacking has a cost and leaves openings that a defensive player can use.
 - Blocking takes minor chip damage, which never kills.
+- Backing away from the opponent is slower than walking towards or around them, so a runner can be caught.
+- A swing steps forward towards an opponent out of arm's length, once it can no longer be cancelled. Up close nothing moves.
 - Loadouts: each weapon setup is a style with its own strengths and weaknesses, in speed, strength (damage) and defence.
   - Sword only: more agile and offensive, stricter parry and defense timing, more chip damage when defending.
   - Sword and shield: the balanced one. Slower movement and attacks, less chip damage, a more forgiving parry.

@@ -9,6 +9,10 @@ extends Resource
 @export var block_move_scale: float = 0.5
 @export var reach: float = 1.8
 @export var arc_degrees: float = 100.0
+## A swing steps this far towards an opponent out of arm's length, to catch one backing off.
+@export var attack_step: float = 1.3
+## The step stops this far from the other, so a fight up close does not change.
+@export var attack_step_stop: float = 1.4
 
 @export_group("Light attack")
 @export var light_windup: float = 0.45

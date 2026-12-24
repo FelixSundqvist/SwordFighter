@@ -192,7 +192,7 @@ func _test_walls() -> void:
 		_a.position = Vector3.ZERO
 		var heading: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 16.0)
 		_a.locked_on = false
-		for frame: int in 300:
+		for frame: int in 450:
 			await physics_frame
 			_a.move_dir = heading
 			_a.tick(STEP)
@@ -913,6 +913,8 @@ func _test_charge() -> void:
 		_a.move_dir = way
 		_tick(STEP)
 		var pace: float = w.move_speed * w.charge_move_scale
+		if way == Vector3.BACK:
+			pace *= _a.tuning.retreat_scale
 		_check(_a.velocity.is_equal_approx(way * pace), "charging creeps any way")
 	_a.move_dir = Vector3.ZERO
 	_a.heavy_held = false

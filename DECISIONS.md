@@ -102,3 +102,4 @@ Format: decision, then reason and rejected options where they were given.
 - **A chargeable heavy attack,** to make the blow hard to predict and to answer constant blocking. Full at 0.8 s, let go by itself at 1.6 s, up to 1.8 times the damage. A full charge empties a blocker's stamina. The holder creeps forward only, at 0.18 of walking speed (first tried 0.3).
 - **An attack is paid as its strike starts,** not on the button press. A cancelled swing is free, which makes feinting cheap; watched in PLAN.md.
 - **The charge creeps in any direction,** replaces forward only, **and glows blue,** replaces orange. The stamina bar eases down when spent.
+- **A runner must be catchable.** Backing away is 0.65 of walking speed (first tried 0.7), and a swing steps up to 1.3 m forward. Slower retreat alone was not enough: the feet stopped during a swing and the other got out of reach. Not tried: a passivity penalty, a sprint.

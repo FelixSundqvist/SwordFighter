@@ -85,6 +85,10 @@ extends Resource
 @export var block_bounce: float = 55.0
 @export var parry_bounce: float = 125.0
 
+@export_group("Movement")
+## Share of walking speed when backing straight away from the opponent.
+@export var retreat_scale: float = 0.65
+
 @export_group("Dodge")
 @export var dodge_cost: float = 25.0
 @export var dodge_time: float = 0.35
@@ -123,6 +127,8 @@ extends Resource
 @export_group("Opponent")
 ## In the practice modes, how long it stands before it is exhausted or broken again.
 @export var ai_practice_gap: float = 1.5
+## The avoidant opponent turns along the wall this far from the middle of the arena (metres).
+@export var ai_flee_wall: float = 7.0
 @export var ai_reaction: float = 0.22
 @export var ai_defend_chance: float = 0.6
 ## Share of the opponent's blocks that are timed as parries.

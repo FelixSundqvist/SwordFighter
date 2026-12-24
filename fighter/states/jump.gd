@@ -9,7 +9,7 @@ var _drift: Vector3 = Vector3.ZERO
 func enter() -> void:
 	time = 0.0
 	# No steering in the air.
-	_drift = fighter.move_dir * fighter.loadout.move_speed
+	_drift = stride()
 
 
 func tick(delta: float) -> void:
