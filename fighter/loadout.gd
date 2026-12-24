@@ -3,6 +3,8 @@ extends Resource
 ## Numbers that differ between weapon setups. Times are in seconds.
 
 @export var has_shield: bool = false
+## Sounds this weapon replaces, by player name in duel_audio.tscn. The rest play the default.
+@export var sounds: Dictionary[String, AudioStream] = {}
 
 @export_group("Movement and reach")
 ## Walking speed, in metres per second.

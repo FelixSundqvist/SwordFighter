@@ -111,11 +111,3 @@ stream = SubResource("AudioStreamRandomizer_rhit")
 [node name="ChargeFull" type="AudioStreamPlayer" parent="."]
 stream = SubResource("AudioStreamRandomizer_riposte")
 pitch_scale = 1.7
-
-[node name="BlockedShield" type="AudioStreamPlayer" parent="."]
-stream = SubResource("AudioStreamRandomizer_auwow")
-max_polyphony = 2
-
-[node name="ParriedShield" type="AudioStreamPlayer" parent="."]
-stream = SubResource("AudioStreamRandomizer_yqaox")
-max_polyphony = 2

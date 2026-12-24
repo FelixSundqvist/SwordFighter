@@ -20,7 +20,7 @@ func _tests() -> void:
 	_test_hit_effects()
 	_test_dust()
 	_test_mark()
-	_test_contact_sounds()
+	_test_weapon_sounds()
 	_test_final_blow()
 	_test_riposte_cue()
 	_test_tuning_panel()
@@ -193,29 +193,24 @@ func _test_mark() -> void:
 	_check(_duel.get("_marks") == 1, "the mark key marks")
 
 
-## A block or parry is heard as what took it: blade or shield.
-func _test_contact_sounds() -> void:
-	var sounds: Array[String] = []
-	var record: Callable = func(sound: String) -> void: sounds.append(sound)
-	_duel.connect("sound_played", record)
-	for suffix: String in ["", "Shield"]:
-		if suffix == "Shield":
-			_duel.call("toggle_loadout", _b)
-		_fresh()
-		_guard(_b)
-		_tick(0.3)
-		_swing(_a)
-		_duel.call("_resolve_hits")
-		_fresh()
-		_swing(_a)
-		_guard(_b)
-		_tick(STEP)
-		_duel.call("_resolve_hits")
-		_check(sounds.has("Blocked" + suffix), "block sound %s: %s" % [suffix, sounds])
-		_check(sounds.has("Parried" + suffix), "parry sound %s: %s" % [suffix, sounds])
-		sounds.clear()
+## A weapon's own sound replaces the default, and on a guard it is the defender's that is heard.
+func _test_weapon_sounds() -> void:
+	var audio: Node = _duel.get_node("Audio")
+	for loadout: Loadout in [_a.loadout, _duel.get("SHIELD") as Loadout]:
+		for sound: String in loadout.sounds:
+			_check(audio.has_node(sound), "%s is no sound" % sound)
 	_duel.call("toggle_loadout", _b)
-	_duel.disconnect("sound_played", record)
+	var own: AudioStream = AudioStreamRandomizer.new()
+	_b.loadout.sounds["Blocked"] = own
+	_fresh()
+	_guard(_b)
+	_tick(0.3)
+	_swing(_a)
+	_duel.call("_resolve_hits")
+	var player_node: AudioStreamPlayer = audio.get_node("Blocked_%d" % own.get_instance_id())
+	_check(player_node.stream == own, "the shield's block is heard")
+	_b.loadout.sounds.erase("Blocked")
+	_duel.call("toggle_loadout", _b)
 
 
 ## Heavy steps and leap landings raise dust; a heavy that does not step and a light do not.

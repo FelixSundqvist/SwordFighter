@@ -172,7 +172,7 @@ func _swoosh(fighter: Fighter, delta: float) -> void:
 		return
 	var at: float = maxf(0.0, fighter.attack.windup() - player.tuning.swoosh_lead)
 	if fighter.attack.time > at and fighter.attack.time - delta <= at:
-		_play("RiposteSwing" if fighter.attack.riposte else "Swing")
+		_play("RiposteSwing" if fighter.attack.riposte else "Swing", fighter.loadout)
 
 
 ## Dust as weight comes down: a landing, a heavy step, the loser hitting the floor.
@@ -215,12 +215,23 @@ func _charge_cue(fighter: Fighter, delta: float) -> void:
 		clash.flare(
 			fighter.tuning, blade.global_position, Vector3.UP, fighter.tuning.charge_color, 0.6
 		)
-		_play("ChargeFull")
+		_play("ChargeFull", fighter.loadout)
 
 
-func _play(sound: String) -> void:
+## `of` is whose weapon is heard: its own sound, if it has one, replaces the default.
+func _play(sound: String, of: Loadout) -> void:
 	# Looked up before the headless skip, so a renamed player fails the checks too.
 	var player_node: AudioStreamPlayer = $Audio.get_node(sound)
+	var own: AudioStream = of.sounds.get(sound)
+	if own != null:
+		# A player of its own, as changing a player's stream cuts off what it is playing.
+		var key: String = "%s_%d" % [sound, own.get_instance_id()]
+		if not $Audio.has_node(key):
+			var copy: AudioStreamPlayer = player_node.duplicate()
+			copy.name = key
+			copy.stream = own
+			$Audio.add_child(copy)
+		player_node = $Audio.get_node(key)
 	sound_played.emit(sound)
 	# Headless checks have no ears, and Godot reports sounds cut off at quit as leaks.
 	if DisplayServer.get_name() != "headless":
@@ -242,16 +253,15 @@ func _resolve_hits() -> void:
 		if result != &"dodged":
 			attacker.attack.has_hit = true
 			if result != &"ignored":
-				var sound: String = String(result).to_pascal_case()
-				# A shield sounds different from a blade taking the same blow.
-				if result in [&"blocked", &"parried"] and attacker.opponent.loadout.has_shield:
-					sound += "Shield"
-				_play(sound)
+				# A blow on a guard sounds like the guard, a blow on the body like the weapon.
+				var struck: bool = result in [&"blocked", &"parried"]
+				var heard: Loadout = attacker.opponent.loadout if struck else attacker.loadout
+				_play(String(result).to_pascal_case(), heard)
 				# The player parried: ring for the riposte.
 				if result == &"parried" and attacker == enemy:
-					_play("Riposte")
+					_play("Riposte", attacker.opponent.loadout)
 				if attacker.attack.riposte:
-					_play("RiposteHit")
+					_play("RiposteHit", attacker.loadout)
 				_impact(attacker, swing[1], result)
 			var note: String = " while open" if attacker.attack.opened else ""
 			print("%s -> %s: %s%s" % [attacker.name, attacker.opponent.name, result, note])
