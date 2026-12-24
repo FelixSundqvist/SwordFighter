@@ -19,12 +19,15 @@ func _check(ok: bool, what: String) -> void:
 		push_error("FAILED: " + what)
 
 
+## Bodies are pushed apart closer than about 1.6 m.
 func _fresh() -> void:
 	_duel.call("restart")
 	_a.position = Vector3(0.0, 0.0, 0.7)
 	_b.position = Vector3(0.0, 0.0, -0.7)
 
 
+## Outside a physics frame a fighter moves less than its velocity says: measure velocity, or await
+## physics_frame before measuring distance.
 func _tick(seconds: float) -> void:
 	for i: int in roundi(seconds / STEP):
 		_a.tick(STEP)

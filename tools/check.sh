@@ -6,17 +6,29 @@ if ! command -v gdlint >/dev/null; then
 	exit 1
 fi
 fail=0
+failed=""
+# Marks the run as failed and keeps one line for the summary at the end.
+note() {
+	fail=1
+	failed="$failed
+  $1"
+}
 scripts=$(find . -name '*.gd' -not -path './.godot/*')
 # Script paths are snake_case, so word splitting is safe.
-gdlint $scripts || fail=1
-gdformat --check $scripts || fail=1
+gdlint $scripts || note gdlint
+gdformat --check $scripts || note gdformat
 run() {
 	out=$(godot --headless --path . "$@" 2>&1)
 	status=$?
 	case $out in *ERROR*) status=1 ;; esac
 	[ $status = 0 ] && return
-	fail=1
-	printf 'godot %s failed (%s)\n%s\n' "$*" "$status" "$out"
+	note "godot $* ($status)"
+	lines=$(printf '%s\n' "$out" | sed -n 's/^ERROR: FAILED: /    /p')
+	[ -n "$lines" ] && failed="$failed
+$lines"
+	# The fight log buries the error.
+	printf 'godot %s failed (%s)\n' "$*" "$status"
+	printf '%s\n' "$out" | grep -vE '^\[[0-9]+\.[0-9]+\] |^[A-Za-z]+ -> [A-Za-z]+: '
 }
 run --import
 # --quit-after stops a script that crashed before reaching quit().
@@ -24,17 +36,16 @@ run --script res://tools/check_scripts.gd --quit-after 600
 # The tests say so when they reach the end; being cut off by --quit-after still exits 0.
 for suite in tests/test_*.gd; do
 	run --fixed-fps 60 --script "res://$suite" --quit-after 20000
-	case $out in *"tests ok"*) ;; *) fail=1; echo "$suite failed or did not finish" ;; esac
+	case $out in *"tests ok"*) ;; *) note "$suite failed or did not finish" ;; esac
 done
 # The same seeded fight must go the same way whatever the drawing speed.
 for fps in 30 144; do
 	run --fixed-fps $fps --script res://tests/frame_rate.gd --quit-after 20000
 	print=$(echo "$out" | grep '^fingerprint [1-9]')
 	[ -n "$print" ] && [ "${first:=$print}" = "$print" ] && continue
-	fail=1
-	echo "the fight changed at $fps fps, or did not finish"
+	note "the fight changed at $fps fps, or did not finish"
 done
 # --fixed-fps runs the frames without waiting for real time.
 run --fixed-fps 60 --quit-after 900
-[ $fail = 0 ] && echo "check ok"
+if [ $fail = 0 ]; then echo "check ok"; else printf 'check failed:%s\n' "$failed"; fi
 exit $fail
