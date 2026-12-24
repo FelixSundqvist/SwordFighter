@@ -307,6 +307,14 @@ func _test_tuning_panel() -> void:
 		"no empty engine category"
 	)
 
+	for script: GDScript in [Tuning as GDScript, Loadout as GDScript]:
+		var texts: Dictionary[String, String] = TuningPanel.descriptions(script)
+		for property: Dictionary in (script.new() as Resource).get_property_list():
+			if not property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				continue
+			if property.type in [TYPE_FLOAT, TYPE_COLOR]:
+				_check(texts.has(property.name), "%s has no ## description" % property.name)
+
 	_check(not panel.open("nothing"), "an unknown category is refused")
 
 	var toggle: Button

@@ -2,6 +2,7 @@ class_name TuningPanel
 extends CanvasLayer
 ## A slider per number and a picker per colour in the given resources. Changes apply at once.
 ## A row that differs from its file is highlighted and can be reset.
+## The (?) on a row shows the comment above the value in its script.
 
 signal saved
 
@@ -39,6 +40,7 @@ func build(resources: Array[Resource]) -> void:
 		header.text = "--- %s ---" % resource.resource_path.get_file().get_basename()
 		rows.add_child(header)
 		var defaults: Resource = (resource.get_script() as GDScript).new()
+		var texts: Dictionary[String, String] = descriptions(resource.get_script())
 		var title: String = ""
 		var section: VBoxContainer = rows
 		for property: Dictionary in resource.get_property_list():
@@ -56,6 +58,21 @@ func build(resources: Array[Resource]) -> void:
 					_add_color_row(section, resource, property.name)
 				else:
 					_add_row(section, resource, property.name, defaults.get(property.name))
+				_add_help(section, texts.get(property.name, ""))
+
+
+## The `##` comment above each exported value, by name. Empty in a build without sources.
+static func descriptions(script: GDScript) -> Dictionary[String, String]:
+	var found: Dictionary[String, String] = {}
+	var comment: PackedStringArray = []
+	for line: String in script.source_code.split("\n"):
+		if line.begins_with("## "):
+			comment.append(line.substr(3))
+			continue
+		if line.begins_with("@export var ") and not comment.is_empty():
+			found[line.get_slice(" ", 2).trim_suffix(":")] = "\n".join(comment)
+		comment.clear()
+	return found
 
 
 ## Shows the panel with every category whose title starts with `prefix` open.
@@ -206,6 +223,19 @@ func _add_color_row(rows: VBoxContainer, resource: Resource, key: String) -> voi
 			file[0] = picker.color
 			_mark(head, false)
 	)
+
+
+## Puts the icon at the end of the row added last: its name line is the last box in `rows`.
+func _add_help(rows: VBoxContainer, text: String) -> void:
+	var heads: Array[Node] = rows.get_children().filter(
+		func(node: Node) -> bool: return node is HBoxContainer
+	)
+	var icon: Label = Label.new()
+	icon.text = "(?)"
+	icon.tooltip_text = text
+	# Labels ignore the mouse by default, and then show no tooltip.
+	icon.mouse_filter = Control.MOUSE_FILTER_PASS
+	heads.back().add_child(icon)
 
 
 ## The name of a value, and its reset button.

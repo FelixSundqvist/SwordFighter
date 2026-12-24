@@ -3,16 +3,22 @@ extends Resource
 ## Values shared by both fighters. Read at use time, so edits apply immediately.
 
 @export_group("Health and stamina")
+## Health each fighter starts a round with.
 @export var max_health: float = 150.0
+## Size of the stamina bar.
 @export var max_stamina: float = 100.0
+## Stamina returned per second, before the start and full shares.
 @export var stamina_regen: float = 38.0
+## Seconds after spending before stamina starts to return.
 @export var regen_delay: float = 0.5
 ## How softly the bar slides down when stamina is spent (seconds; about three of these to settle).
 @export var stamina_drain_time: float = 0.08
 ## Recovery starts at this share of stamina_regen and builds to the full share over the ramp time.
 ## Both shares at 1 give a steady rate.
 @export var regen_start_scale: float = 0.5
+## Share of stamina_regen reached once the ramp is over.
 @export var regen_full_scale: float = 1.5
+## Seconds for recovery to build from the start share to the full share.
 @export var regen_ramp_time: float = 1.0
 ## Time you can do nothing after running out of stamina.
 @export var exhausted_time: float = 1.0
@@ -20,11 +26,13 @@ extends Resource
 @export var block_stamina_drain: float = 3.0
 
 @export_group("Parry, riposte and stagger")
+## Seconds block must have been released before a new press can parry.
 @export var parry_rearm: float = 0.35
 ## How long after a parry a light press becomes a riposte.
 @export var riposte_window: float = 1.0
 ## Being parried locks you this long. Only a dodge gets out early.
 @export var parried_stagger: float = 0.45
+## Seconds you are helpless after your guard is broken.
 @export var guard_break_stagger: float = 1.2
 ## Ends just before a chained cut lands, so blocking or dodging it takes quick hands.
 @export var hit_stagger: float = 0.34
@@ -34,10 +42,13 @@ extends Resource
 @export var block_arc_degrees: float = 180.0
 
 @export_group("Impact and feel")
-## Colours of the contact effects, one per outcome so they can be told apart.
+## Colour of the flash and sparks when a hit lands.
 @export var hit_color: Color = Color(1.0, 0.38, 0.06)
+## Colour of the flash and sparks when a counter lands.
 @export var counter_color: Color = Color(1.0, 0.8, 0.2)
+## Colour of the flash and sparks of a block or guard break.
 @export var block_color: Color = Color(1.0, 0.65, 0.25)
+## Colour of the flash and sparks of a parry.
 @export var parry_color: Color = Color(1.0, 0.97, 0.88)
 ## The colour family of the open states a release ends.
 @export var release_color: Color = Color(0.85, 0.45, 1.0)
@@ -51,7 +62,9 @@ extends Resource
 @export var knockback_distance: float = 2.2
 ## A block of a light blow: felt, but less than a parry.
 @export var block_hit_stop: float = 0.08
+## Camera shake on a block of a light blow, in metres.
 @export var block_shake: float = 0.06
+## Degrees a blocker's body is jolted back. Only drawn.
 @export var block_recoil: float = 18.0
 ## Size of the flash and sparks of a block, as a share of a parry's.
 @export var block_spark_scale: float = 0.55
@@ -59,45 +72,63 @@ extends Resource
 @export var punish_hit_stop: float = 0.11
 ## A riposte that lands is felt more than any other blow.
 @export var riposte_hit_stop: float = 0.14
-## A parry stands out from a block, and the blow that ends a round from everything else.
+## Seconds both freeze on a parry.
 @export var parry_hit_stop: float = 0.12
+## Seconds both freeze on the blow that ends a round.
 @export var final_hit_stop: float = 0.3
-## Degrees a struck fighter is knocked off balance, and seconds to recover. Only drawn.
+## Degrees a light hit knocks the body off balance. Only drawn.
 @export var recoil: float = 14.0
+## Seconds to recover balance after a light hit.
 @export var recoil_time: float = 0.25
-## The same for a heavy strike, counter, guard break or final blow.
+## Degrees of the same for a heavy, counter, guard break or final blow.
 @export var heavy_recoil: float = 28.0
+## Seconds to recover balance after a big blow or being parried.
 @export var heavy_recoil_time: float = 0.5
-## Being parried throws the attacker off furthest, with a flash and sparks where the blades meet.
+## Degrees a parried attacker is thrown off balance. Only drawn.
 @export var parry_recoil: float = 40.0
+## Camera shake on a parry, in metres.
 @export var parry_shake: float = 0.08
+## Width of a parry's flash, in metres. Other flashes are a share of it.
 @export var flash_size: float = 0.7
+## Seconds a contact flash lasts.
 @export var flash_time: float = 0.12
+## How fast sparks fly, in metres per second.
 @export var spark_speed: float = 7.0
+## Seconds sparks live.
 @export var spark_time: float = 0.4
-## Hit flash size as a share of a parry's. Counter, full charge and final blow are 1.
+## Hit flash of a light blow, as a share of a parry's. Full-size blows are 1.
 @export var light_hit_scale: float = 0.7
+## Hit flash of a heavy, punishing or open blow, as a share of a parry's.
 @export var heavy_hit_scale: float = 0.85
 ## The final blow's flash lingers.
 @export var final_flash_time: float = 0.35
-## Dust off the floor: full size on a leap landing and the loser's fall, a share of it
-## on a jump landing or heavy step.
+## Colour of the dust off the floor.
 @export var dust_color: Color = Color(0.78, 0.72, 0.62)
+## Radius of the largest dust puffs, in metres.
 @export var dust_size: float = 0.18
+## How fast dust spreads, in metres per second.
 @export var dust_speed: float = 4.0
+## Seconds dust lasts.
 @export var dust_time: float = 0.45
+## Dust of a jump landing or heavy step, as a share of the full puff.
 @export var small_dust_scale: float = 0.55
-## The loser of a round is thrown this far and high (metres), landing after this many seconds.
+## Metres the loser of a round is thrown.
 @export var thrown_distance: float = 3.0
+## Metres high the loser flies.
 @export var thrown_height: float = 0.7
+## Seconds until the loser lands.
 @export var thrown_time: float = 0.55
+## Camera shake on a heavy strike or guard break, in metres.
 @export var heavy_shake: float = 0.12
+## Camera shake on a counter or full charge, in metres.
 @export var riposte_shake: float = 0.18
+## Seconds a camera shake takes to die out.
 @export var shake_time: float = 0.25
 ## The swoosh starts this long before the hit, or with the swing if the wind-up is shorter.
 @export var swoosh_lead: float = 0.12
-## Degrees the attacker's blade is knocked back by a block, and by a parry.
+## Degrees the attacker's blade is knocked back by a block.
 @export var block_bounce: float = 55.0
+## Degrees the attacker's blade is knocked back by a parry.
 @export var parry_bounce: float = 125.0
 
 @export_group("Movement")
@@ -105,15 +136,21 @@ extends Resource
 @export var retreat_scale: float = 0.65
 
 @export_group("Controls and rounds")
+## Seconds a press is remembered until the fighter can act on it.
 @export var input_buffer: float = 0.15
 ## Jump this soon after an attack press turns the swing into a leap.
 @export var leap_press_gap: float = 0.1
+## How fast a fighter turns. Higher snaps round sooner.
 @export var turn_speed: float = 10.0
+## Seconds between a round ending and the next starting.
 @export var round_pause: float = 2.0
 
 @export_group("Camera")
+## Metres the camera sits behind you.
 @export var camera_distance: float = 4.0
+## Metres the camera sits above the floor.
 @export var camera_height: float = 2.6
+## Metres the camera sits to the side, over your shoulder.
 @export var camera_shoulder: float = 1.5
 
 @export_group("Opponent")
@@ -121,15 +158,19 @@ extends Resource
 @export var ai_practice_gap: float = 1.5
 ## The avoidant opponent turns along the wall this far from the middle of the arena (metres).
 @export var ai_flee_wall: float = 7.0
+## Seconds before the opponent notices what you do. Lower is harder.
 @export var ai_reaction: float = 0.22
+## Share of your attacks it defends against, by blocking or dodging.
 @export var ai_defend_chance: float = 0.6
 ## Share of the opponent's blocks that are timed as parries.
 @export var ai_parry_chance: float = 0.25
 ## When the opponent presses a parry: this share of the parry window before the hit.
 @export var ai_parry_timing: float = 0.5
+## About how many times a second it decides to attack, once free to.
 @export var ai_attack_rate: float = 1.3
 ## Seconds the opponent holds back at round start and after it swings or is staggered.
 @export var ai_wait: float = 0.6
+## Share of its attacks that are heavy.
 @export var ai_heavy_share: float = 0.3
 ## Share of the opponent's heavy swings it holds back, for up to the longest charge.
 @export var ai_charge_share: float = 0.5
@@ -139,11 +180,13 @@ extends Resource
 @export var ai_riposte_share: float = 0.6
 ## Share of those ripostes held back by the delay, to catch an early dodge.
 @export var ai_riposte_delay_share: float = 0.5
+## Seconds it holds back a delayed counter.
 @export var ai_riposte_delay: float = 0.2
 ## How long the opponent presses on after you dodge out of its parry.
 @export var ai_chase_time: float = 1.0
 ## Share of your parries the opponent tries to dodge out of, up to the spread after it opens.
 @export var ai_escape_share: float = 0.6
+## Random extra seconds before it dodges out of your parry.
 @export var ai_escape_spread: float = 0.12
 ## Share of the opponent's defences that are dodges.
 @export var ai_dodge_share: float = 0.25
