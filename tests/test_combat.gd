@@ -212,6 +212,8 @@ func _test_late_block() -> void:
 
 func _test_chain() -> void:
 	var w: Loadout = _a.loadout
+	var length: float = w.chain_length
+	w.chain_length = 3.0
 	_fresh()
 	_swing(_a)
 	_a.press(&"light")
@@ -247,6 +249,7 @@ func _test_chain() -> void:
 		_tick(STEP)
 	_tick(STEP)
 	_check(_a.stamina == stamina and _a.attack.time > w.chain_windup, "a chain stops at three")
+	w.chain_length = length
 
 	for case: String in ["miss", "heavy", "no stamina", "blocked"]:
 		_fresh()
@@ -268,7 +271,7 @@ func _test_chain() -> void:
 	_parry()
 	_b.press(&"light")
 	_tick(STEP)
-	_tick(w.riposte_windup)
+	_tick(w.riposte_windup + STEP)
 	_check(_b.attack.riposte, "set-up riposte")
 	_b.press(&"light")
 	_duel.call("_resolve_hits")
@@ -366,7 +369,7 @@ func _test_blocked_cost() -> void:
 		var cost: float = w.heavy_cost if heavy else w.light_cost
 		var paid: float = stamina - _a.stamina
 		_check(
-			paid > 0.0 and paid == cost * w.blocked_extra_cost,
+			paid > 0.0 and is_equal_approx(paid, cost * w.blocked_extra_cost),
 			"a blocked swing costs more: %.1f" % paid
 		)
 

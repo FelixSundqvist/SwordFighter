@@ -33,6 +33,8 @@ func _test_attack_step() -> void:
 		_tick(w.light_windup)
 		var moved: float = _a.position.distance_to(from)
 		if apart > near:
-			_check(absf(moved - w.attack_step) < 0.05, "a swing steps in: %f" % moved)
+			# The step starts and ends between two ticks.
+			var tick: float = w.attack_step * STEP / (w.light_windup * (1.0 - w.cancel_fraction))
+			_check(absf(moved - w.attack_step) < tick * 2.0, "a swing steps in: %f" % moved)
 		else:
 			_check(moved < 0.05, "and stays put up close: %f" % moved)

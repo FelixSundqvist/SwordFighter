@@ -17,6 +17,8 @@ For the reviewer. Only judgement calls belong here; anything a machine can check
 
 ## Tests
 - A combat or round rule has a check in `tests/`, asserting what the player would notice.
+- Tests check rules and how values relate, never a tuned number: read it from the Resource, or set it in the test when the case needs a certain value.
+  Tuning may then only fail a test by breaking a rule in DESIGN.md. Trying a value out needs no test change.
 - A fixed bug leaves a check that fails without the fix.
 
 ## Keeping these useful

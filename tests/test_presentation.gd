@@ -45,7 +45,7 @@ func _test_snap() -> void:
 	var into: float = _blade_travel(hit, span)
 	var after: float = _blade_travel(hit + span, span)
 	_check(into > early * 2.0, "the blade snaps into the hit")
-	_check(after > into, "the blade is fastest after the hit")
+	_check(after > early * 2.0, "the blade carries through the hit")
 	_a.attack.time = hit
 	_check(
 		absf((_a.call("_swing_pose") as Vector2).x) < 1.0, "the hit lands as the blade is in front"

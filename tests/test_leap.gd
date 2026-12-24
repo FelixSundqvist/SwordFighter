@@ -139,7 +139,9 @@ func _test_leap() -> void:
 		_b.receive_hit(_a, false)
 		var quick: bool = _a.attack.left() < t.hit_stagger
 		_check(quick == (case != "blocking"), "only a clean leap recovers quickly: " + case)
-		var cost: float = t.jump_cost + w.leap_cost * (2.0 if case == "blocking" else 1.0)
+		var cost: float = t.jump_cost + w.leap_cost
+		if case == "blocking":
+			cost += w.leap_cost * w.blocked_extra_cost
 		var paid: float = t.max_stamina - _a.stamina
 		_check(is_equal_approx(paid, cost), "leap cost while %s: %f" % [case, paid])
 		var expected: float = w.leap_open_damage
