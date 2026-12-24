@@ -12,7 +12,9 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - Files and folders in snake_case. Group by feature, following Folder structure below.
 - Gameplay numbers (speed, stamina, damage, timings) live in Resource files, never as constants in scripts.
   They must be adjustable while the game runs.
-- No AI-generated art, sound, music or models. Log every third-party asset and its license in assets/CREDITS.md.
+- AI-generated art, sound, music and models are prototype placeholders only; none ship. Each lives in `assets/ai/<asset_name>/`,
+  every file named `ai_*`, with a row in assets/AI_ASSETS.md. Edited by hand, it is still AI-generated. Shapes drawn by code are not.
+- Log every third-party asset and its license in assets/CREDITS.md.
 - Other games are inspiration only, and must not be identifiable. Take the general principle, then find our own version of it.
   Never use their art, sounds, assets, names, signature effects or looks, or exact numbers. Never write down a title, character, link,
   measurement or recognisable description of a source: not in files, code, commit messages or chat replies.
@@ -56,7 +58,7 @@ arena/            level, lighting
 camera/           third-person camera
 ui/               health and stamina bars, menus
 tuning/           shared game values, live slider panel
-assets/           third-party only, one folder per pack with its license
+assets/           third-party, one folder per pack with its license; ai/ for AI placeholders
 tests/            combat, opponent (AI) and presentation suites, frame rate comparison
 tools/            check script, screenshot, swing capture and balance scripts, git hooks
 ```
