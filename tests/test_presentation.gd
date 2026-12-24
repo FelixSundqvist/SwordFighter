@@ -71,7 +71,7 @@ func _test_snap() -> void:
 	_check(after > early * 2.0, "the blade carries through the hit")
 	_a.attack.time = hit
 	_check(
-		absf((_a.call("_swing_pose") as Vector2).x) < 1.0, "the hit lands as the blade is in front"
+		absf((_a.view.swing_pose() as Vector2).x) < 1.0, "the hit lands as the blade is in front"
 	)
 
 	# Choppiness is a sudden change of speed from one frame to the next.
@@ -250,9 +250,9 @@ func _test_weapon_drawing() -> void:
 		_fresh()
 		_a.press(&"heavy")
 		_tick(loadout.heavy_windup - loadout.swing_time)
-		_a.call("_process", 0.0)
+		_a.view.call("_process", 0.0)
 		var blade: MeshInstance3D = _a.get_node("SwordPivot/Wrist/Blade")
-		seen.append(Vector2(blade.scale.x, absf(_a.blade_pose().x)))
+		seen.append(Vector2(blade.scale.x, absf(_a.view.blade_pose().x)))
 	_check(seen[1].x > seen[0].x and seen[1].y > seen[0].y, "claymore looks bigger: %s" % [seen])
 	_a.loadout = sword
 
@@ -336,11 +336,11 @@ func _test_dust() -> void:
 	_duel.call("_raise_dust", _a, STEP)
 	_check(not dust.emitting, "nor again when the time is held")
 
-	var body: Node3D = _a.get("_body")
-	_a.call("_pose", 1.0)
+	var body: Node3D = _a.view.get("_body")
+	_a.view.call("_pose", 1.0)
 	var upright: float = body.scale.y
 	_tick(0.5 / _a.tuning.exhausted_breath_rate)
-	_a.call("_pose", 1.0)
+	_a.view.call("_pose", 1.0)
 	_check(body.scale.y < upright - _a.tuning.exhausted_breath * 0.5, "it heaves")
 
 	_fresh()
@@ -353,10 +353,10 @@ func _test_dust() -> void:
 	_check(clash.flatness == 1.0 and glow.no_depth_test, "a release opens a ring over the bodies")
 	_check((_duel.get("_back") as Clash).emitting, "sparks off the back")
 	_check((_duel.get("_dust") as Dictionary)[_b].emitting, "dust under the released")
-	var skin: StandardMaterial3D = _b.get("_material")
-	_b.call("_pose", STEP)
+	var skin: StandardMaterial3D = _b.view.get("_material")
+	_b.view.call("_pose", STEP)
 	_check(skin.emission_enabled, "the released flashes")
-	_b.call("_pose", 1.0)
+	_b.view.call("_pose", 1.0)
 	_check(not skin.emission_enabled, "the flash passes")
 
 
@@ -416,10 +416,10 @@ func _test_riposte_cue() -> void:
 	_check(not label.visible, "no riposte cue without a parry")
 	_a.riposte_left = _a.tuning.riposte_window
 	hud.call("refresh", _duel)
-	_a.call("_pose", STEP)
+	_a.view.call("_pose", STEP)
 	_check(label.visible, "the screen says a riposte is ready")
 	var blade: MeshInstance3D = _a.get_node("SwordPivot/Wrist/Blade")
-	_check(blade.material_override == Fighter.RIPOSTE_GLOW, "the blade glows")
+	_check(blade.material_override == FighterView.RIPOSTE_GLOW, "the blade glows")
 	_check(blade.scale.x > 1.0, "the blade is thicker")
 	var bar: ProgressBar = hud.get("_riposte_bar")
 	_a.riposte_left = _a.tuning.riposte_window / 2.0
@@ -427,7 +427,7 @@ func _test_riposte_cue() -> void:
 	_check(bar.visible and absf(bar.ratio - 0.5) < 0.05, "the bar shrinks with the window")
 	_a.spend(_a.stamina)
 	hud.call("refresh", _duel)
-	_a.call("_pose", STEP)
+	_a.view.call("_pose", STEP)
 	_check(not label.visible and not bar.visible, "exhaustion withdraws the riposte")
 	_check(blade.material_override == null and blade.scale.x == 1.0, "the glow clears")
 
@@ -613,18 +613,18 @@ func _blade_travel(time: float, span: float) -> float:
 ## Where the blade points: the hand's angle plus the wrist's whip.
 func _blade_angle(time: float) -> float:
 	_a.attack.time = time
-	return (_a.call("_swing_pose") as Vector2).x + (_a.call("_whip") as float)
+	return (_a.view.swing_pose() as Vector2).x + (_a.view.whip() as float)
 
 
 ## What is drawn matches the rules: the blade reaches and a guard crosses the body.
 func _test_poses() -> void:
 	_fresh()
-	_b.call("_pose", 1.0)
+	_b.view.call("_pose", 1.0)
 	var blade: MeshInstance3D = _b.get_node("SwordPivot/Wrist/Blade")
 	var tip: float = -0.4 + blade.position.z - blade.mesh.get_aabb().size.z * blade.scale.z / 2.0
 	_check(is_equal_approx(-tip, _b.loadout.reach), "the tip ends at the reach: %f" % -tip)
 	_b.block_held = true
 	_tick(STEP)
-	_b.call("_pose", 1.0)
+	_b.view.call("_pose", 1.0)
 	var sword: Node3D = _b.get_node("SwordPivot")
 	_check(sword.position.x > 0.5 and sword.rotation_degrees.y > 80.0, "the guard lies across")

@@ -286,10 +286,10 @@ func _test_riposte_mode() -> void:
 			shook = maxf(shook, camera.get("_shake_strength") if sounds.has("RiposteHit") else 0.0)
 			if _b.state == _b.attack and _b.attack.riposte:
 				hud.call("refresh", _duel)
-				_b.call("_pose", STEP)
+				_b.view.call("_pose", STEP)
 				announced = announced or label.text == "OPPONENT RIPOSTE!"
 				var blade: MeshInstance3D = _b.get_node("SwordPivot/Wrist/Blade")
-				glowed = glowed or blade.material_override == Fighter.RIPOSTE_GLOW
+				glowed = glowed or blade.material_override == FighterView.RIPOSTE_GLOW
 				froze = maxf(froze, _duel.get("hit_stop_left"))
 		_check(sounds.has("Parried"), "riposte mode parries, heavy %s" % heavy)
 		_check(announced and glowed, "the counter is announced and glows")

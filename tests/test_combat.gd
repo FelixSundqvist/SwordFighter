@@ -173,7 +173,7 @@ func _test_bounce() -> void:
 	_swing(_a)
 	_b.receive_hit(_a, false)
 	_a.attack.time = hit + _a.loadout.follow_time
-	_check((_a.call("_swing_pose") as Vector2).x < -30.0, "a blocked blade springs back")
+	_check((_a.view.swing_pose() as Vector2).x < -30.0, "a blocked blade springs back")
 
 	_fresh()
 	_swing(_a)
@@ -206,13 +206,13 @@ func _test_late_block() -> void:
 	_fresh()
 	_swing(_a)
 	_a.attack.time = _a.loadout.light_windup + 0.06
-	var hand: float = (_a.call("_swing_pose") as Vector2).x
-	var wrist: float = _a.call("_whip")
+	var hand: float = (_a.view.swing_pose() as Vector2).x
+	var wrist: float = _a.view.whip()
 	_b.change(_b.block)
 	_b.block.can_parry = false
 	_check(_b.receive_hit(_a, false) == &"blocked", "the late swing is blocked")
-	_check(absf((_a.call("_swing_pose") as Vector2).x - hand) < 1.0, "a late block moves no hand")
-	_check(absf((_a.call("_whip") as float) - wrist) < 1.0, "a late block moves no wrist")
+	_check(absf((_a.view.swing_pose() as Vector2).x - hand) < 1.0, "a late block moves no hand")
+	_check(absf((_a.view.whip() as float) - wrist) < 1.0, "a late block moves no wrist")
 
 
 func _test_chain() -> void:
@@ -229,11 +229,11 @@ func _test_chain() -> void:
 	for i: int in roundi(4.0 / STEP):
 		if _a.attack.chained:
 			break
-		blade = (_a.call("blade_pose") as Vector2).x
+		blade = (_a.view.blade_pose() as Vector2).x
 		_tick(STEP)
 	_check(_a.attack.chained == 1 and _a.attack.windup() == w.chain_windup, "a landed swing chains")
 	_check(_a.stamina == stamina, "nothing is paid before the strike")
-	_check(absf((_a.call("blade_pose") as Vector2).x - blade) < 6.0, "no blade jump into the chain")
+	_check(absf((_a.view.blade_pose() as Vector2).x - blade) < 6.0, "no blade jump into the chain")
 
 	_a.press(&"light")
 	_tick(w.chain_windup + STEP)

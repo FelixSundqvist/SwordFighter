@@ -233,7 +233,7 @@ func _turns_into_leap() -> bool:
 
 
 func _chain() -> void:
-	var from: Vector2 = fighter.blade_pose()
+	var from: Vector2 = fighter.view.blade_pose()
 	var next: int = chained + 1
 	fighter.change(fighter.attack)
 	chained = next

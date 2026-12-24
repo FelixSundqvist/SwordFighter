@@ -56,7 +56,7 @@ func _ready() -> void:
 	_note.closed.connect(func() -> void: paused = _paused_before_note)
 	player.opponent = enemy
 	enemy.opponent = player
-	player.label_height = 0.5
+	player.view.label_height = 0.5
 	var tunable: Array[Resource] = [player.tuning]
 	tunable.append_array(LOADOUTS.values())
 	panel.build(tunable)

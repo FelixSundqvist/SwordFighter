@@ -1,0 +1,362 @@
+class_name FighterView
+extends Node3D
+## Draws a fighter: poses, the blade's path, floating words and glow. The rules never wait on it.
+
+const RIPOSTE_GLOW: Material = preload("res://fighter/riposte_glow.tres")
+
+## Where the state word floats. Low for the player, whose head is in front of the opponent.
+var label_height: float = 2.3
+
+var _word: Label3D
+var _event: Label3D
+var _event_left: float = 0.0
+var _lift: float = 0.0
+var _sunk: float = 0.0
+var _tilt: float = 0.0
+var _kick: float = 0.0
+## How far the sword has moved into the guard across the body, 0 to 1.
+var _guard: float = 0.0
+## Sword yaw and pitch of the current pose, before it sags.
+var _aim: Vector2 = Vector2.ZERO
+## Added to the aim while open, as (yaw, pitch): blended on its own, so a cut never pops out of it.
+var _sag: Vector2 = Vector2.ZERO
+var _material: StandardMaterial3D = StandardMaterial3D.new()
+var _charge_glow: StandardMaterial3D = StandardMaterial3D.new()
+var _charge_light: OmniLight3D = OmniLight3D.new()
+
+@onready var fighter: Fighter = get_parent()
+@onready var _body: MeshInstance3D = $"../Body"
+@onready var _sword: Node3D = $"../SwordPivot"
+@onready var _sword_height: float = _sword.position.y
+@onready var _wrist: Node3D = $"../SwordPivot/Wrist"
+@onready var _blade: MeshInstance3D = $"../SwordPivot/Wrist/Blade"
+@onready var _shield: MeshInstance3D = $"../Shield"
+@onready var _hitbox: MeshInstance3D = $"../Hitbox"
+
+
+func _ready() -> void:
+	# Before the fighter's own _ready, so nothing here may read what it sets there.
+	_body.material_override = _material
+	_charge_glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_charge_light.omni_range = 4.0
+	_charge_light.position.z = -0.8
+	_charge_light.visible = false
+	_wrist.add_child(_charge_light)
+	_word = _floating_label(64)
+	_event = _floating_label(80)
+
+
+func _floating_label(font_size: int) -> Label3D:
+	var label: Label3D = Label3D.new()
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.font_size = font_size
+	label.outline_size = 20
+	label.visible = OS.is_debug_build()
+	add_child(label)
+	return label
+
+
+## Shows what just happened to this fighter, briefly.
+func show_event(text: String, tint: Color) -> void:
+	_event.text = text
+	_event.modulate = tint
+	_event_left = 0.9
+
+
+func _draw_labels(delta: float) -> void:
+	var word: String = StateLook.word(fighter)
+	_word.text = word
+	_word.modulate = StateLook.COLORS.get(word, Color.WHITE)
+	_word.position.y = label_height
+	_event_left = maxf(0.0, _event_left - delta)
+	_event.modulate.a = minf(1.0, _event_left / 0.3)
+	_event.outline_modulate.a = _event.modulate.a
+	# Rises as it fades.
+	_event.position.y = label_height + 0.8 - 0.4 * _event_left
+
+
+func _process(delta: float) -> void:
+	_pose(delta)
+	_draw_labels(delta)
+	_draw_hitbox()
+
+
+func _pose(delta: float) -> void:
+	# The swing is followed exactly; changes between states are blended so nothing pops.
+	var blend: float = 1.0 if fighter.state == fighter.attack else 1.0 - exp(-25.0 * delta)
+	var height: float = fighter.jump.height() if fighter.state == fighter.jump else 0.0
+	if fighter.state == fighter.attack:
+		height = fighter.attack.height()
+	var fallen: float = 0.0
+	if fighter.state == fighter.dead:
+		fallen = fighter.dead.fallen()
+		height = fighter.dead.height()
+	_lift = lerpf(_lift, height, 1.0 if fighter.state == fighter.jump else blend)
+	var angle: float = -30.0
+	var lean: float = 0.0
+	var squash: float = 1.0
+	if fighter.state == fighter.attack:
+		var pose: Vector2 = swing_pose()
+		if fighter.attack.leap:
+			var dive: float = (
+				-20.0 * clampf(fighter.attack.time / fighter.attack.windup(), 0.0, 1.0)
+			)
+			pose = Vector2(0.0, dive * (1.0 - fighter.attack.settled()))
+			squash = 1.0 - 0.4 * fighter.attack.crouch()
+		angle = pose.x
+		lean = pose.y
+		var drawn: float = _charge_shown()
+		if drawn > 0.0:
+			# Drawn further back the longer it is held, trembling once full.
+			var shiver: float = 3.0 * sin(fighter.clock * 70.0 + fighter.attack.charge * 70.0)
+			angle -= 35.0 * drawn - (shiver if fighter.attack.power() >= 1.0 else 0.0)
+			lean += 8.0 * drawn
+	elif fighter.state == fighter.exhausted:
+		# Bent over and heaving until the breath is back.
+		lean = -fighter.tuning.exhausted_lean
+		var breath: float = (
+			0.5 - 0.5 * cos(TAU * fighter.tuning.exhausted_breath_rate * fighter.exhausted.time)
+		)
+		squash = 1.0 - fighter.tuning.exhausted_breath * breath
+	elif fighter.state == fighter.stagger and fighter.bounce > 0.0:
+		# Parried: the sword stays knocked away.
+		angle = -fighter.bounce
+	elif fighter.state == fighter.dodge:
+		squash = 1.0 - 0.25 * sin(fighter.dodge.travelled() * PI)
+	# Gold from the moment a riposte is ready until the counter is over.
+	var gold: bool = (
+		fighter.riposte_left > 0.0 or (fighter.state == fighter.attack and fighter.attack.riposte)
+	)
+	_blade.material_override = RIPOSTE_GLOW if gold else null
+	# A thicker blade reads from behind, where the colour alone was missed.
+	var thick: float = fighter.loadout.blade_thickness * (2.5 if gold else 1.0)
+	# The tip ends at the reach, so a blow that lands is seen to touch.
+	var mesh: BoxMesh = _blade.mesh as BoxMesh
+	var length: float = fighter.loadout.reach + _wrist.position.z
+	_blade.scale = Vector3(thick, thick, length / mesh.size.z)
+	_blade.position.z = -length / 2.0
+	_pose_charge(thick)
+	# Nearly the full colour: the word above says who does what.
+	_material.albedo_color = fighter.color.lerp(
+		StateLook.COLORS.get(StateLook.word(fighter), fighter.color), 0.85
+	)
+	fighter.flash_left = maxf(0.0, fighter.flash_left - delta)
+	_material.emission_enabled = fighter.flash_left > 0.0
+	_material.emission = Color.WHITE
+	_shield.visible = fighter.loadout.has_shield
+	# Negative yaw is the right-hand side when facing -Z.
+	# Without a shield the blade is the guard: hands low on the right, blade up across the body.
+	var crossed: bool = fighter.state == fighter.block and not fighter.loadout.has_shield
+	_guard = lerpf(_guard, 1.0 if crossed else 0.0, 1.0 - exp(-25.0 * delta))
+	var yaw: float = 90.0 if crossed else -angle
+	_aim.x = lerpf(_aim.x, yaw, blend)
+	var raised: float = (
+		_leap_pitch() if fighter.state == fighter.attack and fighter.attack.leap else 0.0
+	)
+	if crossed:
+		raised = 30.0
+	_aim.y = lerpf(_aim.y, raised, blend)
+	_sag = _sag.lerp(_open_sag(), 1.0 - exp(-25.0 * delta))
+	_sword.rotation_degrees.y = _aim.x + _sag.x
+	_sword.rotation_degrees.x = _aim.y + _sag.y
+	_sunk = lerpf(_sunk, fighter.attack.crouch() if fighter.state == fighter.attack else 0.0, blend)
+	_sword.position.x = 0.75 * _guard
+	_sword.position.y = _sword_height + _lift - 0.5 * _sunk - 0.35 * _guard
+	# The sword lands with the body.
+	_sword.position.y = lerpf(_sword.position.y, 0.1 + _lift, fallen)
+	# Falls the way it was knocked.
+	var down: float = -90.0 if fighter.recoil.degrees < 0.0 else 90.0
+	_tilt = lerpf(_tilt, lerpf(lean, down, fallen), blend)
+	_kick = lerpf(_kick, fighter.recoil.left(fighter.clock), 1.0 - exp(-50.0 * delta))
+	# Tips over the feet, taking the sword and shield along.
+	var tip: float = sin(deg_to_rad(_kick))
+	_sword.position.z = _sword_height * tip - 0.55 * _guard
+	_wrist.rotation_degrees.y = -whip() if fighter.state == fighter.attack else 0.0
+	_body.rotation_degrees.x = _tilt + _kick
+	_body.scale.y = lerpf(_body.scale.y, squash, blend)
+	_body.position.y = lerpf(0.9 * _body.scale.y, 0.4, fallen) + _lift
+	_body.position.z = 0.9 * tip
+	_pose_shield(fallen, tip)
+
+
+## How much of the charge is on show: all of it while held, gone by the time it lands.
+func _charge_shown() -> float:
+	if fighter.state != fighter.attack or fighter.attack.charge <= 0.0:
+		return 0.0
+	var to_go: float = (
+		(fighter.attack.windup() - fighter.attack.time) / maxf(0.01, fighter.loadout.swing_time)
+	)
+	return fighter.attack.power() * clampf(to_go, 0.0, 1.0)
+
+
+## The blade glows from light to deep blue and swells; once full it flickers white.
+func _pose_charge(thick: float) -> void:
+	var shown: float = _charge_shown()
+	_charge_light.visible = shown > 0.0
+	if shown <= 0.0:
+		return
+	var tint: Color = fighter.tuning.charge_glow_from.lerp(fighter.tuning.charge_glow_to, shown)
+	# Counted in charge, not clock time, so it flickers at the same rate at any speed.
+	if fighter.attack.power() >= 1.0 and fmod(fighter.attack.charge, 0.16) < 0.08:
+		tint = Color.WHITE
+	_charge_glow.albedo_color = tint
+	_charge_light.light_color = tint
+	_charge_light.light_energy = 3.0 * shown
+	_blade.material_override = _charge_glow
+	_blade.scale.x = thick + 1.5 * shown
+	_blade.scale.y = _blade.scale.x
+
+
+## Held at the left side, brought to the front while blocking. Sinks and falls with the body.
+func _pose_shield(fallen: float, tip: float) -> void:
+	var held: Vector3 = (
+		Vector3(0.0, 1.15, -0.6) if fighter.state == fighter.block else Vector3(-0.5, 1.0, -0.2)
+	)
+	var height: float = held.y * _body.scale.y - 0.5 * _sunk + _lift
+	_shield.position = Vector3(held.x, lerpf(height, 0.05 + _lift, fallen), held.z + height * tip)
+	_shield.rotation_degrees.x = -90.0 * fallen
+
+
+## How far the sword drops from its aim when its owner cannot use it.
+func _open_sag() -> Vector2:
+	if fighter.state == fighter.exhausted:
+		# The tip rests on the ground.
+		return Vector2(-45.0, -37.0)
+	if fighter.state == fighter.dodge:
+		return Vector2(-100.0, -25.0)
+	# A parried blade is already knocked away.
+	if fighter.state == fighter.stagger and fighter.bounce == 0.0:
+		return Vector2(-80.0, -35.0)
+	return Vector2.ZERO
+
+
+## Where the blade is mid-swing: angle including the wrist, and body lean.
+func blade_pose() -> Vector2:
+	return swing_pose() + Vector2(whip(), 0.0)
+
+
+## Where the sword and body are now, as (angle, lean): a counter cuts from there.
+func aim() -> Vector2:
+	return Vector2(-_sword.rotation_degrees.y, _body.rotation_degrees.x)
+
+
+## Sword angle (x) and body lean (y): pull back, snap into the hit, carry through, return.
+func swing_pose() -> Vector2:
+	# A wider arc is drawn as a wider swing; 100 degrees is the plain sword's.
+	var wide: float = (
+		(130.0 if fighter.attack.heavy else 80.0) * fighter.loadout.arc_degrees / 100.0
+	)
+	var side: float = _swing_side()
+	var back: Vector2 = Vector2(-wide * side, 18.0 if fighter.attack.heavy else 10.0)
+	var through: Vector2 = Vector2(wide * side, -22.0 if fighter.attack.heavy else -14.0)
+	var rest: Vector2 = Vector2(-30.0, 0.0)
+	var hit: float = fighter.attack.windup()
+	var swing_start: float = maxf(0.01, hit - fighter.loadout.swing_time)
+	var end: float = hit + fighter.loadout.follow_time
+	var t: float = fighter.attack.time
+	if t < swing_start:
+		var from: Vector2 = (
+			fighter.attack.swing_from
+			if fighter.attack.chained > 0 or fighter.attack.riposte
+			else rest
+		)
+		return from.lerp(back, ease(t / swing_start, fighter.loadout.windup_ease))
+	if t < hit:
+		var into: float = inverse_lerp(swing_start, hit, t)
+		return back.lerp(through, 0.5 * pow(into, fighter.loadout.snap_power))
+	var done: float = hit + fighter.attack.active() + fighter.attack.recovery()
+	if fighter.bounce > 0.0:
+		# Blocked: the blade stops at the guard and springs back the way it came.
+		var knocked: Vector2 = Vector2(-fighter.bounce * side, 8.0)
+		var sprung: float = fighter.bounce_time + fighter.loadout.follow_time
+		if t < sprung:
+			var away: float = ease(
+				clampf(inverse_lerp(fighter.bounce_time, sprung, t), 0.0, 1.0), 0.3
+			)
+			return fighter.bounce_contact.lerp(knocked, away)
+		return knocked.lerp(rest, smoothstep(sprung, done, t))
+	if t < end:
+		var out: float = inverse_lerp(hit, end, t)
+		return back.lerp(through, 1.0 - 0.5 * pow(1.0 - out, fighter.loadout.follow_power))
+	return through.lerp(rest, smoothstep(end, done, t))
+
+
+## Degrees the sword is raised in a leap: overhead, then straight down into the hit.
+func _leap_pitch() -> float:
+	var up: float = 110.0
+	var down: float = -25.0
+	var hit: float = fighter.attack.windup()
+	var swing_start: float = maxf(0.01, hit - fighter.loadout.swing_time)
+	if fighter.attack.time < swing_start:
+		return up * ease(fighter.attack.time / swing_start, fighter.loadout.windup_ease)
+	if fighter.bounce > 0.0:
+		var away: float = clampf(
+			(fighter.attack.time - fighter.bounce_time) / fighter.loadout.follow_time, 0.0, 1.0
+		)
+		# Springs off the guard, then sinks with the body.
+		return lerpf(
+			fighter.bounce * ease(away, 0.3),
+			down * fighter.attack.crouch(),
+			fighter.attack.settled()
+		)
+	if fighter.attack.time < hit:
+		return lerpf(up, 0.0, pow(inverse_lerp(swing_start, hit, fighter.attack.time), 2.0))
+	return down * fighter.attack.crouch()
+
+
+## 1 for a forehand cut, -1 for a cut back.
+func _swing_side() -> float:
+	return -1.0 if fighter.attack.chained % 2 == 1 else 1.0
+
+
+## Blade angle relative to the hand: trails into the hit, then flicks past it.
+## Zero at the moment of the hit, so contact stays where the hit is judged.
+func whip() -> float:
+	if fighter.attack.leap:
+		return 0.0
+	if fighter.bounce > 0.0 and fighter.attack.time >= fighter.bounce_time:
+		# The wrist straightens as the blade springs back.
+		var straight: float = (
+			(fighter.attack.time - fighter.bounce_time) / fighter.loadout.follow_time
+		)
+		return fighter.bounce_whip * clampf(1.0 - straight, 0.0, 1.0)
+	var hit: float = fighter.attack.windup()
+	var swing_start: float = maxf(0.01, hit - fighter.loadout.swing_time)
+	var end: float = hit + fighter.loadout.follow_time
+	if fighter.attack.time <= swing_start or fighter.attack.time >= end:
+		return 0.0
+	if fighter.attack.time < hit:
+		var into: float = inverse_lerp(swing_start, hit, fighter.attack.time)
+		return -fighter.loadout.whip_degrees * _swing_side() * sin(PI * into * into)
+	return (
+		fighter.loadout.whip_degrees
+		* _swing_side()
+		* 0.6
+		* sin(PI * inverse_lerp(hit, end, fighter.attack.time))
+	)
+
+
+## Debug view: attack reach and arc (red while it can hit) and the hurt radius.
+func _draw_hitbox() -> void:
+	var mesh: ImmediateMesh = _hitbox.mesh as ImmediateMesh
+	mesh.clear_surfaces()
+	if not fighter.show_hitbox:
+		return
+	var live: bool = (
+		fighter.state == fighter.attack and fighter.attack.phase() == AttackState.Phase.ACTIVE
+	)
+	mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+	mesh.surface_set_color(Color.RED if live else Color.GRAY)
+	mesh.surface_add_vertex(Vector3.ZERO)
+	for i: int in 17:
+		var a: float = deg_to_rad(fighter.loadout.arc_degrees) * (i / 16.0 - 0.5)
+		mesh.surface_add_vertex(Vector3(sin(a), 0.0, -cos(a)) * fighter.loadout.reach)
+	mesh.surface_add_vertex(Vector3.ZERO)
+	mesh.surface_end()
+	mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
+	mesh.surface_set_color(Color.GREEN)
+	for i: int in 25:
+		var a: float = TAU * i / 24.0
+		mesh.surface_add_vertex(Vector3(sin(a), 0.0, cos(a)) * fighter.RADIUS)
+	mesh.surface_end()
