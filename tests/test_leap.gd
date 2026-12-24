@@ -4,6 +4,32 @@ extends "res://tests/duel_test.gd"
 
 func _tests() -> void:
 	await _test_leap()
+	_test_curve()
+
+
+## The leap's sliders: 1 is even, more holds it back and flattens the arc.
+func _test_curve() -> void:
+	var w: Loadout = _a.loadout
+	var saved: Array[float] = [w.leap_ease, w.leap_flatten]
+	var left: Array[float] = []
+	var halfway: Array[float] = []
+	for curve: float in [1.0, 2.0]:
+		w.leap_ease = curve
+		w.leap_flatten = curve
+		_fresh()
+		_a.press(&"jump")
+		_tick(STEP)
+		_a.press(&"light")
+		_tick(STEP)
+		_a.attack.time = _a.attack.windup() * 0.5
+		left.append(_a.attack.leap_left())
+		halfway.append(_a.attack.height())
+		_a.attack.time = _a.attack.windup()
+		_check(_a.attack.leap_left() == 0.0 and _a.attack.height() == 0.0, "lands at %s" % curve)
+	_check(left[1] > left[0], "an eased leap has further to go halfway")
+	_check(halfway[1] < halfway[0], "a flattened leap flies lower")
+	w.leap_ease = saved[0]
+	w.leap_flatten = saved[1]
 
 
 func _test_leap() -> void:

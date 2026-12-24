@@ -106,3 +106,5 @@ Format: decision, then reason and rejected options where they were given.
 - **The loser gathers speed through the final freeze,** replaces standing still until it ends. Stopping and then flying felt awkward. Only the winner holds still, which keeps the weight. Not tried: a shorter freeze.
 - **A hit bursts like a block or parry, in its own colour** (cyan, picked by playing), drawn over the bodies because your own hid it. Replaces a slash along the path of the blade, tried in red: the burst was liked more, as it does not have to follow the blade.
 - **Dust only where weight comes down,** not under light swings, so the big moments stand out. The longer end pose was left for later, to judge one at a time.
+- **A flatter leap,** because the even arc felt linear. A slow take-off was tried too; for sword only, playing picked even forward speed and a shorter wind-up (0.4 s). Sword and shield keeps the slow take-off. A real hang near the top is not tried.
+- **The jump landing stays 0.5 s.** 0.2 was tried, but the opponent could then no longer punish a plain jump.

@@ -63,6 +63,10 @@ extends Resource
 @export var leap_open_damage: float = 45.0
 @export var leap_cost: float = 20.0
 @export var leap_distance: float = 2.2
+## Above 1 the leap leaves the ground slowly and speeds into the strike. 1 is even.
+@export var leap_ease: float = 1.6
+## Above 1 the leap flies flatter and peaks a little later. 1 is an even arc.
+@export var leap_flatten: float = 3.0
 
 @export_group("Openings and penalties")
 @export var cancel_fraction: float = 0.5

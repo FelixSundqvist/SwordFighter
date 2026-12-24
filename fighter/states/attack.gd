@@ -121,7 +121,10 @@ func left() -> float:
 
 ## Ground the leap has yet to cover.
 func leap_left() -> float:
-	return fighter.loadout.leap_distance * maxf(0.0, 1.0 - time / windup()) if leap else 0.0
+	if not leap:
+		return 0.0
+	var flown: float = pow(clampf(time / windup(), 0.0, 1.0), maxf(0.1, fighter.loadout.leap_ease))
+	return fighter.loadout.leap_distance * (1.0 - flown)
 
 
 ## How far a leap has come out of its dive after landing, 0 to 1.
@@ -138,7 +141,9 @@ func height() -> float:
 	if not leap:
 		return 0.0
 	var p: float = clampf(time / windup(), 0.0, 1.0)
-	return leap_from * (1.0 - p) + fighter.tuning.jump_height * 2.0 * p * (1.0 - p)
+	var flat: float = maxf(0.1, fighter.loadout.leap_flatten)
+	var rise: float = fighter.tuning.jump_height * 2.0 * p / flat
+	return (leap_from + rise) * (1.0 - pow(p, flat))
 
 
 func tick(delta: float) -> void:
