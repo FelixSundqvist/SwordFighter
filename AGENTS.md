@@ -14,6 +14,7 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
   They must be adjustable while the game runs.
 - AI-generated art, sound, music and models are prototype placeholders only; none ship. Each lives in `assets/ai/<asset_name>/`,
   every file named `ai_*`, with a row in assets/AI_ASSETS.md. Edited by hand, it is still AI-generated. Shapes drawn by code are not.
+- `tools/export_models.py` builds the weapon and shield models; change their shapes and colours there.
 - Third-party assets get one folder per pack, with its license file, and a row in assets/CREDITS.md naming the license.
 - Other games are inspiration only, and must not be identifiable. Take the general principle, then find our own version of it.
   Never use their art, sounds, assets, names, signature effects or looks, or exact numbers. Never write down a title, character, link,
