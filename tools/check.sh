@@ -17,6 +17,13 @@ scripts=$(find . -name '*.gd' -not -path './.godot/*')
 # Script paths are snake_case, so word splitting is safe.
 gdlint $scripts || note gdlint
 gdformat --check $scripts || note gdformat
+# AI assets stay findable, so that none of them ships.
+for file in $(find assets/ai -type f ! -name 'ai_*' ! -name '.*'); do
+	note "$file is not named ai_*"
+done
+for folder in assets/ai/*/; do
+	grep -qF "| \`$(basename "$folder")/\` |" assets/AI_ASSETS.md || note "$folder has no row in AI_ASSETS.md"
+done
 # Godot keeps only the last few logs, and those are for playtests.
 mkdir -p build && touch build/.gdignore
 run() {
