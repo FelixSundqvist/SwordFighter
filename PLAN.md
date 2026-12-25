@@ -13,6 +13,7 @@ Remove an item when it is done; git keeps the history.
   - Pace: stamina recovery that speeds up, the slower retreat.
   - Shield: whether no chip and softer hits balance out, and whether blocking needs to cost it more stamina.
   - Weapon models: whether each blade can be followed mid-swing, your own above all.
+  - Fighter stand-in: whether the big head hides too much from behind, and the states still read on it.
   - Shield stance: the first swing from the right hip, and the view past your own sword.
 - Greatsword, keep judging by playing (the speed and shove felt about right once): in computer fights it is behind the katana (39% of rounds) and ahead of sword and shield (60%, before the shield lost its chip and some damage). Still open: the shove against a wall, how it feels to be shoved, its stamina (it ran dry often) and its own sounds.
 - Play the jump and leaping attack and adjust (the flatter arc and the faster katana leap). If it stays, teach the opponent to leap.
@@ -38,6 +39,7 @@ Remove an item when it is done; git keeps the history.
 - Knockback on heavy strikes.
 
 ## Known problems
+- The sword and shield float beside the mannequin with their own hands; its hands hang empty.
 - Watch: stamina is paid as the strike starts, so a swing cancelled early is free and feinting is cheap. If it gets spammed, try a small cost for cancelling.
 - A swing stays dangerous over its whole arc while active, also where the drawn blade has already passed.
 - Two hits landing together show only one burst.

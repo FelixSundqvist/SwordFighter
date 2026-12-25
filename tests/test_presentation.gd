@@ -362,6 +362,11 @@ func _test_dust() -> void:
 	_check(not dust.emitting, "nor again when the time is held")
 
 	var body: Node3D = _a.view.get("_body")
+	var parts: Array[Node] = body.find_children("*", "MeshInstance3D")
+	_check(not parts.is_empty(), "the fighter has a body to see")
+	for part: MeshInstance3D in parts:
+		var tinted: bool = part.material_override == _a.view.get("_material")
+		_check(tinted, "%s takes the state colour" % part.name)
 	_a.view.call("_pose", 1.0)
 	var upright: float = body.scale.y
 	_tick(0.5 / _a.tuning.exhausted_breath_rate)

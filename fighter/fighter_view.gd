@@ -28,7 +28,7 @@ var _charge_glow: StandardMaterial3D = StandardMaterial3D.new()
 var _charge_light: OmniLight3D = OmniLight3D.new()
 
 @onready var fighter: Fighter = get_parent()
-@onready var _body: MeshInstance3D = $"../Body"
+@onready var _body: Node3D = $"../Body"
 @onready var _sword: Node3D = $"../SwordPivot"
 @onready var _sword_height: float = _sword.position.y
 @onready var _wrist: Node3D = $"../SwordPivot/Wrist"
@@ -40,7 +40,15 @@ var _charge_light: OmniLight3D = OmniLight3D.new()
 
 func _ready() -> void:
 	# Before the fighter's own _ready, so nothing here may read what it sets there.
-	_body.material_override = _material
+	var model: Node = get_node("../Body/Model")
+	# One plain colour, which the state tints.
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D"):
+		part.material_override = _material
+	# A still frame of the idle, so the arms hang instead of standing out.
+	var player: AnimationPlayer = model.get_node("AnimationPlayer")
+	player.play(&"Idle_A")
+	player.seek(0.0, true)
+	player.pause()
 	_charge_glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_charge_light.omni_range = 4.0
 	_charge_light.position.z = -0.8

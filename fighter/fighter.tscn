@@ -7,16 +7,11 @@
 
 [ext_resource type="PackedScene" path="res://assets/ai/shield/ai_shield.glb" id="shield"]
 
+[ext_resource type="PackedScene" path="res://assets/kaykit_character_animations/rig_medium_general.glb" id="mannequin"]
+
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
 height = 1.8
-
-[sub_resource type="CapsuleMesh" id="capsule"]
-radius = 0.4
-height = 1.8
-
-[sub_resource type="BoxMesh" id="visor"]
-size = Vector3(0.4, 0.12, 0.2)
 
 [sub_resource type="BoxMesh" id="hand"]
 size = Vector3(0.14, 0.14, 0.16)
@@ -44,13 +39,11 @@ script = ExtResource("view")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("shape")
 
-[node name="Body" type="MeshInstance3D" parent="."]
+[node name="Body" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-mesh = SubResource("capsule")
 
-[node name="Visor" type="MeshInstance3D" parent="Body"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -0.35)
-mesh = SubResource("visor")
+[node name="Model" parent="Body" instance=ExtResource("mannequin")]
+transform = Transform3D(-0.82, 0, 0, 0, 0.82, 0, 0, 0, -0.82, 0, -0.9, 0)
 
 [node name="SwordPivot" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
