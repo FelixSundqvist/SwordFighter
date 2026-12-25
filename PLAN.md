@@ -11,7 +11,7 @@ Remove an item when it is done; git keeps the history.
   - Dust: size and look; it can read as pebbles.
   - Dodge and jump per weapon: the shield's shorter dodge, and whether the jumps should differ.
   - Pace: stamina recovery that speeds up, the slower retreat.
-- Claymore, tune more (first numbers, little played): its strength against both other weapons (computer against computer it has been far ahead of sword and shield), whether its reach counts when the other steps in, its stamina, and its own sounds. If reach stays useless, try push-back on its contacts.
+- Claymore, keep judging by playing (the speed and shove felt about right once): in computer fights it is behind sword only (39% of rounds) and ahead of sword and shield (60%). Still open: the shove against a wall, how it feels to be shoved, its stamina (it ran dry often) and its own sounds.
 - Play the jump and leaping attack and adjust (the flatter arc and the faster sword-only leap). If it stays, teach the opponent to leap.
 - Contact effects: can a hit, block and parry be told apart without the words? Are the heavy ring and the release too much in a real fight, and does the ring still read as a parry?
 - Sounds: can a light be told from a heavy without looking, and is dodge too much when it happens so often? Levels are under "Sound" in the tuning menu.

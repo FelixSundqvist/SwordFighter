@@ -24,7 +24,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
   - Sword and shield: the balanced one. Slower movement and attacks, a shorter and slower dodge, less chip damage, a more forgiving parry.
   - Dodge and jump numbers belong to the loadout, so each weapon can move differently.
   - Sword only is the glass cannon: it also hits harder than sword and shield. (not built)
-  - Claymore: high strength, middling defence, lower speed, more reach and a wider swing. It is drawn with a thicker, longer blade and a wider swing, and its light chain has two cuts.
+  - Claymore: high strength, middling defence, lower speed, more reach and a wider swing. It is drawn with a thicker, longer blade and a wider swing, and its light chain has two cuts. Its hits and blocked swings shove the other back, which is how it keeps its distance; a parry or a dodge takes no shove.
 
 ## Combat, first prototype
 - Attacks: light and heavy only, no directional aiming.
@@ -130,7 +130,7 @@ Keys 1 overlay, 2 hitboxes, 3 tuning sliders and colour pickers (in categories t
 - (not built) Testing tools and practice modes, start options included, are left out of the released game; only modes we choose to keep are in it.
 
 ## Proposed, not decided
-- Each weapon style has its own way of making space: sword only by dodging, mostly backwards; sword and shield by blocking, mostly while moving forwards; the claymore by shoving the other away.
+- Each weapon style has its own way of making space: sword only by dodging, mostly backwards; sword and shield by blocking, mostly while moving forwards; the claymore by shoving the other away. Only the claymore's shove is built as something of its own.
 - Start as 1v1.
 
 ## Open

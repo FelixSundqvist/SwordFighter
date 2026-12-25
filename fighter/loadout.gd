@@ -21,6 +21,8 @@ extends Resource
 @export var attack_step: float = 1.3
 ## The step stops this far from the other, so a fight up close does not change.
 @export var attack_step_stop: float = 1.4
+## Metres a hit or a blocked swing shoves the other back. A parry or dodge gets none.
+@export var shove_distance: float = 0.0
 
 @export_group("Light attack")
 ## Seconds from press to strike. Higher is slower and easier to react to.

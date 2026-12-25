@@ -36,6 +36,8 @@ extends Resource
 @export var guard_break_stagger: float = 1.2
 ## Ends just before a chained cut lands, so blocking or dodging it takes quick hands.
 @export var hit_stagger: float = 0.34
+## Seconds a shove takes to carry the other back, fastest at first.
+@export var shove_time: float = 0.2
 ## A blow on someone recovering from a swing or exhausted does this much more.
 @export var punish_damage_scale: float = 1.4
 ## Width of the front arc a block covers.

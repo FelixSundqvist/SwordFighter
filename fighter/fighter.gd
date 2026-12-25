@@ -59,6 +59,9 @@ var regen_scale: float:
 
 var _buffer_left: float = 0.0
 var _regen_wait: float = 0.0
+## Ground still to be shoved across, and the time left to do it in.
+var _shove: Vector3 = Vector3.ZERO
+var _shove_left: float = 0.0
 ## Seconds spent recovering since stamina was last spent. Guarding pauses it.
 var _recovering_for: float = 0.0
 
@@ -76,6 +79,7 @@ func reset(spawn: Vector3) -> void:
 	exhaustion = 0.0
 	riposte_left = 0.0
 	recoil.degrees = 0.0
+	_shove = Vector3.ZERO
 	change(idle)
 	position = spawn
 	health = tuning.max_health
@@ -130,8 +134,19 @@ func tick(delta: float) -> void:
 	if _buffer_left <= 0.0:
 		consume()
 	state.tick(delta)
+	_be_shoved(delta)
 	_regen(delta)
 	move_and_slide()
+
+
+## On top of whatever the state does, so a blocker slides with the guard up.
+func _be_shoved(delta: float) -> void:
+	if _shove.is_zero_approx():
+		return
+	var share: float = minf(1.0, 2.0 * delta / maxf(delta, _shove_left))
+	_shove_left -= delta
+	velocity += _shove * share / delta
+	_shove -= _shove * share
 
 
 func _regen(delta: float) -> void:
@@ -327,6 +342,11 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 	if health <= 0.0:
 		health = 0.0
 		change(dead)
+	elif not attacker.attack.released:
+		# A release has its own, longer knockback.
+		var apart: Vector3 = (position - attacker.position) * Vector3(1.0, 0.0, 1.0)
+		_shove = apart.normalized() * weapon.shove_distance
+		_shove_left = tuning.shove_time
 	return result
 
 

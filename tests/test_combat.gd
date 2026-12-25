@@ -122,6 +122,7 @@ func _tests() -> void:
 	_duel.call("toggle_loadout", _b)
 	_check(_b.loadout == _a.loadout, "and back to the sword")
 
+	_test_shove()
 	_test_holding_block()
 	_test_guard_break_recovery()
 	_test_bounce()
@@ -142,6 +143,29 @@ func _tests() -> void:
 	_test_real_hits()
 	await _test_paused_input()
 	_test_start_options()
+
+
+## A weapon that shoves makes room on a hit and on a block, but not when parried.
+func _test_shove() -> void:
+	var sword: Loadout = _a.loadout
+	var claymore: Loadout = _duel.get("CLAYMORE")
+	_a.loadout = claymore
+	for case: StringName in [&"hit", &"blocked", &"parried"]:
+		_fresh()
+		# A guard held since before the swing only blocks; one raised as it lands parries.
+		if case == &"blocked":
+			_guard(_b)
+		_swing(_a)
+		if case == &"parried":
+			_guard(_b)
+			_tick(STEP)
+		var from: float = _b.position.z
+		var result: StringName = _b.receive_hit(_a, false)
+		_tick(_a.tuning.shove_time)
+		var moved: float = from - _b.position.z
+		var wanted: float = 0.0 if case == &"parried" else claymore.shove_distance
+		_check(result == case and absf(moved - wanted) < 0.1, "%s shoves %.2f m" % [result, moved])
+	_a.loadout = sword
 
 
 func _test_holding_block() -> void:
