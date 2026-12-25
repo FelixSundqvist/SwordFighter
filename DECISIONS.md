@@ -133,3 +133,6 @@ Format: decision, then reason and rejected options where they were given.
 - **The arms follow the weapons,** not the weapons the hands, so swing paths and reach stay as the rules draw them. The weapons sit a little lower so the short arms reach.
 - **Each style has its own resting stance,** chosen from renders: a middle guard for the katana and a low side guard for the greatsword, which also shows from behind. On the shoulder clipped the big head.
 - **Movement is animated first:** it cannot change reach or timing, as the arms still follow the weapons. The clips advance on the fighter's own clock, so freezes and pauses hold them.
+- **The katana rests on the right, not in a middle guard,** which was hidden behind the body from the player's camera. Play comes before realism.
+- **Its light cut is wide and nearly level** with only a small raise; a steep overhead diagonal was tried and dropped. Only the drawing changed.
+- **Cut bodies come from the pack's clip, mirrored for the first cut,** while the arms still follow the sword.

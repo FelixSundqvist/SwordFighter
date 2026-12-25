@@ -32,6 +32,7 @@ func _tests() -> void:
 	_test_recoil()
 	_test_poses()
 	_test_movement_clips()
+	_test_slanted_cut()
 	_test_parry_impact()
 	_test_hit_effects()
 	_test_dust()
@@ -649,6 +650,23 @@ func _blade_angle(time: float) -> float:
 
 
 ## What is drawn matches the rules: the blade reaches and a guard crosses the body.
+func _test_slanted_cut() -> void:
+	_fresh()
+	_a.press(&"light")
+	_tick(STEP)
+	var sword: Node3D = _a.get_node("SwordPivot")
+	var w: Loadout = _a.loadout
+	_a.attack.time = _a.attack.windup() - w.swing_time + 0.001
+	_a.view._process(1.0)
+	_check(sword.rotation_degrees.x > 0.0, "a slanted cut is drawn back raised")
+	_a.attack.time = _a.attack.windup() + w.follow_time
+	_a.view._process(1.0)
+	_check(sword.rotation_degrees.x < 0.0, "and ends below the hit")
+	var player: AnimationPlayer = _a.get_node("Body/Model/AnimationPlayer")
+	_a.view.call("_animate")
+	_check(player.assigned_animation.begins_with("mirror/"), "the first cut's body is mirrored")
+
+
 func _test_movement_clips() -> void:
 	_fresh()
 	var player: AnimationPlayer = _b.get_node("Body/Model/AnimationPlayer")

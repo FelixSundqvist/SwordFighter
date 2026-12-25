@@ -15,7 +15,8 @@ Remove an item when it is done; git keeps the history.
   - Weapon models: whether each blade can be followed mid-swing, your own above all.
   - Fighter stand-in: whether the big head hides too much from behind, and the states still read on it.
   - Movement animations: whether the feet slide, and whether changing direction looks jumpy.
-  - Resting stances: whether each wind-up still reads from its new start, the greatsword's low one above all, and whether your own katana being hidden behind you matters.
+  - Resting stances and the katana's cut: whether each wind-up reads from its new start, the greatsword's low one above all, and whether the flatter katana cut reads as a cut.
+  - Cuts for sword and shield and the greatsword: each still flat, to be made as that weapon would be used.
 - Greatsword, keep judging by playing (the speed and shove felt about right once): in computer fights it is behind the katana (39% of rounds) and ahead of sword and shield (60%, before the shield lost its chip and some damage). Still open: the shove against a wall, how it feels to be shoved, its stamina (it ran dry often) and its own sounds.
 - Play the jump and leaping attack and adjust (the flatter arc and the faster katana leap). If it stays, teach the opponent to leap.
 - Contact effects: can a hit, block and parry be told apart without the words? Are the heavy ring and the release too much in a real fight, and does the ring still read as a parry?
@@ -28,8 +29,10 @@ Remove an item when it is done; git keeps the history.
 - Combat feel, one step at a time: COMBAT_FEEL.md. The recoil, parry and final blow contact effects and foot dust are in; still to try are a thin stroke while the blade is fast and a longer held end pose after big blows.
 - Feints, to decide: are they still wanted? A cancelled swing is free now, and a charged heavy already hides its timing.
   If so, should a charge be cancellable? It is not today.
+- To fix later: a missed swing stops the combo, which feels bad. Today's rule (DESIGN.md) is that a miss or a block cannot chain.
 
 ## Later (ideas)
+- A debug camera: a first-person view, and one that moves anywhere, to watch either fighter from any side.
 - A parry starts the parrier's stamina recovery at once, to reward standing and meeting an attack over running.
 - Smooth motion on screens that are not 60 or 120 Hz (physics interpolation). Fights are already the same; only the picture may stutter.
 - Opponents with different habits, then a ladder of five.
@@ -37,6 +40,9 @@ Remove an item when it is done; git keeps the history.
 - Knockback on heavy strikes.
 
 ## Known problems
+- With the camera unlocked, the angle the sword is held at sometimes looks odd.
+- The sword is not always in the same place relative to the body.
+- To look at: in most games your back faces the camera by default; here the view seems drawn towards a point instead.
 - Watch: stamina is paid as the strike starts, so a swing cancelled early is free and feinting is cheap. If it gets spammed, try a small cost for cancelling.
 - A swing stays dangerous over its whole arc while active, also where the drawn blade has already passed.
 - Two hits landing together show only one burst.

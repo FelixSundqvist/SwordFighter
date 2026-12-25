@@ -9,6 +9,14 @@ const WALKS: AnimationLibrary = preload(
 const STEPS: AnimationLibrary = preload(
 	"res://assets/kaykit_character_animations/rig_medium_movement_advanced.glb"
 )
+const MELEE: AnimationLibrary = preload(
+	"res://assets/kaykit_character_animations/rig_medium_combat_melee.glb"
+)
+const CUT: StringName = &"Melee_1H_Attack_Slice_Diagonal"
+## Moments in the cut clip, in seconds: drawn back, at the blow, followed through.
+const CUT_BACK: float = 0.3
+const CUT_HIT: float = 0.43
+const CUT_THROUGH: float = 0.55
 ## For each movement clip, the ground speed at which its feet look planted when played as made.
 const STRIDES: Dictionary[StringName, float] = {
 	&"walk/Walking_A": 2.0,
@@ -43,6 +51,8 @@ var _stance: float = 1.0
 var _aim: Vector2 = Vector2.ZERO
 ## Added to the aim while open, as (yaw, pitch): blended on its own, so a cut never pops out of it.
 var _sag: Vector2 = Vector2.ZERO
+## What a slanted cut adds, as (hands right, hands up, blade raised in degrees).
+var _cut: Vector3 = Vector3.ZERO
 var _material: StandardMaterial3D = StandardMaterial3D.new()
 var _charge_glow: StandardMaterial3D = StandardMaterial3D.new()
 var _charge_light: OmniLight3D = OmniLight3D.new()
@@ -68,6 +78,10 @@ func _ready() -> void:
 	_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_player.add_animation_library(&"walk", WALKS)
 	_player.add_animation_library(&"step", STEPS)
+	_player.add_animation_library(&"cut", MELEE)
+	var mirror: AnimationLibrary = AnimationLibrary.new()
+	mirror.add_animation(CUT, _mirrored(MELEE.get_animation(CUT)))
+	_player.add_animation_library(&"mirror", mirror)
 	for clip: StringName in STRIDES.keys() + [&"Idle_A"]:
 		_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	_player.play(&"Idle_A")
@@ -157,12 +171,61 @@ func _animate() -> void:
 			clip = &"step/Walking_Backwards"
 		else:
 			clip = &"walk/Running_A" if speed > 2.5 else &"walk/Walking_A"
-	if _player.assigned_animation != clip:
-		_player.play(clip, 0.15)
 	var passed: float = maxf(0.0, fighter.clock - _clock)
 	_clock = fighter.clock
+	var cut: AttackState = fighter.attack
+	if fighter.state == cut and not cut.heavy and not cut.leap:
+		_play_cut()
+		return
+	if _player.assigned_animation != clip:
+		_player.play(clip, 0.15)
 	if fighter.state != fighter.dead:
 		_player.advance(passed * (speed / STRIDES[clip] if STRIDES.has(clip) else 1.0))
+
+
+## The body of a light cut, stretched so the clip's blow falls on ours.
+func _play_cut() -> void:
+	var cut: AttackState = fighter.attack
+	var hit: float = cut.windup()
+	var back: float = maxf(0.01, hit - fighter.loadout.swing_time)
+	var through: float = hit + fighter.loadout.follow_time
+	var end: float = maxf(through + 0.01, hit + cut.active() + cut.recovery())
+	var length: float = MELEE.get_animation(CUT).length
+	var at: float = remap(cut.time, through, end, CUT_THROUGH, length)
+	if cut.time < back:
+		at = remap(cut.time, 0.0, back, 0.0, CUT_BACK)
+	elif cut.time < hit:
+		at = remap(cut.time, back, hit, CUT_BACK, CUT_HIT)
+	elif cut.time < through:
+		at = remap(cut.time, hit, through, CUT_HIT, CUT_THROUGH)
+	at = clampf(at, 0.0, length)
+	var clip: StringName = (&"cut/" if _swing_side() > 0.0 else &"mirror/") + CUT
+	if _player.assigned_animation != clip:
+		_player.play(clip, 0.08)
+	if at < _player.current_animation_position:
+		_player.seek(at, true)
+	else:
+		_player.advance(at - _player.current_animation_position)
+
+
+## The clip with left and right swapped.
+static func _mirrored(clip: Animation) -> Animation:
+	var out: Animation = clip.duplicate(true)
+	for track: int in out.get_track_count():
+		var path: String = String(out.track_get_path(track))
+		if path.ends_with(".l"):
+			out.track_set_path(track, NodePath(path.trim_suffix(".l") + ".r"))
+		elif path.ends_with(".r"):
+			out.track_set_path(track, NodePath(path.trim_suffix(".r") + ".l"))
+		for key: int in out.track_get_key_count(track):
+			if out.track_get_type(track) == Animation.TYPE_ROTATION_3D:
+				var turn: Quaternion = out.track_get_key_value(track, key)
+				var flipped: Quaternion = Quaternion(turn.x, -turn.y, -turn.z, turn.w)
+				out.track_set_key_value(track, key, flipped)
+			elif out.track_get_type(track) == Animation.TYPE_POSITION_3D:
+				var place: Vector3 = out.track_get_key_value(track, key)
+				out.track_set_key_value(track, key, place * Vector3(-1, 1, 1))
+	return out
 
 
 func _pose(delta: float) -> void:
@@ -247,12 +310,17 @@ func _pose(delta: float) -> void:
 	_stance = lerpf(_stance, rest, 1.0 - exp(-25.0 * delta))
 	_aim.y = lerpf(_aim.y, raised, blend)
 	_sag = _sag.lerp(_open_sag(), 1.0 - exp(-25.0 * delta))
+	# Followed exactly once the strike is on its way; blended before, as a chain changes sides.
+	var striking: bool = (
+		_attacking() and fighter.attack.time >= fighter.attack.windup() - fighter.loadout.swing_time
+	)
+	_cut = _cut.lerp(_slant(), 1.0 if striking else 1.0 - exp(-30.0 * delta))
 	_sword.rotation_degrees.y = _aim.x + _sag.x
-	_sword.rotation_degrees.x = _aim.y + _sag.y + fighter.loadout.rest_pitch * _stance
+	_sword.rotation_degrees.x = _aim.y + _sag.y + fighter.loadout.rest_pitch * _stance + _cut.z
 	_sunk = lerpf(_sunk, fighter.attack.crouch() if fighter.state == fighter.attack else 0.0, blend)
 	var offset: Vector3 = fighter.loadout.rest_offset * _stance
-	_sword.position.x = 0.75 * _guard + offset.x
-	_sword.position.y = _sword_height + offset.y + _lift - 0.5 * _sunk - 0.35 * _guard
+	_sword.position.x = 0.75 * _guard + offset.x + _cut.x
+	_sword.position.y = (_sword_height + offset.y + _cut.y + _lift - 0.5 * _sunk - 0.35 * _guard)
 	# The sword lands with the body.
 	_sword.position.y = lerpf(_sword.position.y, 0.1 + _lift, fallen)
 	# Falls the way it was knocked.
@@ -291,11 +359,12 @@ func _rest_share() -> float:
 	if not _attacking():
 		return 1.0
 	var hit: float = fighter.attack.windup()
-	var swing_start: float = maxf(0.01, hit - fighter.loadout.swing_time)
-	if fighter.attack.time < swing_start:
+	if fighter.attack.time < hit:
+		# A chain or riposte starts from a blade already up. Anything else rises all the way to the
+		# hit, so the guard flows into the draw instead of lifting first.
 		if fighter.attack.chained > 0 or fighter.attack.riposte:
 			return 0.0
-		return 1.0 - fighter.attack.time / swing_start
+		return 1.0 - smoothstep(0.0, hit, fighter.attack.time)
 	var done: float = hit + fighter.attack.active() + fighter.attack.recovery()
 	return smoothstep(hit + fighter.loadout.follow_time, done, fighter.attack.time)
 
@@ -375,10 +444,7 @@ func aim() -> Vector2:
 
 ## Sword angle (x) and body lean (y): pull back, snap into the hit, carry through, return.
 func swing_pose() -> Vector2:
-	# A wider arc is drawn as a wider swing; 100 degrees is the plain sword's.
-	var wide: float = (
-		(130.0 if fighter.attack.heavy else 80.0) * fighter.loadout.arc_degrees / 100.0
-	)
+	var wide: float = _wide()
 	var side: float = _swing_side()
 	var back: Vector2 = Vector2(-wide * side, 18.0 if fighter.attack.heavy else 10.0)
 	var through: Vector2 = Vector2(wide * side, -22.0 if fighter.attack.heavy else -14.0)
@@ -412,6 +478,26 @@ func swing_pose() -> Vector2:
 		var out: float = inverse_lerp(hit, end, t)
 		return back.lerp(through, 1.0 - 0.5 * pow(1.0 - out, fighter.loadout.follow_power))
 	return through.lerp(rest, smoothstep(end, done, t))
+
+
+## How far to each side the swing is drawn, in degrees.
+func _wide() -> float:
+	# A wider arc is drawn as a wider swing; 100 degrees is the plain sword's.
+	var wide: float = (
+		(130.0 if fighter.attack.heavy else 80.0) * fighter.loadout.arc_degrees / 100.0
+	)
+	return wide if fighter.attack.heavy or fighter.attack.leap else wide * fighter.loadout.cut_sweep
+
+
+## A light cut runs slanted: high where it is drawn back, level at the hit, low where it ends.
+func _slant() -> Vector3:
+	if not _attacking() or fighter.attack.heavy or fighter.attack.leap:
+		return Vector3.ZERO
+	# 1 drawn back, 0 at the hit, -1 followed through.
+	var drawn: float = clampf(-swing_pose().x * _swing_side() / _wide(), -1.0, 1.0)
+	var raised: float = fighter.loadout.cut_raise if drawn > 0.0 else fighter.loadout.cut_drop
+	var hands: Vector2 = fighter.loadout.cut_hands * drawn
+	return Vector3(-hands.x * _swing_side(), hands.y, raised * drawn)
 
 
 ## Degrees the sword is raised in a leap: overhead, then straight down into the hit.

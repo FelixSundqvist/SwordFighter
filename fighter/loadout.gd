@@ -154,11 +154,11 @@ extends Resource
 
 @export_group("Stance")
 ## Only drawn. Sword angle at rest; negative is to the left. Swings start and end here.
-@export var rest_angle: float = 0.0
+@export var rest_angle: float = 35.0
 ## Only drawn. Degrees the sword is raised at rest.
-@export var rest_pitch: float = 25.0
+@export var rest_pitch: float = 30.0
 ## Only drawn. Metres the sword hand sits from the middle at rest: right, up, back.
-@export var rest_offset: Vector3 = Vector3(0.0, -0.42, -0.08)
+@export var rest_offset: Vector3 = Vector3(0.28, -0.4, 0.0)
 ## Only drawn. Where the shield is held when not blocking.
 @export var shield_rest: Vector3 = Vector3(-0.28, 1.0, -0.42)
 ## Only drawn. Degrees the resting shield is turned outwards.
@@ -177,5 +177,13 @@ extends Resource
 @export var follow_power: float = 3.5
 ## Degrees the blade trails behind the hand before it cracks forward, like a whip.
 @export var whip_degrees: float = 30.0
+## Share of the full sideways sweep a light cut takes; less leaves it steeper.
+@export var cut_sweep: float = 1.0
+## Degrees the blade is raised where a light cut is drawn back.
+@export var cut_raise: float = 25.0
+## Degrees the blade is lowered where a light cut ends.
+@export var cut_drop: float = 15.0
+## How far the hands move out to the drawing side and up, and the other way by the end.
+@export var cut_hands: Vector2 = Vector2(0.1, 0.0)
 ## ease() curve of the pull-back: negative starts and stops gently.
 @export var windup_ease: float = -1.8
