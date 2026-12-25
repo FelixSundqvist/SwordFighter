@@ -8,6 +8,9 @@ const RIPOSTE_GLOW: Material = preload("res://fighter/riposte_glow.tres")
 var label_height: float = 2.3
 
 var _model: PackedScene
+## Where the left hand goes: the shield's grip, or the hilt behind the right hand.
+var _left_grip: Marker3D = Marker3D.new()
+var _arms: Array[TwoBoneIK3D] = []
 var _word: Label3D
 var _event: Label3D
 var _event_left: float = 0.0
@@ -49,6 +52,13 @@ func _ready() -> void:
 	player.play(&"Idle_A")
 	player.seek(0.0, true)
 	player.pause()
+	_wrist.add_child(Marker3D.new())
+	add_child(_left_grip)
+	var skeleton: Skeleton3D = model.get_node("Rig_Medium/Skeleton3D")
+	_arms = [
+		_reach(skeleton, "r", _wrist.get_child(-1), 1.0),
+		_reach(skeleton, "l", _left_grip, -1.0),
+	]
 	_charge_glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_charge_light.omni_range = 4.0
 	_charge_light.position.z = -0.8
@@ -56,6 +66,22 @@ func _ready() -> void:
 	_wrist.add_child(_charge_light)
 	_word = _floating_label(64)
 	_event = _floating_label(80)
+
+
+## Bends an arm so its hand holds the target, elbow out to `side` and back.
+func _reach(skeleton: Skeleton3D, arm: String, target: Node3D, side: float) -> TwoBoneIK3D:
+	var elbow: Marker3D = Marker3D.new()
+	elbow.position = Vector3(0.9 * side, -0.2, 0.5)
+	_body.add_child(elbow)
+	var ik: TwoBoneIK3D = TwoBoneIK3D.new()
+	skeleton.add_child(ik)
+	ik.setting_count = 1
+	ik.set_root_bone_name(0, "upperarm." + arm)
+	ik.set_middle_bone_name(0, "lowerarm." + arm)
+	ik.set_end_bone_name(0, "handslot." + arm)
+	ik.set_target_node(0, ik.get_path_to(target))
+	ik.set_pole_node(0, ik.get_path_to(elbow))
+	return ik
 
 
 func _floating_label(font_size: int) -> Label3D:
@@ -197,6 +223,7 @@ func _pose(delta: float) -> void:
 	_body.position.y = lerpf(0.9 * _body.scale.y, 0.4, fallen) + _lift
 	_body.position.z = 0.9 * tip
 	_pose_shield(fallen, tip)
+	_hold(fallen)
 
 
 ## Takes the loadout's meshes, again whenever it changes.
@@ -259,11 +286,23 @@ func _pose_charge(thick: float) -> void:
 ## Held at the left side, brought to the front while blocking. Sinks and falls with the body.
 func _pose_shield(fallen: float, tip: float) -> void:
 	var blocking: bool = fighter.state == fighter.block
-	var held: Vector3 = Vector3(0.0, 1.15, -0.6) if blocking else fighter.loadout.shield_rest
+	var held: Vector3 = Vector3(0.0, 1.0, -0.5) if blocking else fighter.loadout.shield_rest
 	_shield.rotation_degrees.y = 0.0 if blocking else fighter.loadout.shield_rest_yaw
 	var height: float = held.y * _body.scale.y - 0.5 * _sunk + _lift
 	_shield.position = Vector3(held.x, lerpf(height, 0.05 + _lift, fallen), held.z + height * tip)
 	_shield.rotation_degrees.x = -90.0 * fallen
+
+
+## The hands follow the weapons, never the other way: what is drawn must match the rules.
+func _hold(fallen: float) -> void:
+	_left_grip.global_position = (
+		_shield.to_global(Vector3(0.0, 0.0, 0.09))
+		if fighter.loadout.has_shield
+		else _wrist.to_global(Vector3(0.0, 0.0, 0.14))
+	)
+	# A fallen fighter has let go.
+	for arm: TwoBoneIK3D in _arms:
+		arm.influence = 1.0 - fallen
 
 
 ## How far the sword drops from its aim when its owner cannot use it.

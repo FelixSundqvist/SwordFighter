@@ -652,8 +652,17 @@ func _test_poses() -> void:
 	_fresh()
 	_b.view.call("_pose", 1.0)
 	var blade: MeshInstance3D = _b.get_node("SwordPivot/Wrist/Blade")
-	var tip: float = -0.4 + blade.position.z - blade.mesh.get_aabb().size.z * blade.scale.z / 2.0
+	var tip: float = (
+		_b.get_node("SwordPivot/Wrist").position.z
+		+ blade.position.z
+		- blade.mesh.get_aabb().size.z * blade.scale.z / 2.0
+	)
 	_check(is_equal_approx(-tip, _b.loadout.reach), "the tip ends at the reach: %f" % -tip)
+	var left: Marker3D = _b.view.get("_left_grip")
+	var hilt: Node3D = _b.get_node("SwordPivot/Wrist")
+	var shield: Node3D = _b.get_node("Shield")
+	var held: Node3D = shield if _b.loadout.has_shield else hilt
+	_check(left.global_position.distance_to(held.global_position) < 0.2, "the left hand holds")
 	_b.block_held = true
 	_tick(STEP)
 	_b.view.call("_pose", 1.0)

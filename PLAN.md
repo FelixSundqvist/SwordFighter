@@ -14,7 +14,7 @@ Remove an item when it is done; git keeps the history.
   - Shield: whether no chip and softer hits balance out, and whether blocking needs to cost it more stamina.
   - Weapon models: whether each blade can be followed mid-swing, your own above all.
   - Fighter stand-in: whether the big head hides too much from behind, and the states still read on it.
-  - Shield stance: the first swing from the right hip, and the view past your own sword.
+  - Resting stances: whether each wind-up still reads from its new start, the greatsword's low one above all, and whether your own katana being hidden behind you matters.
 - Greatsword, keep judging by playing (the speed and shove felt about right once): in computer fights it is behind the katana (39% of rounds) and ahead of sword and shield (60%, before the shield lost its chip and some damage). Still open: the shove against a wall, how it feels to be shoved, its stamina (it ran dry often) and its own sounds.
 - Play the jump and leaping attack and adjust (the flatter arc and the faster katana leap). If it stays, teach the opponent to leap.
 - Contact effects: can a hit, block and parry be told apart without the words? Are the heavy ring and the release too much in a real fight, and does the ring still read as a parry?
@@ -22,9 +22,6 @@ Remove an item when it is done; git keeps the history.
 - Adapting opponent: does it feel like it gets wise to you, or like it suddenly becomes another fighter? If a good parrier still dominates, try a small cost for a block that missed the parry.
 - Parry exchange: keep judging the escape and the held counter against the normal opponent (so far played mostly against the counter practice mode), and whether blocking a held counter is possible in practice.
 - Test the gamepad controls; only keyboard has been available so far.
-
-## Later, agreed
-- Resting poses for the katana and greatsword: both look awkward, and each style needs its own.
 
 ## Next (proposed, not yet agreed)
 - Combat feel, one step at a time: COMBAT_FEEL.md. The recoil, parry and final blow contact effects and foot dust are in; still to try are a thin stroke while the blade is fast and a longer held end pose after big blows.
@@ -39,7 +36,7 @@ Remove an item when it is done; git keeps the history.
 - Knockback on heavy strikes.
 
 ## Known problems
-- The sword and shield float beside the mannequin with their own hands; its hands hang empty.
+- Seen from behind, your own katana at rest is mostly hidden by your body.
 - Watch: stamina is paid as the strike starts, so a swing cancelled early is free and feinting is cheap. If it gets spammed, try a small cost for cancelling.
 - A swing stays dangerous over its whole arc while active, also where the drawn blade has already passed.
 - Two hits landing together show only one burst.

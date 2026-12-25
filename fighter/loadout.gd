@@ -154,13 +154,13 @@ extends Resource
 
 @export_group("Stance")
 ## Only drawn. Sword angle at rest; negative is to the left. Swings start and end here.
-@export var rest_angle: float = -30.0
+@export var rest_angle: float = 0.0
 ## Only drawn. Degrees the sword is raised at rest.
-@export var rest_pitch: float = 0.0
+@export var rest_pitch: float = 25.0
 ## Only drawn. Metres the sword hand sits from the middle at rest: right, up, back.
-@export var rest_offset: Vector3 = Vector3.ZERO
+@export var rest_offset: Vector3 = Vector3(0.0, -0.42, -0.08)
 ## Only drawn. Where the shield is held when not blocking.
-@export var shield_rest: Vector3 = Vector3(-0.28, 1.15, -0.5)
+@export var shield_rest: Vector3 = Vector3(-0.28, 1.0, -0.42)
 ## Only drawn. Degrees the resting shield is turned outwards.
 @export var shield_rest_yaw: float = 25.0
 

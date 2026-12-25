@@ -39,3 +39,6 @@ parry_window = 0.12
 chip_fraction = 0.14
 swing_time = 0.24
 follow_time = 0.16
+rest_angle = 35.0
+rest_pitch = -18.0
+rest_offset = Vector3(0.22, -0.42, 0.05)
