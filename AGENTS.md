@@ -22,7 +22,7 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - Make behaviour visible: show new fighter state in the debug overlay, `push_error` on impossible states, seed randomness so a fight can be replayed.
 - Run `tools/check.sh` before saying a change works. It does not test how the game feels.
   Needs `uv tool install 'gdtoolkit==4.*'`; fix formatting with `gdformat <file>`.
-- Start a chosen fight (also works after the screenshot arguments): `godot --path . -- --opponent=riposte --you=shield --them=sword --distance=2 --seed=7`
+- Start a chosen fight (also works after the screenshot arguments): `godot --path . -- --opponent=riposte --you=shield --them=katana --distance=2 --seed=7`
   Add `--tune=impact` to open the tuning menu on a category (the start of its title), `--nodie` so neither fighter can die.
 - Checking tools, for step 3 of Playtest first; how to run each is at the top of its file:
   `tools/screenshot.gd` for a visual change, `tools/capture_swing.gd` for swing motion, hit, block or parry,

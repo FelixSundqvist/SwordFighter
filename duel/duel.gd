@@ -11,12 +11,12 @@ const AI_SEED: int = 1
 ## Range for --distance: fighters apart, and both inside the 20 m arena.
 const MIN_DISTANCE: float = 1.0
 const MAX_DISTANCE: float = 19.0
-const SWORD: Loadout = preload("res://fighter/loadouts/sword_only.tres")
+const KATANA: Loadout = preload("res://fighter/loadouts/katana.tres")
 const SHIELD: Loadout = preload("res://fighter/loadouts/sword_shield.tres")
-const CLAYMORE: Loadout = preload("res://fighter/loadouts/claymore.tres")
+const GREATSWORD: Loadout = preload("res://fighter/loadouts/greatsword.tres")
 ## Every weapon by its start option, in the order keys 5 and 6 step through them.
 const LOADOUTS: Dictionary[String, Loadout] = {
-	"sword": SWORD, "shield": SHIELD, "claymore": CLAYMORE
+	"katana": KATANA, "shield": SHIELD, "greatsword": GREATSWORD
 }
 
 var wins: Array[int] = [0, 0]

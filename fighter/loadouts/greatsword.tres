@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1")
-title = "claymore"
+title = "greatsword"
 blade_thickness = 1.8
 move_speed = 3.2
 reach = 2.3

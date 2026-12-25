@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://fighter/fighter_view.gd" id="view"]
 [ext_resource type="Script" path="res://fighter/fighter.gd" id="1"]
 [ext_resource type="Resource" path="res://tuning/tuning.tres" id="2"]
-[ext_resource type="Resource" path="res://fighter/loadouts/sword_only.tres" id="3"]
+[ext_resource type="Resource" path="res://fighter/loadouts/katana.tres" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4

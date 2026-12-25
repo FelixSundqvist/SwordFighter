@@ -126,7 +126,7 @@ func _tests() -> void:
 	)
 	_duel.call("toggle_loadout", _b)
 	var heavy: Loadout = _b.loadout
-	_check(heavy.title == "claymore" and heavy.reach > _a.loadout.reach, "then the claymore")
+	_check(heavy.title == "greatsword" and heavy.reach > _a.loadout.reach, "then the greatsword")
 	_duel.call("toggle_loadout", _b)
 	_check(_b.loadout == _a.loadout, "and back to the sword")
 
@@ -156,8 +156,8 @@ func _tests() -> void:
 ## A weapon that shoves makes room on a hit and on a block, but not when parried.
 func _test_shove() -> void:
 	var sword: Loadout = _a.loadout
-	var claymore: Loadout = _duel.get("CLAYMORE")
-	_a.loadout = claymore
+	var greatsword: Loadout = _duel.get("GREATSWORD")
+	_a.loadout = greatsword
 	for case: StringName in [&"hit", &"blocked", &"parried"]:
 		_fresh()
 		# A guard held since before the swing only blocks; one raised as it lands parries.
@@ -171,7 +171,7 @@ func _test_shove() -> void:
 		var result: StringName = _b.receive_hit(_a, false)
 		_tick(_a.tuning.shove_time)
 		var moved: float = from - _b.position.z
-		var wanted: float = 0.0 if case == &"parried" else claymore.shove_distance
+		var wanted: float = 0.0 if case == &"parried" else greatsword.shove_distance
 		_check(result == case and absf(moved - wanted) < 0.1, "%s shoves %.2f m" % [result, moved])
 	_a.loadout = sword
 
@@ -642,7 +642,7 @@ func _test_start_options() -> void:
 	var sword: Loadout = _a.loadout
 
 	var good: PackedStringArray = [
-		"--opponent=attack_only", "--you=shield", "--them=sword", "--distance=2", "--seed=7"
+		"--opponent=attack_only", "--you=shield", "--them=katana", "--distance=2", "--seed=7"
 	]
 	_check((_duel.call("apply_options", good) as PackedStringArray).is_empty(), "options accepted")
 	var bad: PackedStringArray = [

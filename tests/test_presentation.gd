@@ -90,7 +90,7 @@ func _test_snap() -> void:
 
 func _test_stance() -> void:
 	_fresh()
-	var sword_only: Loadout = _a.loadout
+	var katana: Loadout = _a.loadout
 	_a.loadout = load("res://fighter/loadouts/sword_shield.tres") as Loadout
 	var sword: Node3D = _a.get_node("SwordPivot")
 	_a.bounce = 1.0
@@ -104,7 +104,7 @@ func _test_stance() -> void:
 		absf(sword.position.x) < 0.01 and absf(sword.rotation_degrees.x) < 0.5,
 		"and is back on its line at the hit, so it reaches as far as it looks"
 	)
-	_a.loadout = sword_only
+	_a.loadout = katana
 
 
 func _test_hit_stop() -> void:
@@ -123,8 +123,8 @@ func _test_hit_stop() -> void:
 
 
 func _test_negative_slider() -> void:
-	# The first such slider belongs to the sword-only loadout.
-	var sword: Loadout = load("res://fighter/loadouts/sword_only.tres")
+	# The first such slider belongs to the katana loadout.
+	var sword: Loadout = load("res://fighter/loadouts/katana.tres")
 	var shown: float = INF
 	for label: Label in _duel.get_node("TuningPanel").find_children("*", "Label", true, false):
 		if label.text.begins_with("windup_ease"):
@@ -267,7 +267,7 @@ func _test_mark() -> void:
 func _test_weapon_drawing() -> void:
 	var sword: Loadout = _a.loadout
 	var seen: Array[Vector2] = []
-	for loadout: Loadout in [sword, _duel.get("CLAYMORE") as Loadout]:
+	for loadout: Loadout in [sword, _duel.get("GREATSWORD") as Loadout]:
 		_a.loadout = loadout
 		_fresh()
 		_a.press(&"heavy")
@@ -275,7 +275,7 @@ func _test_weapon_drawing() -> void:
 		_a.view.call("_process", 0.0)
 		var blade: MeshInstance3D = _a.get_node("SwordPivot/Wrist/Blade")
 		seen.append(Vector2(blade.scale.x, absf(_a.view.blade_pose().x)))
-	_check(seen[1].x > seen[0].x and seen[1].y > seen[0].y, "claymore looks bigger: %s" % [seen])
+	_check(seen[1].x > seen[0].x and seen[1].y > seen[0].y, "greatsword looks bigger: %s" % [seen])
 	_a.loadout = sword
 
 

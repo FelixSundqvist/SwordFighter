@@ -3,7 +3,7 @@ extends Resource
 ## Numbers that differ between weapon setups. Times are in seconds.
 
 ## What the overlay calls it.
-@export var title: String = "sword"
+@export var title: String = "katana"
 @export var has_shield: bool = false
 ## Sounds this weapon replaces, by player name in duel_audio.tscn. The rest play the default.
 @export var sounds: Dictionary[String, AudioStream] = {}

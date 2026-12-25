@@ -20,11 +20,11 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - Backing away from the opponent is slower than walking towards or around them, so a runner can be caught.
 - A swing steps forward towards an opponent out of arm's length, once it can no longer be cancelled. Up close nothing moves.
 - Loadouts: each weapon setup is a style with its own strengths and weaknesses, in speed, strength (damage) and defence.
-  - Sword only: more agile and offensive, stricter parry and defense timing, more chip damage when defending.
+  - Katana (a single blade, no shield): more agile and offensive, stricter parry and defense timing, more chip damage when defending.
   - Sword and shield: the balanced one. Slower movement and attacks, softer hits, a shorter and slower dodge, no chip damage, a more forgiving parry.
   - Dodge and jump numbers belong to the loadout, so each weapon can move differently.
-  - Sword only is the glass cannon: it also hits harder than sword and shield.
-  - Claymore: high strength, middling defence, lower speed, more reach and a wider swing. It is drawn with a thicker, longer blade and a wider swing, and its light chain has two cuts. Its hits and blocked swings shove the other back, which is how it keeps its distance; a parry or a dodge takes no shove.
+  - The katana is the glass cannon: it also hits harder than sword and shield.
+  - Greatsword: high strength, middling defence, lower speed, more reach and a wider swing. It is drawn with a thicker, longer blade and a wider swing, and its light chain has two cuts. Its hits and blocked swings shove the other back, which is how it keeps its distance; a parry or a dodge takes no shove.
 
 ## Combat, first prototype
 - Attacks: light and heavy only, no directional aiming.
@@ -35,7 +35,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
   - A blade that heats and swells, a ring and sparks at full, the state word and a bar for your own show how far it is.
   - The opponent charges too, and tries to dodge a full charge it would otherwise block.
   - The more of its recent blows you parry, the more often the normal opponent swings heavy and holds it back, so the moment cannot be counted from the start of the swing.
-- Chain: a light press during a light swing or riposte that gets through (hit or guard break) follows with a quicker cut, alternating sides. Three swings at most, two with the claymore; a miss or a block cannot chain. The later swings are quicker than a normal light attack on purpose. After a hit, there is only a tiny moment to dodge or raise a fresh block before the next cut; a guard already held comes up by itself.
+- Chain: a light press during a light swing or riposte that gets through (hit or guard break) follows with a quicker cut, alternating sides. Three swings at most, two with the greatsword; a miss or a block cannot chain. The later swings are quicker than a normal light attack on purpose. After a hit, there is only a tiny moment to dodge or raise a fresh block before the next cut; a guard already held comes up by itself.
 - Quick cut: a light press at the end of a dodge, or just after it, has a shorter wind-up, to meet an opponent that steps in. Not after the dodge out of a parry.
 - Punish: a hit on someone recovering from a swing or exhausted does more damage and lands harder. A leap against an open target has its own bigger damage instead.
 - Jump: costs stamina, dodges nothing and cannot be steered. You cannot block or dodge until you have landed. On its own it is only a risk.
@@ -87,6 +87,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A struck fighter is visibly knocked off balance, further by heavy strikes, counters and guard breaks. Only drawn: it never changes distance.
 - A hit that takes a fighter out of exhaustion, a parry or a guard break does knock them back, with a purple burst and a longer freeze. The burst is a large ring seen through the bodies, and the one released flashes white, sprays sparks off the back and raises dust.
 - Each grip is drawn with a hand. Sword and shield rests with the sword by the right hip, tip raised, and the shield before the left shoulder. The resting pose is only drawn: the sword is back on its line by the hit.
+- Each style rests in its own pose, one a person would hold that weapon in. (not built for the katana and greatsword)
 - Swings are right-handed: the first cut goes right to left, and each cut in a chain comes back the other way.
 - What is drawn matches the rules: the blade reaches as far as a hit does, a guard lies across the body, a helpless fighter lets the sword drop, and the shield moves and falls with the body.
 
@@ -132,7 +133,7 @@ Keys 1 overlay, 2 hitboxes, 3 tuning sliders and colour pickers (in categories t
 - (not built) Testing tools and practice modes, start options included, are left out of the released game; only modes we choose to keep are in it.
 
 ## Proposed, not decided
-- Each weapon style has its own way of making space: sword only by dodging, mostly backwards; sword and shield by blocking, mostly while moving forwards; the claymore by shoving the other away. Only the claymore's shove is built as something of its own.
+- Each weapon style has its own way of making space: the katana by dodging, mostly backwards; sword and shield by blocking, mostly while moving forwards; the greatsword by shoving the other away. Only the greatsword's shove is built as something of its own.
 - Start as 1v1.
 
 ## Open
