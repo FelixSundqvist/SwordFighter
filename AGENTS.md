@@ -15,6 +15,7 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - AI-generated art, sound, music and models are prototype placeholders only; none ship. Each lives in `assets/ai/<asset_name>/`,
   every file named `ai_*`, with a row in assets/AI_ASSETS.md. Edited by hand, it is still AI-generated. Shapes drawn by code are not.
 - Read assets/MODELS.md before making or changing a 3D model.
+- Before making a character or an animation from scratch, look for a CC0 one and offer it.
 - Third-party assets get one folder per pack, with its license file, and a row in assets/CREDITS.md naming the license.
 - Other games are inspiration only, and must not be identifiable. Take the general principle, then find our own version of it.
   Never use their art, sounds, assets, names, signature effects or looks, or exact numbers. Never write down a title, character, link,
@@ -23,10 +24,10 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - Make behaviour visible: show new fighter state in the debug overlay, `push_error` on impossible states, seed randomness so a fight can be replayed.
 - Run `tools/check.sh` before saying a change works. It does not test how the game feels.
   Needs `uv tool install 'gdtoolkit==4.*'`; fix formatting with `gdformat <file>`.
-- Start a chosen fight (also works after the screenshot arguments): `godot --path . -- --opponent=riposte --you=shield --them=katana --distance=2 --seed=7`
+- Start a chosen fight (the options also work after the screenshot arguments): `tools/play.sh --opponent=riposte --you=shield --them=katana --distance=2 --seed=7`
   Add `--tune=impact` to open the tuning menu on a category (the start of its title), `--nodie` so neither fighter can die.
 - Checking tools, for step 3 of Playtest first; how to run each is at the top of its file:
-  `tools/screenshot.gd` for a visual change, `tools/capture_swing.gd` for swing motion, hit, block or parry,
+  `tools/screenshot.gd` for a visual change, `tools/stances.gd` to compare resting poses, `tools/capture_swing.gd` for swing motion, hit, block or parry,
   `tools/balance.gd` for lopsided combat numbers or AI (computer against computer; it does not judge feel).
 
 ## Sources of truth
@@ -55,7 +56,7 @@ The user judges changes by playing, so get each one to them quickly.
    No screenshots, swing captures, balance runs, simulations or review yet, unless something looks broken or the user asks.
    Before describing how a new curve or formula behaves, print its values at a few points.
    For something judged by taste, such as a sound, make about three clearly different variants to compare.
-   Give run commands to use in the Terminal panel: a run started with `!` pastes the whole fight log into the chat.
+   Hand over fights as `tools/play.sh <start options>`, which keeps the fight log out of the chat.
 2. Adjust from what they say, the same quick way. Read the log of their run yourself, before starting Godot again (only the last five runs are kept):
    newest file in `~/Library/Application Support/Godot/app_userdata/Melee Duel Prototype/logs/`. Checks log to `build/check.log` instead.
    M stops the fight and takes their note on what felt wrong; `build/marks.txt` keeps every one.
