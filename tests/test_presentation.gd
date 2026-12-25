@@ -666,6 +666,16 @@ func _test_slanted_cut() -> void:
 	_a.view.call("_animate")
 	_check(player.assigned_animation.begins_with("mirror/"), "the first cut's body is mirrored")
 
+	var level: Loadout = w.duplicate()
+	level.cut_raise = 0.0
+	level.cut_drop = 0.0
+	level.rest_pitch = 0.0
+	_a.loadout = level
+	_a.attack.time = _a.attack.windup() - w.swing_time + 0.001
+	_a.view._process(1.0)
+	_check(absf(sword.rotation_degrees.x) < 0.5, "a level cut is not raised")
+	_a.loadout = w
+
 
 func _test_movement_clips() -> void:
 	_fresh()

@@ -495,6 +495,9 @@ func _slant() -> Vector3:
 		return Vector3.ZERO
 	# 1 drawn back, 0 at the hit, -1 followed through.
 	var drawn: float = clampf(-swing_pose().x * _swing_side() / _wide(), -1.0, 1.0)
+	# Gone again as the sword returns to rest, or a rest held far out would raise the blade.
+	if fighter.attack.time > fighter.attack.windup():
+		drawn *= 1.0 - _rest_share()
 	var raised: float = fighter.loadout.cut_raise if drawn > 0.0 else fighter.loadout.cut_drop
 	var hands: Vector2 = fighter.loadout.cut_hands * drawn
 	return Vector3(-hands.x * _swing_side(), hands.y, raised * drawn)

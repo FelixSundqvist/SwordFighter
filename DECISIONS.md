@@ -136,3 +136,5 @@ Format: decision, then reason and rejected options where they were given.
 - **The katana rests on the right, not in a middle guard,** which was hidden behind the body from the player's camera. Play comes before realism.
 - **Its light cut is wide and nearly level** with only a small raise; a steep overhead diagonal was tried and dropped. Only the drawing changed.
 - **Cut bodies come from the pack's clip, mirrored for the first cut,** while the arms still follow the sword.
+- **Each weapon cuts as it would be used:** a short slant for sword and shield, a level sweep for the greatsword. A big overhead diagonal was tried for the greatsword and dropped, as it does not follow from a low rest.
+- **The greatsword rests trailing to the right:** forward and low it touched the ground.

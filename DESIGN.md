@@ -91,9 +91,9 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A light cut moves the body too, from the pack's clip, timed to the swing and turned for the way it cuts.
 - Heavy and leaping attacks, dodges, jumps and reactions are animated. (not built)
 - The fighters hold their weapons: their arms follow the sword and shield, with both hands on the katana and greatsword. A fallen fighter lets go. The arms never change where a blade goes.
-- Resting: each style in its own pose, one a person would hold that weapon in. The katana on the right, hands low, blade out where it is seen past the body; the greatsword low at the right side, tip down; sword and shield with the sword forward by the right hip and the shield before the left shoulder. The resting pose is only drawn: the sword is back on its line by the hit.
+- Resting: each style in its own pose, one a person would hold that weapon in. The katana on the right, hands low, blade out where it is seen past the body; the greatsword trailing behind and out to the right, hands by the hip, the tip just off the ground; sword and shield with the sword forward by the right hip and the shield before the left shoulder. The resting pose is only drawn: the sword is back on its line by the hit.
 - Swings are right-handed: the first cut goes right to left, and each cut in a chain comes back the other way.
-- The katana's light cut is slightly slanted and wide: drawn back a little raised, level at the hit, ending low on the far side. The other weapons cut flat.
+- The katana's light cut is slightly slanted and wide: drawn back a little raised, level at the hit, ending low on the far side. Sword and shield cut a short slant beside the shield. The greatsword cuts horizontally, coming round out of its trailing rest.
 - Play comes before realism: the blade stays in view from the player's camera.
 - What is drawn matches the rules: the blade reaches as far as a hit does, a guard lies across the body, a helpless fighter lets the sword drop, and the shield moves and falls with the body.
 

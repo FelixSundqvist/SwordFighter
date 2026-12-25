@@ -15,8 +15,7 @@ Remove an item when it is done; git keeps the history.
   - Weapon models: whether each blade can be followed mid-swing, your own above all.
   - Fighter stand-in: whether the big head hides too much from behind, and the states still read on it.
   - Movement animations: whether the feet slide, and whether changing direction looks jumpy.
-  - Resting stances and the katana's cut: whether each wind-up reads from its new start, the greatsword's low one above all, and whether the flatter katana cut reads as a cut.
-  - Cuts for sword and shield and the greatsword: each still flat, to be made as that weapon would be used.
+  - Resting stances and cuts: whether each wind-up reads from its start, whether the flatter katana cut reads as a cut, whether the greatsword's level cut shows from behind, and whether a hand is seen to float off a hilt.
 - Greatsword, keep judging by playing (the speed and shove felt about right once): in computer fights it is behind the katana (39% of rounds) and ahead of sword and shield (60%, before the shield lost its chip and some damage). Still open: the shove against a wall, how it feels to be shoved, its stamina (it ran dry often) and its own sounds.
 - Play the jump and leaping attack and adjust (the flatter arc and the faster katana leap). If it stays, teach the opponent to leap.
 - Contact effects: can a hit, block and parry be told apart without the words? Are the heavy ring and the release too much in a real fight, and does the ring still read as a parry?
