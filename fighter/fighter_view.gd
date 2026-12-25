@@ -32,6 +32,7 @@ var _charge_light: OmniLight3D = OmniLight3D.new()
 @onready var _sword_height: float = _sword.position.y
 @onready var _wrist: Node3D = $"../SwordPivot/Wrist"
 @onready var _blade: MeshInstance3D = $"../SwordPivot/Wrist/Blade"
+@onready var _hilt: MeshInstance3D = $"../SwordPivot/Wrist/Hilt"
 @onready var _shield: MeshInstance3D = $"../Shield"
 @onready var _hitbox: MeshInstance3D = $"../Hitbox"
 
@@ -135,9 +136,10 @@ func _pose(delta: float) -> void:
 	# A thicker blade reads from behind, where the colour alone was missed.
 	var thick: float = fighter.loadout.blade_thickness * (2.5 if gold else 1.0)
 	# The tip ends at the reach, so a blow that lands is seen to touch.
-	var mesh: BoxMesh = _blade.mesh as BoxMesh
+	_blade.mesh = fighter.loadout.blade_mesh
+	_hilt.mesh = fighter.loadout.hilt_mesh
 	var length: float = fighter.loadout.reach + _wrist.position.z
-	_blade.scale = Vector3(thick, thick, length / mesh.size.z)
+	_blade.scale = Vector3(thick, thick, length / _blade.mesh.get_aabb().size.z)
 	_blade.position.z = -length / 2.0
 	_pose_charge(thick)
 	# Nearly the full colour: the word above says who does what.

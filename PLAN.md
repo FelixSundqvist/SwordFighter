@@ -12,6 +12,7 @@ Remove an item when it is done; git keeps the history.
   - Dodge and jump per weapon: the shield's shorter dodge, and whether the jumps should differ.
   - Pace: stamina recovery that speeds up, the slower retreat.
   - Shield: whether no chip and softer hits balance out, and whether blocking needs to cost it more stamina.
+  - Weapon models: whether each blade can be followed mid-swing, your own above all.
   - Shield stance: the first swing from the right hip, and the view past your own sword.
 - Greatsword, keep judging by playing (the speed and shove felt about right once): in computer fights it is behind the katana (39% of rounds) and ahead of sword and shield (60%, before the shield lost its chip and some damage). Still open: the shove against a wall, how it feels to be shoved, its stamina (it ran dry often) and its own sounds.
 - Play the jump and leaping attack and adjust (the flatter arc and the faster katana leap). If it stays, teach the opponent to leap.

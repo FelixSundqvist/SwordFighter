@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://c8tast1ctpfay"
+path="res://.godot/imported/ai_sword_hilt.obj-816f39b06a20b8a847ddb6383a862638.mesh"
+
+[deps]
+
+files=["res://.godot/imported/ai_sword_hilt.obj-816f39b06a20b8a847ddb6383a862638.mesh"]
+
+source_file="res://assets/ai/sword/ai_sword_hilt.obj"
+dest_files=["res://.godot/imported/ai_sword_hilt.obj-816f39b06a20b8a847ddb6383a862638.mesh", "res://.godot/imported/ai_sword_hilt.obj-816f39b06a20b8a847ddb6383a862638.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

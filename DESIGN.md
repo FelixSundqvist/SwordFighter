@@ -86,6 +86,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - The blow that ends a round freezes longest. The winner holds still while the loser gathers speed, flies back and lands on the ground, in one motion.
 - A struck fighter is visibly knocked off balance, further by heavy strikes, counters and guard breaks. Only drawn: it never changes distance.
 - A hit that takes a fighter out of exhaustion, a parry or a guard break does knock them back, with a purple burst and a longer freeze. The burst is a large ring seen through the bodies, and the one released flashes white, sprays sparks off the back and raises dust.
+- Each weapon and the shield is a simple model in flat colours that shows what kind it is: a curved single-edged katana, a straight sword with a crossguard, a long-gripped greatsword with a wide guard, and a curved pointed shield. The blades are drawn thick and pale so they can be followed.
 - Each grip is drawn with a hand. Sword and shield rests with the sword by the right hip, tip raised, and the shield before the left shoulder. The resting pose is only drawn: the sword is back on its line by the hit.
 - Each style rests in its own pose, one a person would hold that weapon in. (not built for the katana and greatsword)
 - Swings are right-handed: the first cut goes right to left, and each cut in a chain comes back the other way.

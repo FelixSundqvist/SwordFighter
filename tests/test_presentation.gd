@@ -277,6 +277,10 @@ func _test_weapon_drawing() -> void:
 		seen.append(Vector2(blade.scale.x, absf(_a.view.blade_pose().x)))
 	_check(seen[1].x > seen[0].x and seen[1].y > seen[0].y, "greatsword looks bigger: %s" % [seen])
 	_a.loadout = sword
+	var shield: Loadout = _duel.get("SHIELD") as Loadout
+	for other: Loadout in [shield, load("res://fighter/loadouts/greatsword.tres") as Loadout]:
+		_check(other.blade_mesh != sword.blade_mesh, "%s has its own blade" % other.title)
+		_check(other.hilt_mesh != sword.hilt_mesh, "%s has its own hilt" % other.title)
 
 
 ## A weapon's own sound replaces the default, and on a guard it is the defender's that is heard.

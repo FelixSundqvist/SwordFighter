@@ -1,9 +1,13 @@
 [gd_resource type="Resource" script_class="Loadout" format=3]
 
 [ext_resource type="Script" path="res://fighter/loadout.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/ai/greatsword/ai_greatsword_blade.obj" id="blade"]
+[ext_resource type="ArrayMesh" path="res://assets/ai/greatsword/ai_greatsword_hilt.obj" id="hilt"]
 
 [resource]
 script = ExtResource("1")
+blade_mesh = ExtResource("blade")
+hilt_mesh = ExtResource("hilt")
 title = "greatsword"
 blade_thickness = 1.8
 move_speed = 3.2
