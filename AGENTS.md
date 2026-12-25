@@ -17,6 +17,7 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - Read assets/MODELS.md before making or changing a 3D model.
 - Before making a character or an animation from scratch, look for a CC0 one and offer it.
 - Third-party assets get one folder per pack, with its license file, and a row in assets/CREDITS.md naming the license.
+- Downloaded packs wait in `asset_library/` (ignored by git and Godot): look there first, and copy only the files being tried into `assets/`.
 - Other games are inspiration only, and must not be identifiable. Take the general principle, then find our own version of it.
   Never use their art, sounds, assets, names, signature effects or looks, or exact numbers. Never write down a title, character, link,
   measurement or recognisable description of a source: not in files, code, commit messages or chat replies.
@@ -27,7 +28,7 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - Start a chosen fight (the options also work after the screenshot arguments): `tools/play.sh --opponent=riposte --you=shield --them=katana --distance=2 --seed=7`
   Add `--tune=impact` to open the tuning menu on a category (the start of its title), `--nodie` so neither fighter can die.
 - Checking tools, for step 3 of Playtest first; how to run each is at the top of its file:
-  `tools/screenshot.gd` for a visual change, `tools/stances.gd` to compare resting poses, `tools/capture_swing.gd` for swing motion, hit, block or parry,
+  `tools/screenshot.gd` for a visual change, `tools/stances.gd` to compare resting poses, `tools/compare.gd` for a moving side-by-side of stance and cut variants, `tools/capture_swing.gd` for swing motion, hit, block or parry,
   `tools/balance.gd` for lopsided combat numbers or AI (computer against computer; it does not judge feel).
 
 ## Sources of truth
