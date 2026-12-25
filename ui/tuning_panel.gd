@@ -48,17 +48,27 @@ func build(resources: Array[Resource]) -> void:
 				title = property.name
 			elif (
 				property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE
-				and property.type in [TYPE_FLOAT, TYPE_COLOR]
+				and property.type in [TYPE_FLOAT, TYPE_COLOR, TYPE_VECTOR2, TYPE_VECTOR3]
 			):
 				# Made on the first row, so the engine's own empty groups get no category.
 				if title != "":
 					section = _add_section(rows, title)
 					title = ""
+				var help: String = texts.get(property.name, "")
 				if property.type == TYPE_COLOR:
 					_add_color_row(section, resource, property.name)
-				else:
-					_add_row(section, resource, property.name, defaults.get(property.name))
-				_add_help(section, texts.get(property.name, ""))
+					_add_help(section, help)
+					continue
+				var parts: Array[String] = [""]
+				if property.type == TYPE_VECTOR2:
+					parts = [":x", ":y"]
+				elif property.type == TYPE_VECTOR3:
+					parts = [":x", ":y", ":z"]
+				for part: String in parts:
+					var key: String = property.name + part
+					var default: float = defaults.get_indexed(key)
+					_add_row(section, resource, key, default, part != "")
+					_add_help(section, help)
 
 
 ## The `##` comment above each exported value, by name. Empty in a build without sources.
@@ -155,14 +165,21 @@ func _add_section(rows: VBoxContainer, title: String) -> VBoxContainer:
 	return section
 
 
-func _add_row(rows: VBoxContainer, resource: Resource, key: String, default: float) -> void:
-	var value: float = resource.get(key)
+## `key` is a property, or one part of a vector such as "rest_offset:x". A part of a vector is a
+## position, so it always slides both ways.
+func _add_row(
+	rows: VBoxContainer, resource: Resource, key: String, default: float, both_ways: bool
+) -> void:
+	var value: float = resource.get_indexed(key)
 	var head: HBoxContainer = _add_head(rows, key)
 	var slider: HSlider = HSlider.new()
 	# From the built-in default too, so saving a low value does not shrink the range.
 	slider.max_value = maxf(1.0, maxf(default, value) * 3.0)
 	# Some curves are negative.
 	slider.min_value = minf(0.01, minf(default, value) * 3.0)
+	if both_ways:
+		slider.min_value = -slider.max_value
+		slider.min_value = minf(slider.min_value, minf(default, value) * 3.0)
 	slider.step = 0.01
 	slider.value = value
 	slider.focus_mode = Control.FOCUS_NONE
@@ -181,18 +198,18 @@ func _add_row(rows: VBoxContainer, resource: Resource, key: String, default: flo
 	var mark: Callable = func() -> void: _mark(head, not is_equal_approx(slider.value, file[1]))
 	slider.value_changed.connect(
 		func(v: float) -> void:
-			resource.set(key, v)
+			resource.set_indexed(key, v)
 			mark.call()
 			_status.text = "Unsaved changes"
 	)
 	(head.get_child(1) as Button).pressed.connect(
 		func() -> void:
 			slider.value = file[1]
-			resource.set(key, file[0])
+			resource.set_indexed(key, file[0])
 	)
 	saved.connect(
 		func() -> void:
-			file[0] = resource.get(key)
+			file[0] = resource.get_indexed(key)
 			file[1] = slider.value
 			mark.call()
 	)

@@ -45,6 +45,7 @@ func _tests() -> void:
 	_test_final_blow()
 	_test_riposte_cue()
 	_test_tuning_panel()
+	_test_vector_sliders()
 	_test_short_windup_swoosh()
 	_test_state_sounds()
 	_test_weighted_pitch()
@@ -465,6 +466,33 @@ func _test_riposte_cue() -> void:
 	_check(blade.material_override == null and blade.scale.x == 1.0, "the glow clears")
 
 
+func _has_row(script: GDScript, property: Dictionary) -> bool:
+	var panel: TuningPanel = TuningPanel.new()
+	root.add_child(panel)
+	panel.build([script.new()] as Array[Resource])
+	var found: bool = panel.find_children("*", "Label", true, false).any(
+		func(label: Label) -> bool: return label.text.get_slice(":", 0) == property.name
+	)
+	panel.free()
+	return found
+
+
+## One part of a vector slides on its own, both ways, and leaves the others.
+func _test_vector_sliders() -> void:
+	var scratch: Loadout = Loadout.new()
+	var panel: TuningPanel = TuningPanel.new()
+	root.add_child(panel)
+	panel.build([scratch] as Array[Resource])
+	var before: Vector3 = scratch.rest_offset
+	for label: Label in panel.find_children("*", "Label", true, false):
+		if label.text == "rest_offset:z":
+			var head: Node = label.get_parent()
+			(head.get_parent().get_child(head.get_index() + 1) as HSlider).value = -0.2
+	var after: Vector3 = Vector3(before.x, before.y, -0.2)
+	_check(scratch.rest_offset.is_equal_approx(after), "a vector part: %s" % scratch.rest_offset)
+	panel.free()
+
+
 func _test_tuning_panel() -> void:
 	# A throwaway resource, so saving does not touch the game's files.
 	var scratch: Tuning = Tuning.new()
@@ -503,8 +531,10 @@ func _test_tuning_panel() -> void:
 		for property: Dictionary in (script.new() as Resource).get_property_list():
 			if not property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
 				continue
-			if property.type in [TYPE_FLOAT, TYPE_COLOR]:
+			# A new kind of value needs a row in the panel, or it cannot be tuned while playing.
+			if not property.type in [TYPE_BOOL, TYPE_STRING, TYPE_OBJECT, TYPE_DICTIONARY]:
 				_check(texts.has(property.name), "%s has no ## description" % property.name)
+				_check(_has_row(script, property), "%s has no row in the panel" % property.name)
 
 	_check(not panel.open("nothing"), "an unknown category is refused")
 
