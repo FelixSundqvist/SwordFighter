@@ -47,6 +47,11 @@ for fps in 30 144; do
 	[ -n "$print" ] && [ "${first:=$print}" = "$print" ] && continue
 	note "the fight changed at $fps fps, or did not finish"
 done
+# Sharing the balance duels among processes must not change the result.
+run --script res://tools/balance.gd -- 4 1
+alone=$(printf '%s\n' "$out" | grep -v '^Godot')
+run --script res://tools/balance.gd -- 4 2
+[ "$alone" = "$(printf '%s\n' "$out" | grep -v '^Godot')" ] || note "the balance tool differs when split"
 # --fixed-fps runs the frames without waiting for real time.
 run --fixed-fps 60 --quit-after 900
 if [ $fail = 0 ]; then echo "check ok"; else printf 'check failed:%s\n' "$failed"; fi

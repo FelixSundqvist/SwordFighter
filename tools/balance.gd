@@ -1,9 +1,26 @@
 extends SceneTree
 ## Plays seeded duels between two computer fighters and reports how lopsided they are.
-## godot --headless --path . --script res://tools/balance.gd -- [duels] [start options]
+## godot --headless --path . --script res://tools/balance.gd -- [duels] [jobs] [start options]
+## "jobs" processes share the duels, one per spare core by default. Same result either way.
 ## "you" and "them" take the start options' loadouts; --opponent sets how "them" plays.
 
 const DEFAULT_DUELS: int = 200
+## Left free, so the machine stays usable.
+const SPARE_CORES: int = 2
+## The sums a job hands back, which add up across jobs.
+const TALLIES: Array[StringName] = [
+	&"_counts",
+	&"_stamina",
+	&"_exhaustions",
+	&"_dodges",
+	&"_live_ticks",
+	&"_duel_wins",
+	&"_round_wins",
+	&"_slot_wins",
+	&"_draws",
+	&"_timeouts",
+	&"_lengths"
+]
 ## Simulated seconds before a round is given up, and its duel with it.
 const ROUND_CAP: float = 120.0
 ## The fighters only collide if every tick is a real physics step, so run those this much faster.
@@ -38,12 +55,19 @@ func _run() -> void:
 	var args: Array = Array(OS.get_cmdline_user_args()).filter(
 		func(arg: String) -> bool: return not arg.begins_with("--")
 	)
-	var text: String = args[0] if args.size() > 0 else str(DEFAULT_DUELS)
-	if args.size() > 1 or not text.is_valid_int() or text.to_int() <= 0:
-		push_error("bad duel count %s, expected one positive whole number" % " ".join(args))
+	# A job started by this script also gets its number and the file to leave its sums in.
+	var numbers: Array = args.slice(0, 3)
+	for text: String in numbers:
+		if not text.is_valid_int() or text.to_int() < 0:
+			args.clear()
+	if args.size() != numbers.size() and args.size() != 4 or numbers.has("0") and args.size() < 4:
+		push_error("expected [duels] [jobs], both positive whole numbers")
 		quit(1)
 		return
-	var duels: int = text.to_int()
+	var duels: int = args[0].to_int() if args.size() > 0 else DEFAULT_DUELS
+	var spare: int = maxi(1, OS.get_processor_count() - SPARE_CORES)
+	var jobs: int = mini(args[1].to_int() if args.size() > 1 else spare, duels)
+	var job: int = args[2].to_int() if args.size() == 4 else -1
 
 	# The duel prints every hit and state change.
 	Engine.print_to_stdout = false
@@ -64,10 +88,32 @@ func _run() -> void:
 	var modes: Array[AiController.Mode] = [AiController.Mode.NORMAL, them.mode]
 	var base_seed: int = them.rng.seed
 
+	if job < 0 and jobs > 1:
+		if not _share_out(duels, jobs):
+			Engine.print_to_stdout = true
+			quit(1)
+			return
+	else:
+		await _play_duels(range(maxi(0, job), duels, jobs if job >= 0 else 1), base_seed, modes)
+	Engine.print_to_stdout = true
+
+	if job >= 0:
+		var sums: Dictionary = {}
+		for tally: StringName in TALLIES:
+			sums[tally] = get(tally)
+		FileAccess.open(args[3], FileAccess.WRITE).store_var(sums)
+	else:
+		_report(duels, base_seed, loadouts, modes)
+	_duel.free()
+	quit()
+
+
+func _play_duels(which: Array, base_seed: int, modes: Array[AiController.Mode]) -> void:
+	var loadouts: Array[Loadout] = [_fighters[0].loadout, _fighters[1].loadout]
 	Engine.physics_ticks_per_second *= SPEED
 	Engine.max_physics_steps_per_frame = SPEED
 	Engine.time_scale = SPEED
-	for i: int in duels:
+	for i: int in which:
 		# The player's fighter is processed first, so each side gets that place half the time.
 		_swap = i % 2
 		var ais: Array[AiController] = []
@@ -79,11 +125,64 @@ func _run() -> void:
 		_duel.set("player_ai", ais[_swap])
 		_duel.set("ai", ais[1 - _swap])
 		await _play()
-	Engine.print_to_stdout = true
 
-	_report(duels, base_seed, loadouts, modes)
-	_duel.free()
-	quit()
+
+## Runs this script once per job, each with every jobs-th duel, and adds up what they leave.
+func _share_out(duels: int, jobs: int) -> bool:
+	DirAccess.make_dir_recursive_absolute("res://build")
+	var folder: String = ProjectSettings.globalize_path("res://build")
+	var threads: Array[Thread] = []
+	var files: PackedStringArray = []
+	for job: int in jobs:
+		var file: String = folder.path_join("balance_%d_%d" % [OS.get_process_id(), job])
+		var args: PackedStringArray = [
+			"--headless",
+			"--path",
+			ProjectSettings.globalize_path("res://"),
+			# Or the jobs push the playtest logs out.
+			"--log-file",
+			file + ".log",
+			"--script",
+			"res://tools/balance.gd",
+			"--",
+			str(duels),
+			str(jobs),
+			str(job),
+			file
+		]
+		for option: String in OS.get_cmdline_user_args():
+			if option.begins_with("--"):
+				args.append(option)
+		files.append(file)
+		threads.append(Thread.new())
+		threads[job].start(OS.execute.bind(OS.get_executable_path(), args, [], true))
+	var complete: bool = true
+	for job: int in jobs:
+		var status: int = threads[job].wait_to_finish()
+		if status != 0 or not FileAccess.file_exists(files[job]):
+			push_error("Job %d failed (%d), see %s.log" % [job, status, files[job]])
+			complete = false
+			continue
+		var sums: Dictionary = FileAccess.open(files[job], FileAccess.READ).get_var()
+		for tally: StringName in TALLIES:
+			_add(tally, sums[tally])
+		DirAccess.remove_absolute(files[job])
+		DirAccess.remove_absolute(files[job] + ".log")
+	return complete
+
+
+func _add(tally: StringName, more: Variant) -> void:
+	if tally == &"_counts":
+		for side: int in 2:
+			for result: StringName in more[side]:
+				_counts[side][result] = _counts[side].get(result, 0) + more[side][result]
+	elif tally == &"_lengths":
+		_lengths.append_array(more)
+	elif more is Array:
+		for side: int in 2:
+			get(tally)[side] += more[side]
+	else:
+		set(tally, get(tally) + more)
 
 
 func _play() -> void:
