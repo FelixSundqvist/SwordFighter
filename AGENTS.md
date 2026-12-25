@@ -21,6 +21,8 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - Other games are inspiration only, and must not be identifiable. Take the general principle, then find our own version of it.
   Never use their art, sounds, assets, names, signature effects or looks, or exact numbers. Never write down a title, character, link,
   measurement or recognisable description of a source: not in files, code, commit messages or chat replies.
+  The one exception is `references/` (ignored by git and Godot): the user's pictures and links, sorted by topic and weapon, each with
+  a line on the general idea to take. Read it before designing posture, cuts, movement or effects. Nothing that identifies a source leaves it.
 - Commit `.uid` and `.import` files.
 - Make behaviour visible: show new fighter state in the debug overlay, `push_error` on impossible states, seed randomness so a fight can be replayed.
 - Run `tools/check.sh` before saying a change works. It does not test how the game feels.
