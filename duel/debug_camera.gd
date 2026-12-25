@@ -12,8 +12,6 @@ const HELP: Dictionary[View, String] = {
 	View.AROUND_THEM: "around the opponent: mouse turns, scroll comes closer",
 	View.YOUR_EYES: "your eyes: mouse looks",
 }
-const MOUSE_SPEED: float = 0.004
-const STICK_SPEED: float = 2.5
 const FLY_SPEED: float = 4.0
 ## Height of the eyes above the feet.
 const EYES: float = 1.75
@@ -100,7 +98,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var motion: InputEventMouseMotion = event as InputEventMouseMotion
 	var still: bool = view == View.FLY and _parked
 	if motion != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not still:
-		_turn(-motion.relative * MOUSE_SPEED)
+		_turn(-motion.relative * DuelCamera.MOUSE_SPEED)
 	var button: InputEventMouseButton = event as InputEventMouseButton
 	if button != null and button.pressed:
 		if button.button_index == MOUSE_BUTTON_WHEEL_UP:
@@ -127,13 +125,14 @@ func _turn(amount: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
-	if not active():
+	# Keys typed into a note or a number box are not camera controls.
+	if not active() or get_viewport().gui_get_focus_owner() != null:
 		return
 	# Slow motion slows the fight, not the one looking at it.
 	var real: float = delta / Engine.time_scale
 	var arrows: Vector2 = Input.get_vector("look_left", "look_right", "look_up", "look_down")
 	if not (view == View.FLY and _parked):
-		_turn(-arrows * STICK_SPEED * real)
+		_turn(-arrows * DuelCamera.STICK_SPEED * real)
 	if view == View.FLY:
 		rotation = Vector3(_pitch, _yaw, 0.0)
 		if _parked:

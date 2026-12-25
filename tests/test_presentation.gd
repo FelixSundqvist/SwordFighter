@@ -662,6 +662,27 @@ func _test_debug_camera() -> void:
 	park.pressed = true
 	looking.call("_unhandled_input", park)
 	_check(looking.active() and not looking.flying(), "a parked camera gives them back")
+	looking.call("_unhandled_input", park)
+	var note: MarkNote = _duel.get("_note")
+	note.open("")
+	var at: Vector3 = looking.position
+	Input.action_press("move_forward")
+	looking.call("_process", 0.1)
+	_check(looking.position == at, "typing a note does not fly the camera")
+	note.visible = false
+	root.gui_release_focus()
+	looking.call("_process", 0.1)
+	_check(looking.position != at, "the keys fly it once the note is gone")
+	Input.action_release("move_forward")
+
+	var game: DuelCamera = _duel.get_node("Camera")
+	_a.locked_on = false
+	var yaw: float = game.yaw
+	Input.action_press("look_left")
+	game.follow(_a, _b, 0.1)
+	_check(game.yaw == yaw, "the arrows leave the game camera alone behind a debug view")
+	Input.action_release("look_left")
+	_a.locked_on = true
 	while looking.view != DebugCamera.View.YOUR_EYES:
 		looking.next_view()
 	_check(not body.visible, "your own eyes never see your body")

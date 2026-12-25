@@ -54,13 +54,12 @@ func follow(player: Fighter, foe: Fighter, delta: float) -> void:
 		var aside: Vector3 = Vector3(t.camera_shoulder * 0.6, 1.0, 0.0).rotated(Vector3.UP, yaw)
 		look_at(player.position.lerp(foe.position, 0.6) + aside)
 	else:
-		_orbit(
-			(
-				-Input.get_vector("look_left", "look_right", "look_up", "look_down")
-				* STICK_SPEED
-				* delta
+		# The arrows turn the camera looked through, so not this one behind a debug view.
+		if current:
+			var arrows: Vector2 = Input.get_vector(
+				"look_left", "look_right", "look_up", "look_down"
 			)
-		)
+			_orbit(-arrows * STICK_SPEED * delta)
 		var back: Vector3 = (
 			Vector3(0.0, 0.0, t.camera_distance)
 			. rotated(Vector3.RIGHT, pitch)
