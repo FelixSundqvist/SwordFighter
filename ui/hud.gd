@@ -5,8 +5,8 @@ extends CanvasLayer
 const HELP: String = (
 	"WASD move  J/click light  K/E heavy, hold to charge  L/right click block  Shift dodge  "
 	+ "Space jump, with attack to leap  Q lock\n"
-	+ "1 overlay  2 hitboxes  3 sliders  4 opponent mode  5 your weapon  6 their weapon  7 no dying  "
-	+ "P pause  I step  O slow-mo  M note  R restart"
+	+ "1 overlay  2 hitboxes  3 tune  4 opponent mode  5 your weapon  6 their weapon  7 no dying  "
+	+ "P pause  I step  O slow  M note  C view  R restart"
 )
 
 var message: String = ""

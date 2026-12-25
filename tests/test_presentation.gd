@@ -33,6 +33,7 @@ func _tests() -> void:
 	_test_poses()
 	_test_movement_clips()
 	_test_slanted_cut()
+	_test_debug_camera()
 	_test_parry_impact()
 	_test_hit_effects()
 	_test_dust()
@@ -650,6 +651,24 @@ func _blade_angle(time: float) -> float:
 
 
 ## What is drawn matches the rules: the blade reaches and a guard crosses the body.
+func _test_debug_camera() -> void:
+	_fresh()
+	var looking: DebugCamera = _duel.get("_spectator")
+	var body: Node3D = _a.get_node("Body")
+	looking.next_view()
+	_check(looking.flying(), "free flight takes the keys from the fighter")
+	var park: InputEventKey = InputEventKey.new()
+	park.physical_keycode = KEY_F
+	park.pressed = true
+	looking.call("_unhandled_input", park)
+	_check(looking.active() and not looking.flying(), "a parked camera gives them back")
+	while looking.view != DebugCamera.View.YOUR_EYES:
+		looking.next_view()
+	_check(not body.visible, "your own eyes never see your body")
+	looking.next_view()
+	_check(not looking.active() and body.visible, "and the game view shows it again")
+
+
 func _test_slanted_cut() -> void:
 	_fresh()
 	_a.press(&"light")

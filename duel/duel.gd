@@ -34,6 +34,7 @@ var spawn: Vector3 = SPAWN
 var _dust: Dictionary[Fighter, Dust] = {}
 ## Sparks off the back of someone released, at the same moment as the ring.
 var _back: Clash = Clash.new()
+var _spectator: DebugCamera = DebugCamera.new()
 var _marks: int = 0
 var _note: MarkNote = MarkNote.new()
 ## The fight holds still while a note is typed, then goes on as it was.
@@ -53,6 +54,8 @@ func _ready() -> void:
 		add_child(_dust[fighter])
 	add_child(_back)
 	add_child(_note)
+	add_child(_spectator)
+	_spectator.setup(player, enemy, camera)
 	_note.closed.connect(func() -> void: paused = _paused_before_note)
 	player.opponent = enemy
 	enemy.opponent = player
@@ -148,8 +151,14 @@ func toggle_loadout(fighter: Fighter) -> void:
 func _physics_process(delta: float) -> void:
 	# Read input even while paused, so a press is kept for the next step.
 	# Keys typed into a note are not fight commands.
-	if player_ai == null and not _note.visible:
-		PlayerInput.drive(player, camera.yaw)
+	if _spectator.flying():
+		player.move_dir = Vector3.ZERO
+		player.block_held = false
+		player.heavy_held = false
+	elif player_ai == null and not _note.visible:
+		# Movement follows whichever camera is being looked through.
+		var yaw: float = _spectator.global_rotation.y if _spectator.active() else camera.yaw
+		PlayerInput.drive(player, yaw)
 	if paused and not step_once:
 		return
 	step_once = false
@@ -460,7 +469,7 @@ func _check_round(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart"):
 		restart()
-	elif event.is_action_pressed("toggle_lock"):
+	elif event.is_action_pressed("toggle_lock") and not _spectator.flying():
 		player.locked_on = not player.locked_on
 		_update_mouse()
 	elif event.is_action_pressed("release_mouse"):
@@ -497,6 +506,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		Engine.time_scale = 0.25 if Engine.time_scale == 1.0 else 1.0
 	elif event.is_action_pressed("debug_mark"):
 		_mark()
+	elif event.is_action_pressed("debug_camera"):
+		_spectator.next_view()
+		_update_mouse()
 
 
 ## For when something feels wrong mid-fight: stops the fight and asks what it was.
@@ -512,7 +524,8 @@ func _mark() -> void:
 
 
 func _update_mouse() -> void:
-	var capture: bool = not player.locked_on and not panel.visible
+	var looking: bool = not player.locked_on or _spectator.active()
+	var capture: bool = looking and not panel.visible
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if capture else Input.MOUSE_MODE_VISIBLE
 
 

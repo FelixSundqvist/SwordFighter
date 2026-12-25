@@ -31,7 +31,6 @@ Remove an item when it is done; git keeps the history.
   If so, should a charge be cancellable? It is not today.
 
 ## Later (ideas)
-- A debug camera: a first-person view, and one that moves anywhere, to watch either fighter from any side.
 - A parry starts the parrier's stamina recovery at once, to reward standing and meeting an attack over running.
 - Smooth motion on screens that are not 60 or 120 Hz (physics interpolation). Fights are already the same; only the picture may stutter.
 - Opponents with different habits, then a ladder of five.
