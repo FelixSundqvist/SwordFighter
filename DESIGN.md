@@ -87,9 +87,9 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A struck fighter is visibly knocked off balance, further by heavy strikes, counters and guard breaks. Only drawn: it never changes distance.
 - A hit that takes a fighter out of exhaustion, a parry or a guard break does knock them back, with a purple burst and a longer freeze. The burst is a large ring seen through the bodies, and the one released flashes white, sprays sparks off the back and raises dust.
 - Each weapon and the shield is a simple model in flat colours that shows what kind it is: a curved single-edged katana, a straight sword with a crossguard, a long-gripped greatsword with a wide guard, and a curved pointed shield. The blades are drawn thick and pale so they can be followed.
-- Each fighter is a small, big-headed mannequin in one plain colour. It is a placeholder from a free pack. It breathes while standing, and runs, walks backwards or strafes by how it moves, holding still in a freeze. Everything else is still the whole body leaning, squashing and falling.
+- Each fighter is a small, big-headed mannequin in one plain colour. It is a placeholder from a free pack. It breathes while standing, and runs, walks backwards or strafes by how it moves, holding still in a freeze. A dodge hops the way it goes and a blow on the body flinches, a parry, guard break or release reeling further; both clips are stretched to our timings, and the game alone moves the fighter. Everything else is still the whole body leaning, squashing and falling.
 - A light cut moves the body too, from the pack's clip, timed to the swing and turned for the way it cuts.
-- Heavy and leaping attacks, dodges, jumps and reactions are animated. (not built)
+- Heavy and leaping attacks, jumps, exhaustion and the fall are animated. (not built)
 - The fighters hold their weapons: their arms follow the sword and shield, with both hands on the katana and greatsword. A fallen fighter lets go. The arms never change where a blade goes.
 - Resting: each style in its own pose, one a person would hold that weapon in. The katana on the right, hands low, blade out where it is seen past the body; the greatsword trailing behind and out to the right, hands by the hip, the tip just off the ground; sword and shield with the sword forward by the right hip and the shield before the left shoulder. The resting pose is only drawn: the sword is back on its line by the hit.
 - Swings are right-handed: the first cut goes right to left, and each cut in a chain comes back the other way.
@@ -110,7 +110,7 @@ A state the other player has to react to shows in more than one way, never by co
 | Blocked | | guard jolts back | orange puff and flash, freeze, small shake | metal |
 | Parry | white, then magenta on the parried | parried blade knocked away, body thrown | ring, freeze, shake | metal and bell, lower when you are parried |
 | Counter ready, counter | gold | thick glowing blade | bar and screen text for your own | own swing and hit sounds |
-| Dodge | cyan | squashes, sword drops | | short whoosh |
+| Dodge | cyan | hops the way it dodges, sword kept in hand | | short whoosh |
 | Jump | purple | leaves the ground | dust on landing | rising whoosh |
 | Light, heavy hit | | knocked off balance, further for heavy | spray for light, ring for heavy; freeze, shake for heavy | punch |
 | Staggered | magenta | sword drops | | dull thud, under the blow that caused it |

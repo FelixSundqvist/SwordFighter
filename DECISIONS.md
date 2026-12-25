@@ -140,3 +140,4 @@ Format: decision, then reason and rejected options where they were given.
 - **The greatsword rests trailing to the right:** forward and low it touched the ground.
 - **A missed cut chains; a blocked one does not.** Stopping the combo on a miss felt bad. The stamina each cut costs and the last cut's longer recovery still limit swinging at air.
 - **Exhaustion counts from when it shows,** not from the move that spends the last stamina. A big punish on someone who still looked fine could not be read.
+- **Dodges and hits play the pack's clips,** with the travel taken out of the dodges: the clips moved the body away from its weapons. The sword stays at rest in a dodge; swung aside, it looked left behind.

@@ -82,6 +82,10 @@ func _ready() -> void:
 	var mirror: AnimationLibrary = AnimationLibrary.new()
 	mirror.add_animation(CUT, _mirrored(MELEE.get_animation(CUT)))
 	_player.add_animation_library(&"mirror", mirror)
+	var dodges: AnimationLibrary = AnimationLibrary.new()
+	for way: StringName in [&"Dodge_Forward", &"Dodge_Backward", &"Dodge_Left", &"Dodge_Right"]:
+		dodges.add_animation(way, _in_place(STEPS.get_animation(way)))
+	_player.add_animation_library(&"dodge", dodges)
 	for clip: StringName in STRIDES.keys() + [&"Idle_A"]:
 		_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	_player.play(&"Idle_A")
@@ -177,10 +181,41 @@ func _animate() -> void:
 	if fighter.state == cut and not cut.heavy and not cut.leap:
 		_play_cut()
 		return
+	if fighter.state == fighter.dodge:
+		_play_at(_dodge_clip(), fighter.dodge.time / fighter.loadout.dodge_time)
+		return
+	if fighter.state == fighter.stagger:
+		var flinch: StaggerState = fighter.stagger
+		var done: float = flinch.time / maxf(0.01, flinch.time + flinch.left)
+		# The bigger reel for a parry, a guard break or a release.
+		_play_at(&"Hit_B" if flinch.long else &"Hit_A", done)
+		return
 	if _player.assigned_animation != clip:
 		_player.play(clip, 0.15)
 	if fighter.state != fighter.dead:
 		_player.advance(passed * (speed / STRIDES[clip] if STRIDES.has(clip) else 1.0))
+
+
+## Which way the dodge goes, as seen by the one dodging.
+func _dodge_clip() -> StringName:
+	var local: Vector3 = fighter.global_basis.inverse() * fighter.dodge.direction
+	if absf(local.x) > absf(local.z):
+		return &"dodge/Dodge_Left" if local.x < 0.0 else &"dodge/Dodge_Right"
+	return &"dodge/Dodge_Backward" if local.z > 0.0 else &"dodge/Dodge_Forward"
+
+
+## Shows `clip` at a share of its length, 0 to 1, so it lasts exactly as long as our state.
+func _play_at(clip: StringName, share: float) -> void:
+	_seek(clip, clampf(share, 0.0, 1.0) * _player.get_animation(clip).length)
+
+
+func _seek(clip: StringName, at: float) -> void:
+	if _player.assigned_animation != clip:
+		_player.play(clip, 0.08)
+	if at < _player.current_animation_position:
+		_player.seek(at, true)
+	else:
+		_player.advance(at - _player.current_animation_position)
 
 
 ## The body of a light cut, stretched so the clip's blow falls on ours.
@@ -200,12 +235,21 @@ func _play_cut() -> void:
 		at = remap(cut.time, hit, through, CUT_HIT, CUT_THROUGH)
 	at = clampf(at, 0.0, length)
 	var clip: StringName = (&"cut/" if _swing_side() > 0.0 else &"mirror/") + CUT
-	if _player.assigned_animation != clip:
-		_player.play(clip, 0.08)
-	if at < _player.current_animation_position:
-		_player.seek(at, true)
-	else:
-		_player.advance(at - _player.current_animation_position)
+	_seek(clip, at)
+
+
+## The clip without its travel over the floor: only the game moves a fighter, and its weapons.
+static func _in_place(clip: Animation) -> Animation:
+	var out: Animation = clip.duplicate(true)
+	for track: int in out.get_track_count():
+		var bone: String = String(out.track_get_path(track)).get_slice(":", 1)
+		if out.track_get_type(track) != Animation.TYPE_POSITION_3D or not bone in ["root", "hips"]:
+			continue
+		var start: Vector3 = out.track_get_key_value(track, 0)
+		for key: int in out.track_get_key_count(track):
+			var place: Vector3 = out.track_get_key_value(track, key)
+			out.track_set_key_value(track, key, Vector3(start.x, place.y, start.z))
+	return out
 
 
 ## The clip with left and right swapped.
@@ -269,8 +313,6 @@ func _pose(delta: float) -> void:
 	elif fighter.state == fighter.stagger and fighter.bounce > 0.0:
 		# Parried: the sword stays knocked away.
 		angle = fighter.bounce
-	elif fighter.state == fighter.dodge:
-		squash = 1.0 - 0.25 * sin(fighter.dodge.travelled() * PI)
 	# Gold from the moment a riposte is ready until the counter is over.
 	var gold: bool = (
 		fighter.riposte_left > 0.0 or (fighter.state == fighter.attack and fighter.attack.riposte)
@@ -422,8 +464,6 @@ func _open_sag() -> Vector2:
 	if fighter.state == fighter.exhausted:
 		# The tip rests on the ground.
 		return Vector2(-45.0, -37.0)
-	if fighter.state == fighter.dodge:
-		return Vector2(-100.0, -25.0)
 	# A parried blade is already knocked away.
 	if fighter.state == fighter.stagger and fighter.bounce == 0.0:
 		return Vector2(-80.0, -35.0)

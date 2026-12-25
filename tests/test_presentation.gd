@@ -32,6 +32,8 @@ func _tests() -> void:
 	_test_recoil()
 	_test_poses()
 	_test_movement_clips()
+	_test_dodge_in_place()
+	_test_flinch_clips()
 	_test_slanted_cut()
 	_test_debug_camera()
 	_test_parry_impact()
@@ -769,6 +771,34 @@ func _test_movement_clips() -> void:
 		_b.velocity = _b.global_basis * way * _b.loadout.move_speed
 		_b.view.call("_animate")
 		_check(player.assigned_animation == moves[way], "moving %s plays %s" % [way, moves[way]])
+
+
+## A dodge clip that travels on its own would leave the weapons behind.
+func _test_dodge_in_place() -> void:
+	var skeleton: Skeleton3D = _a.get_node("Body/Model/Rig_Medium/Skeleton3D")
+	var hips: int = skeleton.find_bone("hips")
+	for way: Vector3 in [Vector3.BACK, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD]:
+		_fresh()
+		_a.move_dir = way
+		_a.press(&"dodge")
+		_tick(_a.loadout.dodge_time * 0.8)
+		_a.view.call("_animate")
+		var at: Vector3 = skeleton.get_bone_global_pose(hips).origin
+		_check(Vector2(at.x, at.z).length() < 0.1, "the body stays with a dodge %v: %v" % [way, at])
+	_a.move_dir = Vector3.ZERO
+
+
+func _test_flinch_clips() -> void:
+	var player: AnimationPlayer = _a.view.get("_player")
+	var t: Tuning = _a.tuning
+	for case: Array in [[t.hit_stagger, "Hit_A"], [t.guard_break_stagger, "Hit_B"]]:
+		_fresh()
+		_a.stun(case[0])
+		_tick(case[0] / 2.0)
+		_a.view.call("_animate")
+		var halfway: float = player.current_animation_position / player.current_animation_length
+		_check(player.assigned_animation == case[1], "a stagger plays %s" % case[1])
+		_check(absf(halfway - 0.5) < 0.1, "%s lasts as long as the stagger" % case[1])
 
 
 func _test_poses() -> void:
