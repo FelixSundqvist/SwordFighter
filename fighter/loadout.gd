@@ -5,9 +5,8 @@ extends Resource
 ## What the overlay calls it.
 @export var title: String = "katana"
 @export var has_shield: bool = false
-## Only drawn. The blade is stretched to the reach, the hilt is shown as modelled.
-@export var blade_mesh: Mesh = preload("res://assets/ai/katana/ai_katana_blade.obj")
-@export var hilt_mesh: Mesh = preload("res://assets/ai/katana/ai_katana_hilt.obj")
+## Only drawn: its Blade is stretched to the reach, its Hilt is shown as modelled.
+@export var model: PackedScene = preload("res://assets/ai/katana/ai_katana.glb")
 ## Sounds this weapon replaces, by player name in duel_audio.tscn. The rest play the default.
 @export var sounds: Dictionary[String, AudioStream] = {}
 

@@ -7,6 +7,7 @@ const RIPOSTE_GLOW: Material = preload("res://fighter/riposte_glow.tres")
 ## Where the state word floats. Low for the player, whose head is in front of the opponent.
 var label_height: float = 2.3
 
+var _model: PackedScene
 var _word: Label3D
 var _event: Label3D
 var _event_left: float = 0.0
@@ -33,7 +34,7 @@ var _charge_light: OmniLight3D = OmniLight3D.new()
 @onready var _wrist: Node3D = $"../SwordPivot/Wrist"
 @onready var _blade: MeshInstance3D = $"../SwordPivot/Wrist/Blade"
 @onready var _hilt: MeshInstance3D = $"../SwordPivot/Wrist/Hilt"
-@onready var _shield: MeshInstance3D = $"../Shield"
+@onready var _shield: Node3D = $"../Shield"
 @onready var _hitbox: MeshInstance3D = $"../Hitbox"
 
 
@@ -136,8 +137,7 @@ func _pose(delta: float) -> void:
 	# A thicker blade reads from behind, where the colour alone was missed.
 	var thick: float = fighter.loadout.blade_thickness * (2.5 if gold else 1.0)
 	# The tip ends at the reach, so a blow that lands is seen to touch.
-	_blade.mesh = fighter.loadout.blade_mesh
-	_hilt.mesh = fighter.loadout.hilt_mesh
+	_show_model()
 	var length: float = fighter.loadout.reach + _wrist.position.z
 	_blade.scale = Vector3(thick, thick, length / _blade.mesh.get_aabb().size.z)
 	_blade.position.z = -length / 2.0
@@ -189,6 +189,17 @@ func _pose(delta: float) -> void:
 	_body.position.y = lerpf(0.9 * _body.scale.y, 0.4, fallen) + _lift
 	_body.position.z = 0.9 * tip
 	_pose_shield(fallen, tip)
+
+
+## Takes the loadout's meshes, again whenever it changes.
+func _show_model() -> void:
+	if fighter.loadout.model == _model:
+		return
+	_model = fighter.loadout.model
+	var parts: Node = _model.instantiate()
+	_blade.mesh = (parts.get_node("Blade") as MeshInstance3D).mesh
+	_hilt.mesh = (parts.get_node("Hilt") as MeshInstance3D).mesh
+	parts.free()
 
 
 func _attacking() -> bool:

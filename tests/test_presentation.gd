@@ -279,8 +279,7 @@ func _test_weapon_drawing() -> void:
 	_a.loadout = sword
 	var shield: Loadout = _duel.get("SHIELD") as Loadout
 	for other: Loadout in [shield, load("res://fighter/loadouts/greatsword.tres") as Loadout]:
-		_check(other.blade_mesh != sword.blade_mesh, "%s has its own blade" % other.title)
-		_check(other.hilt_mesh != sword.hilt_mesh, "%s has its own hilt" % other.title)
+		_check(other.model != sword.model, "%s has its own model" % other.title)
 
 
 ## A weapon's own sound replaces the default, and on a guard it is the defender's that is heard.

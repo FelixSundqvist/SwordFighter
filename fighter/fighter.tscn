@@ -5,9 +5,7 @@
 [ext_resource type="Resource" path="res://tuning/tuning.tres" id="2"]
 [ext_resource type="Resource" path="res://fighter/loadouts/katana.tres" id="3"]
 
-[ext_resource type="ArrayMesh" path="res://assets/ai/katana/ai_katana_blade.obj" id="blade"]
-[ext_resource type="ArrayMesh" path="res://assets/ai/katana/ai_katana_hilt.obj" id="hilt"]
-[ext_resource type="ArrayMesh" path="res://assets/ai/shield/ai_shield.obj" id="shield"]
+[ext_resource type="PackedScene" path="res://assets/ai/shield/ai_shield.glb" id="shield"]
 
 [sub_resource type="CapsuleShape3D" id="shape"]
 radius = 0.4
@@ -62,10 +60,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.4)
 
 [node name="Blade" type="MeshInstance3D" parent="SwordPivot/Wrist"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.6)
-mesh = ExtResource("blade")
 
 [node name="Hilt" type="MeshInstance3D" parent="SwordPivot/Wrist"]
-mesh = ExtResource("hilt")
 
 [node name="Hand" type="MeshInstance3D" parent="SwordPivot/Wrist"]
 material_override = SubResource("skin")
@@ -76,9 +72,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 material_override = SubResource("line_material")
 mesh = SubResource("lines")
 
-[node name="Shield" type="MeshInstance3D" parent="."]
+[node name="Shield" type="Node3D" parent="."]
 visible = false
-mesh = ExtResource("shield")
+
+[node name="Model" parent="Shield" instance=ExtResource("shield")]
 
 [node name="Hand" type="MeshInstance3D" parent="Shield"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.11)
