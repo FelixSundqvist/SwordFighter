@@ -10,7 +10,9 @@ For the reviewer. Only judgement calls belong here; anything a machine can check
 - Loadouts differ by data. No code asks which loadout resource it has.
 
 ## Code
-- Reuse what exists before adding a helper. One place for each rule.
+- Reuse what exists before adding a helper. One place for each rule, derived moment and constant.
+- One job per file: `duel/duel.gd` runs the duel; sound, effects and tools live in their own files.
+- Keys read by polling `Input` are ignored while a text box has focus.
 - Gameplay numbers come from a Resource. Cosmetic pose values may stay in code.
 - No option, layer or abstraction that nothing uses yet.
 - Comments give the reason the code cannot show. A known limit starts with `shortcut:`.

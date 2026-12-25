@@ -46,6 +46,7 @@ func _tests() -> void:
 	_test_riposte_cue()
 	_test_tuning_panel()
 	_test_vector_sliders()
+	_test_loadout_list()
 	_test_short_windup_swoosh()
 	_test_state_sounds()
 	_test_weighted_pitch()
@@ -493,6 +494,13 @@ func _test_vector_sliders() -> void:
 	panel.free()
 
 
+func _test_loadout_list() -> void:
+	var listed: Array = (_duel.get("LOADOUTS") as Dictionary).values()
+	for file: String in DirAccess.get_files_at("res://fighter/loadouts"):
+		if file.ends_with(".tres"):
+			_check(load("res://fighter/loadouts/" + file) in listed, "%s cannot be picked" % file)
+
+
 func _test_tuning_panel() -> void:
 	# A throwaway resource, so saving does not touch the game's files.
 	var scratch: Tuning = Tuning.new()
@@ -602,7 +610,7 @@ func _test_state_sounds() -> void:
 		_a.press(action)
 		for i: int in 3:
 			_tick(STEP)
-			_duel.call("_swoosh", _a, STEP)
+			(_duel.get("audio") as DuelAudio).swoosh(_a, STEP)
 		_check(heard == [String(action).capitalize()], "%s is heard once: %s" % [action, heard])
 
 	_fresh()
@@ -610,7 +618,7 @@ func _test_state_sounds() -> void:
 	_a.press(&"heavy")
 	_tick(STEP)
 	_a.attack.time = _a.attack.windup()
-	_duel.call("_swoosh", _a, _a.attack.windup())
+	(_duel.get("audio") as DuelAudio).swoosh(_a, _a.attack.windup())
 	_check(heard == ["HeavySwing"], "a heavy swing has its own swoosh: %s" % [heard])
 
 	_fresh()
@@ -663,7 +671,7 @@ func _test_weighted_pitch() -> void:
 	var t: Tuning = _a.tuning
 	var before: float = t.sound_weight_pitch
 	t.sound_weight_pitch = 1.0
-	_duel.call("_play", "Swing", _a.loadout, 1.0)
+	(_duel.get("audio") as DuelAudio).play("Swing", _a.loadout, 1.0)
 	var swing: AudioStreamPlayer = _duel.get_node("Audio/Swing")
 	_check(swing.pitch_scale > 0.0, "the deepest sound still has a pitch")
 	t.sound_weight_pitch = before

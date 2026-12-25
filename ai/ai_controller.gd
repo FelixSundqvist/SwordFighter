@@ -56,7 +56,7 @@ func _init(seed_value: int) -> void:
 func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 	me.move_dir = Vector3.ZERO
 	me.block_held = mode == Mode.BLOCK_ONLY
-	if me.state != me.attack or me.attack.time > me.attack.hold_at():
+	if me.state != me.attack or me.attack.time > me.attack.swing_start():
 		_charge_for = 0.0
 	me.heavy_held = me.attack.charge < _charge_for
 	if me.state == me.attack or me.state == me.stagger or me.clock < delta * 2.0:

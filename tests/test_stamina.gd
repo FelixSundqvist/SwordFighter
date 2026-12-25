@@ -103,7 +103,7 @@ func _test_charge() -> void:
 	_a.heavy_held = true
 	_a.press(&"heavy")
 	_tick(w.heavy_windup + w.charge_max_time + STEP * 2.0)
-	_check(not _a.attack.charging and _a.attack.time > _a.attack.hold_at(), "forced release")
+	_check(not _a.attack.charging and _a.attack.time > _a.attack.swing_start(), "forced release")
 	_check(is_equal_approx(_a.attack.damage_scale(), w.charge_damage_scale), "damage caps")
 	_a.heavy_held = false
 

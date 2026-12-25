@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://audio/duel_audio.gd" id="script"]
 [ext_resource type="AudioStream" path="res://assets/kenney_rpg_audio/cloth1.ogg" id="1_ufl5a"]
 [ext_resource type="AudioStream" path="res://assets/kenney_rpg_audio/cloth2.ogg" id="2_nfti4"]
 [ext_resource type="AudioStream" path="res://assets/kenney_rpg_audio/cloth3.ogg" id="3_4fuxo"]
@@ -130,6 +131,7 @@ stream_3/stream = ExtResource("22_qel1e")
 stream_4/stream = ExtResource("23_eqda0")
 
 [node name="DuelAudio" type="Node" unique_id=721136624]
+script = ExtResource("script")
 
 [node name="Swing" type="AudioStreamPlayer" parent="." unique_id=1561823428]
 bus = &"Arena"

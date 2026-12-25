@@ -4,7 +4,6 @@ extends SceneTree
 ## A stance is a loadout file's name (katana), or that with other values to compare, as
 ## katana:angle,pitch,right,up,back (katana:0,25,0,-0.42,-0.08). Without any: every loadout.
 
-const DEFAULTS: Array[String] = ["katana", "sword_shield", "greatsword"]
 ## Degrees the camera goes round the fighter, one for each column.
 const TURNS: Array[float] = [45.0, 90.0, 180.0]
 const TILE: int = 400
@@ -22,7 +21,7 @@ func _run() -> void:
 		push_error("give the file to save to")
 		quit(1)
 		return
-	var stances: Array = Array(args.slice(1)) if args.size() > 1 else Array(DEFAULTS)
+	var stances: Array = Array(args.slice(1)) if args.size() > 1 else _every_loadout()
 	var sheet: Image = Image.create(
 		TILE * TURNS.size(), TILE * stances.size(), false, Image.FORMAT_RGBA8
 	)
@@ -53,6 +52,15 @@ func _run() -> void:
 			sheet.blit_rect(_tile(), Rect2i(0, 0, TILE, TILE), Vector2i(column, row) * TILE)
 		duel.free()
 	quit(sheet.save_png(args[0]))
+
+
+func _every_loadout() -> Array:
+	var files: Array = Array(DirAccess.get_files_at("res://fighter/loadouts"))
+	return (
+		files
+		. filter(func(f: String) -> bool: return f.ends_with(".tres"))
+		. map(func(f: String) -> String: return f.get_basename())
+	)
 
 
 func _loadout(stance: String) -> Loadout:

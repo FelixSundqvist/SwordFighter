@@ -27,6 +27,11 @@ func stride() -> Vector3:
 	return velocity * lerpf(1.0, fighter.tuning.retreat_scale, away)
 
 
+## True on the one step that takes `time` to `mark`.
+static func passed(time: float, mark: float, delta: float) -> bool:
+	return time >= mark and time - delta < mark
+
+
 ## Short text for the debug overlay.
 func info() -> String:
 	return ""

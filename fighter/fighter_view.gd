@@ -187,7 +187,7 @@ func _animate() -> void:
 func _play_cut() -> void:
 	var cut: AttackState = fighter.attack
 	var hit: float = cut.windup()
-	var back: float = maxf(0.01, hit - fighter.loadout.swing_time)
+	var back: float = cut.swing_start()
 	var through: float = hit + fighter.loadout.follow_time
 	var end: float = maxf(through + 0.01, hit + cut.active() + cut.recovery())
 	var length: float = MELEE.get_animation(CUT).length
@@ -311,9 +311,7 @@ func _pose(delta: float) -> void:
 	_aim.y = lerpf(_aim.y, raised, blend)
 	_sag = _sag.lerp(_open_sag(), 1.0 - exp(-25.0 * delta))
 	# Followed exactly once the strike is on its way; blended before, as a chain changes sides.
-	var striking: bool = (
-		_attacking() and fighter.attack.time >= fighter.attack.windup() - fighter.loadout.swing_time
-	)
+	var striking: bool = _attacking() and fighter.attack.time >= fighter.attack.swing_start()
 	_cut = _cut.lerp(_slant(), 1.0 if striking else 1.0 - exp(-30.0 * delta))
 	_sword.rotation_degrees.y = _aim.x + _sag.x
 	_sword.rotation_degrees.x = _aim.y + _sag.y + fighter.loadout.rest_pitch * _stance + _cut.z
@@ -450,7 +448,7 @@ func swing_pose() -> Vector2:
 	var through: Vector2 = Vector2(wide * side, -22.0 if fighter.attack.heavy else -14.0)
 	var rest: Vector2 = Vector2(fighter.loadout.rest_angle, 0.0)
 	var hit: float = fighter.attack.windup()
-	var swing_start: float = maxf(0.01, hit - fighter.loadout.swing_time)
+	var swing_start: float = fighter.attack.swing_start()
 	var end: float = hit + fighter.loadout.follow_time
 	var t: float = fighter.attack.time
 	if t < swing_start:
@@ -508,7 +506,7 @@ func _leap_pitch() -> float:
 	var up: float = 110.0
 	var down: float = -25.0
 	var hit: float = fighter.attack.windup()
-	var swing_start: float = maxf(0.01, hit - fighter.loadout.swing_time)
+	var swing_start: float = fighter.attack.swing_start()
 	if fighter.attack.time < swing_start:
 		return up * ease(fighter.attack.time / swing_start, fighter.loadout.windup_ease)
 	if fighter.bounce > 0.0:
@@ -543,7 +541,7 @@ func whip() -> float:
 		)
 		return fighter.bounce_whip * clampf(1.0 - straight, 0.0, 1.0)
 	var hit: float = fighter.attack.windup()
-	var swing_start: float = maxf(0.01, hit - fighter.loadout.swing_time)
+	var swing_start: float = fighter.attack.swing_start()
 	var end: float = hit + fighter.loadout.follow_time
 	if fighter.attack.time <= swing_start or fighter.attack.time >= end:
 		return 0.0

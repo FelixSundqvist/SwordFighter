@@ -74,9 +74,9 @@ func windup() -> float:
 	return fighter.loadout.heavy_windup if heavy else fighter.loadout.light_windup
 
 
-## Where in the wind-up a heavy is held: drawn right back, only the strike left.
-func hold_at() -> float:
-	return maxf(0.0, windup() - fighter.loadout.swing_time)
+## Where in the wind-up the blade leaves the drawn-back pose, and where a charged heavy is held.
+func swing_start() -> float:
+	return maxf(0.01, windup() - fighter.loadout.swing_time)
 
 
 ## How charged the strike is, 0 to 1.
@@ -162,11 +162,11 @@ func tick(delta: float) -> void:
 		and not leap
 		and fighter.heavy_held
 		and charge < fighter.loadout.charge_max_time
-		and time <= hold_at()
-		and time + delta >= hold_at()
+		and time <= swing_start()
+		and time + delta >= swing_start()
 	)
 	if charging:
-		time = hold_at()
+		time = swing_start()
 		charge += delta
 	else:
 		time += delta
