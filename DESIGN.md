@@ -126,7 +126,7 @@ A state the other player has to react to shows in more than one way, never by co
 - Blocking a light hit costs less than attacking. A parry costs nothing and staggers the attacker.
 - Stamina returns after a short delay while idle, staggered or exhausted, slowly at first and then faster, so backing off properly pays. Spending starts the curve again. Blocking while still is free; moving while blocking drains it very slightly, and running out this way exhausts.
 - An exhausted fighter is bent over with the sword tip down, and heaves with each breath until it is over.
-- Running out of stamina: the current action finishes, then nothing works for a moment. A clean hit ends it, so it is punished only once, and stamina starts to return at once.
+- Running out of stamina: the current action finishes, then nothing works for a moment. A clean hit ends it, so it is punished only once, and stamina starts to return at once. A hit before then, while that last action is still going, is not a punish for exhaustion and does not end it.
 - A block that loses its last stamina breaks instead (stagger, no extra exhaustion).
 - A blocked attack costs the attacker the same stamina again, unless it breaks the guard.
 - Against turtling: heavy attacks drain a lot of stamina from a blocker.

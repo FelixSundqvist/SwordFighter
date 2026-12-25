@@ -33,6 +33,16 @@ func _test_punish() -> void:
 	_b.receive_hit(_a, false)
 	_check(is_equal_approx(health - _b.health, _a.loadout.light_damage), "only one punish")
 
+	# The move that took the last stamina is still going: not bent over yet, so no punish.
+	_fresh()
+	_b.stamina = 1.0
+	_b.spend(1.0)
+	_b.receive_hit(_a, false)
+	var plain: float = t.max_health - _a.loadout.light_damage
+	_check(is_equal_approx(_b.health, plain) and not _a.attack.released, "no early punish")
+	_tick(t.hit_stagger + STEP)
+	_check(_b.state == _b.exhausted, "and the exhaustion still comes")
+
 	_fresh()
 	_b.stun(t.guard_break_stagger)
 	_b.receive_hit(_a, false)

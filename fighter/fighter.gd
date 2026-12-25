@@ -318,13 +318,15 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 		if attacker.attack.opened:
 			damage = weapon.leap_open_damage
 		var recovering: bool = state == attack and attack.phase() == AttackState.Phase.RECOVERY
-		if not attacker.attack.opened and (recovering or exhaustion > 0.0):
+		# Only once bent over: not while the move that took the last stamina is still going.
+		var spent: bool = state == exhausted
+		if not attacker.attack.opened and (recovering or spent):
 			attacker.attack.punished = true
 			damage *= tuning.punish_damage_scale
 		health -= damage
-		var released: bool = exhaustion > 0.0 or (state == stagger and stagger.long)
+		var released: bool = spent or (state == stagger and stagger.long)
 		attacker.attack.released = released
-		if exhaustion > 0.0:
+		if released and exhaustion > 0.0:
 			# One punish only. Stamina starts back at once, or there is nothing to defend with.
 			exhaustion = 0.0
 			_regen_wait = 0.0
