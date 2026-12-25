@@ -38,6 +38,7 @@ func _tests() -> void:
 	_test_no_dying()
 	_test_weapon_sounds()
 	_test_weapon_drawing()
+	_test_stance()
 	_test_final_blow()
 	_test_riposte_cue()
 	_test_tuning_panel()
@@ -83,6 +84,25 @@ func _test_snap() -> void:
 		worst = maxf(worst, absf(travel - last))
 		last = travel
 	_check(worst < 6.0, "blade speed changes gradually, worst step %.1f degrees" % worst)
+
+
+func _test_stance() -> void:
+	_fresh()
+	var sword_only: Loadout = _a.loadout
+	_a.loadout = load("res://fighter/loadouts/sword_shield.tres") as Loadout
+	var sword: Node3D = _a.get_node("SwordPivot")
+	_a.bounce = 1.0
+	_a.view._process(1.0)
+	_check(sword.position.x > 0.0, "the sword rests on the right, also after a blocked swing")
+	_a.press(&"light")
+	_tick(STEP)
+	_a.attack.time = _a.attack.windup()
+	_a.view._process(1.0)
+	_check(
+		absf(sword.position.x) < 0.01 and absf(sword.rotation_degrees.x) < 0.5,
+		"and is back on its line at the hit, so it reaches as far as it looks"
+	)
+	_a.loadout = sword_only
 
 
 func _test_hit_stop() -> void:

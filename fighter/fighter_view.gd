@@ -16,6 +16,8 @@ var _tilt: float = 0.0
 var _kick: float = 0.0
 ## How far the sword has moved into the guard across the body, 0 to 1.
 var _guard: float = 0.0
+## How far the sword is in the loadout's resting stance, 0 to 1. None at the hit, to match reach.
+var _stance: float = 1.0
 ## Sword yaw and pitch of the current pose, before it sags.
 var _aim: Vector2 = Vector2.ZERO
 ## Added to the aim while open, as (yaw, pitch): blended on its own, so a cut never pops out of it.
@@ -93,7 +95,7 @@ func _pose(delta: float) -> void:
 		fallen = fighter.dead.fallen()
 		height = fighter.dead.height()
 	_lift = lerpf(_lift, height, 1.0 if fighter.state == fighter.jump else blend)
-	var angle: float = -30.0
+	var angle: float = fighter.loadout.rest_angle
 	var lean: float = 0.0
 	var squash: float = 1.0
 	if fighter.state == fighter.attack:
@@ -156,13 +158,19 @@ func _pose(delta: float) -> void:
 	)
 	if crossed:
 		raised = 30.0
+	# A bounce outlives its swing, so it only counts while parried.
+	var parried: bool = fighter.state == fighter.stagger and fighter.bounce > 0.0
+	var open: bool = parried or _open_sag() != Vector2.ZERO
+	var rest: float = 0.0 if crossed or open or fighter.state == fighter.dead else _rest_share()
+	_stance = lerpf(_stance, rest, 1.0 - exp(-25.0 * delta))
 	_aim.y = lerpf(_aim.y, raised, blend)
 	_sag = _sag.lerp(_open_sag(), 1.0 - exp(-25.0 * delta))
 	_sword.rotation_degrees.y = _aim.x + _sag.x
-	_sword.rotation_degrees.x = _aim.y + _sag.y
+	_sword.rotation_degrees.x = _aim.y + _sag.y + fighter.loadout.rest_pitch * _stance
 	_sunk = lerpf(_sunk, fighter.attack.crouch() if fighter.state == fighter.attack else 0.0, blend)
-	_sword.position.x = 0.75 * _guard
-	_sword.position.y = _sword_height + _lift - 0.5 * _sunk - 0.35 * _guard
+	var offset: Vector3 = fighter.loadout.rest_offset * _stance
+	_sword.position.x = 0.75 * _guard + offset.x
+	_sword.position.y = _sword_height + offset.y + _lift - 0.5 * _sunk - 0.35 * _guard
 	# The sword lands with the body.
 	_sword.position.y = lerpf(_sword.position.y, 0.1 + _lift, fallen)
 	# Falls the way it was knocked.
@@ -171,13 +179,31 @@ func _pose(delta: float) -> void:
 	_kick = lerpf(_kick, fighter.recoil.left(fighter.clock), 1.0 - exp(-50.0 * delta))
 	# Tips over the feet, taking the sword and shield along.
 	var tip: float = sin(deg_to_rad(_kick))
-	_sword.position.z = _sword_height * tip - 0.55 * _guard
+	_sword.position.z = _sword_height * tip - 0.55 * _guard + offset.z
 	_wrist.rotation_degrees.y = -whip() if fighter.state == fighter.attack else 0.0
 	_body.rotation_degrees.x = _tilt + _kick
 	_body.scale.y = lerpf(_body.scale.y, squash, blend)
 	_body.position.y = lerpf(0.9 * _body.scale.y, 0.4, fallen) + _lift
 	_body.position.z = 0.9 * tip
 	_pose_shield(fallen, tip)
+
+
+func _attacking() -> bool:
+	return fighter.state == fighter.attack
+
+
+## 1 at rest, falling to 0 as a swing comes in and back to 1 as it recovers.
+func _rest_share() -> float:
+	if not _attacking():
+		return 1.0
+	var hit: float = fighter.attack.windup()
+	var swing_start: float = maxf(0.01, hit - fighter.loadout.swing_time)
+	if fighter.attack.time < swing_start:
+		if fighter.attack.chained > 0 or fighter.attack.riposte:
+			return 0.0
+		return 1.0 - fighter.attack.time / swing_start
+	var done: float = hit + fighter.attack.active() + fighter.attack.recovery()
+	return smoothstep(hit + fighter.loadout.follow_time, done, fighter.attack.time)
 
 
 ## How much of the charge is on show: all of it while held, gone by the time it lands.
@@ -210,9 +236,9 @@ func _pose_charge(thick: float) -> void:
 
 ## Held at the left side, brought to the front while blocking. Sinks and falls with the body.
 func _pose_shield(fallen: float, tip: float) -> void:
-	var held: Vector3 = (
-		Vector3(0.0, 1.15, -0.6) if fighter.state == fighter.block else Vector3(-0.5, 1.0, -0.2)
-	)
+	var blocking: bool = fighter.state == fighter.block
+	var held: Vector3 = Vector3(0.0, 1.15, -0.6) if blocking else fighter.loadout.shield_rest
+	_shield.rotation_degrees.y = 0.0 if blocking else fighter.loadout.shield_rest_yaw
 	var height: float = held.y * _body.scale.y - 0.5 * _sunk + _lift
 	_shield.position = Vector3(held.x, lerpf(height, 0.05 + _lift, fallen), held.z + height * tip)
 	_shield.rotation_degrees.x = -90.0 * fallen
@@ -250,7 +276,7 @@ func swing_pose() -> Vector2:
 	var side: float = _swing_side()
 	var back: Vector2 = Vector2(-wide * side, 18.0 if fighter.attack.heavy else 10.0)
 	var through: Vector2 = Vector2(wide * side, -22.0 if fighter.attack.heavy else -14.0)
-	var rest: Vector2 = Vector2(-30.0, 0.0)
+	var rest: Vector2 = Vector2(fighter.loadout.rest_angle, 0.0)
 	var hit: float = fighter.attack.windup()
 	var swing_start: float = maxf(0.01, hit - fighter.loadout.swing_time)
 	var end: float = hit + fighter.loadout.follow_time

@@ -12,6 +12,7 @@ Remove an item when it is done; git keeps the history.
   - Dodge and jump per weapon: the shield's shorter dodge, and whether the jumps should differ.
   - Pace: stamina recovery that speeds up, the slower retreat.
   - Shield: whether no chip and softer hits balance out, and whether blocking needs to cost it more stamina.
+  - Shield stance: the first swing from the right hip, and the view past your own sword.
 - Claymore, keep judging by playing (the speed and shove felt about right once): in computer fights it is behind sword only (39% of rounds) and ahead of sword and shield (60%, before the shield lost its chip and some damage). Still open: the shove against a wall, how it feels to be shoved, its stamina (it ran dry often) and its own sounds.
 - Play the jump and leaping attack and adjust (the flatter arc and the faster sword-only leap). If it stays, teach the opponent to leap.
 - Contact effects: can a hit, block and parry be told apart without the words? Are the heavy ring and the release too much in a real fight, and does the ring still read as a parry?
@@ -21,6 +22,7 @@ Remove an item when it is done; git keeps the history.
 - Test the gamepad controls; only keyboard has been available so far.
 
 ## Next (proposed, not yet agreed)
+- Cut direction: mirror the swings so the first cut goes right to left, as a right hand would. To explore.
 - Combat feel, one step at a time: COMBAT_FEEL.md. The recoil, parry and final blow contact effects and foot dust are in; still to try are a thin stroke while the blade is fast and a longer held end pose after big blows.
 - Feints, to decide: are they still wanted? A cancelled swing is free now, and a charged heavy already hides its timing.
   If so, should a charge be cancellable? It is not today.
