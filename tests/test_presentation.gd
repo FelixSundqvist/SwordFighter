@@ -31,6 +31,7 @@ func _tests() -> void:
 	_test_heavy_impact()
 	_test_recoil()
 	_test_poses()
+	_test_movement_clips()
 	_test_parry_impact()
 	_test_hit_effects()
 	_test_dust()
@@ -648,6 +649,22 @@ func _blade_angle(time: float) -> float:
 
 
 ## What is drawn matches the rules: the blade reaches and a guard crosses the body.
+func _test_movement_clips() -> void:
+	_fresh()
+	var player: AnimationPlayer = _b.get_node("Body/Model/AnimationPlayer")
+	var moves: Dictionary[Vector3, StringName] = {
+		Vector3.FORWARD: &"walk/Running_A",
+		Vector3.BACK: &"step/Walking_Backwards",
+		Vector3.LEFT: &"step/Running_Strafe_Left",
+		Vector3.RIGHT: &"step/Running_Strafe_Right",
+		Vector3.ZERO: &"Idle_A",
+	}
+	for way: Vector3 in moves:
+		_b.velocity = _b.global_basis * way * _b.loadout.move_speed
+		_b.view.call("_animate")
+		_check(player.assigned_animation == moves[way], "moving %s plays %s" % [way, moves[way]])
+
+
 func _test_poses() -> void:
 	_fresh()
 	_b.view.call("_pose", 1.0)

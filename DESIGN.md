@@ -87,8 +87,8 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - A struck fighter is visibly knocked off balance, further by heavy strikes, counters and guard breaks. Only drawn: it never changes distance.
 - A hit that takes a fighter out of exhaustion, a parry or a guard break does knock them back, with a purple burst and a longer freeze. The burst is a large ring seen through the bodies, and the one released flashes white, sprays sparks off the back and raises dust.
 - Each weapon and the shield is a simple model in flat colours that shows what kind it is: a curved single-edged katana, a straight sword with a crossguard, a long-gripped greatsword with a wide guard, and a curved pointed shield. The blades are drawn thick and pale so they can be followed.
-- Each fighter is a small, big-headed mannequin in one plain colour, standing in a still pose. It is a placeholder from a free pack. Its movement is still the whole body leaning, squashing and falling.
-- The fighters' bodies are animated. (not built)
+- Each fighter is a small, big-headed mannequin in one plain colour. It is a placeholder from a free pack. It breathes while standing, and runs, walks backwards or strafes by how it moves, holding still in a freeze. Everything else is still the whole body leaning, squashing and falling.
+- Attacks, dodges, jumps and reactions are animated. (not built)
 - The fighters hold their weapons: their arms follow the sword and shield, with both hands on the katana and greatsword. A fallen fighter lets go. The arms never change where a blade goes.
 - Resting: each style in its own pose, one a person would hold that weapon in. The katana in a middle guard before the belly, tip raised; the greatsword low at the right side, tip down; sword and shield with the sword forward by the right hip and the shield before the left shoulder. The resting pose is only drawn: the sword is back on its line by the hit.
 - Swings are right-handed: the first cut goes right to left, and each cut in a chain comes back the other way.

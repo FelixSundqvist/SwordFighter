@@ -3,11 +3,28 @@ extends Node3D
 ## Draws a fighter: poses, the blade's path, floating words and glow. The rules never wait on it.
 
 const RIPOSTE_GLOW: Material = preload("res://fighter/riposte_glow.tres")
+const WALKS: AnimationLibrary = preload(
+	"res://assets/kaykit_character_animations/rig_medium_movement_basic.glb"
+)
+const STEPS: AnimationLibrary = preload(
+	"res://assets/kaykit_character_animations/rig_medium_movement_advanced.glb"
+)
+## For each movement clip, the ground speed at which its feet look planted when played as made.
+const STRIDES: Dictionary[StringName, float] = {
+	&"walk/Walking_A": 2.0,
+	&"walk/Running_A": 4.5,
+	&"step/Walking_Backwards": 2.5,
+	&"step/Running_Strafe_Left": 4.5,
+	&"step/Running_Strafe_Right": 4.5,
+}
 
 ## Where the state word floats. Low for the player, whose head is in front of the opponent.
 var label_height: float = 2.3
 
 var _model: PackedScene
+var _player: AnimationPlayer
+## The fighter's clock at the last frame: the body moves by it, so it freezes when they do.
+var _clock: float = 0.0
 ## Where the left hand goes: the shield's grip, or the hilt behind the right hand.
 var _left_grip: Marker3D = Marker3D.new()
 var _arms: Array[TwoBoneIK3D] = []
@@ -47,11 +64,14 @@ func _ready() -> void:
 	# One plain colour, which the state tints.
 	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D"):
 		part.material_override = _material
-	# A still frame of the idle, so the arms hang instead of standing out.
-	var player: AnimationPlayer = model.get_node("AnimationPlayer")
-	player.play(&"Idle_A")
-	player.seek(0.0, true)
-	player.pause()
+	_player = model.get_node("AnimationPlayer")
+	_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_player.add_animation_library(&"walk", WALKS)
+	_player.add_animation_library(&"step", STEPS)
+	for clip: StringName in STRIDES.keys() + [&"Idle_A"]:
+		_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	_player.play(&"Idle_A")
+	_player.advance(0.0)
 	_wrist.add_child(Marker3D.new())
 	add_child(_left_grip)
 	var skeleton: Skeleton3D = model.get_node("Rig_Medium/Skeleton3D")
@@ -116,8 +136,33 @@ func _draw_labels(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	_pose(delta)
+	_animate()
 	_draw_labels(delta)
 	_draw_hitbox()
+
+
+## Walks, runs or stands, by how the fighter is moving over the floor.
+func _animate() -> void:
+	var local: Vector3 = fighter.global_basis.inverse() * fighter.velocity
+	var speed: float = Vector2(local.x, local.z).length()
+	var on_foot: bool = not fighter.state in [fighter.jump, fighter.dodge, fighter.stagger]
+	if fighter.state == fighter.attack:
+		on_foot = _charge_shown() > 0.0
+	var clip: StringName = &"Idle_A"
+	if on_foot and fighter.state != fighter.dead and speed > 0.3:
+		# Sideways only when clearly so, or a diagonal would flicker between two clips.
+		if absf(local.x) > 1.2 * absf(local.z):
+			clip = &"step/Running_Strafe_Left" if local.x < 0.0 else &"step/Running_Strafe_Right"
+		elif local.z > 0.0:
+			clip = &"step/Walking_Backwards"
+		else:
+			clip = &"walk/Running_A" if speed > 2.5 else &"walk/Walking_A"
+	if _player.assigned_animation != clip:
+		_player.play(clip, 0.15)
+	var passed: float = maxf(0.0, fighter.clock - _clock)
+	_clock = fighter.clock
+	if fighter.state != fighter.dead:
+		_player.advance(passed * (speed / STRIDES[clip] if STRIDES.has(clip) else 1.0))
 
 
 func _pose(delta: float) -> void:

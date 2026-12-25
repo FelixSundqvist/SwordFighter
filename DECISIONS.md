@@ -132,3 +132,4 @@ Format: decision, then reason and rejected options where they were given.
 - **A free rigged mannequin stands in for the capsules,** chosen over our own base mesh, which did not look ready to animate, and over the costumed characters, as it is the plainest. Its pack also has combat animations on the same skeleton, to try one attack against our timings later. One plain colour, so the state colours still read.
 - **The arms follow the weapons,** not the weapons the hands, so swing paths and reach stay as the rules draw them. The weapons sit a little lower so the short arms reach.
 - **Each style has its own resting stance,** chosen from renders: a middle guard for the katana and a low side guard for the greatsword, which also shows from behind. On the shoulder clipped the big head.
+- **Movement is animated first:** it cannot change reach or timing, as the arms still follow the weapons. The clips advance on the fighter's own clock, so freezes and pauses hold them.
