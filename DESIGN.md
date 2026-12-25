@@ -16,14 +16,14 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 ## Rules of play
 - A duel goes to the first fighter with 2 round wins.
 - Simple stamina system. Over-attacking has a cost and leaves openings that a defensive player can use.
-- Blocking takes minor chip damage, which never kills.
+- Blocking without a shield takes minor chip damage, which never kills. A shield block takes none.
 - Backing away from the opponent is slower than walking towards or around them, so a runner can be caught.
 - A swing steps forward towards an opponent out of arm's length, once it can no longer be cancelled. Up close nothing moves.
 - Loadouts: each weapon setup is a style with its own strengths and weaknesses, in speed, strength (damage) and defence.
   - Sword only: more agile and offensive, stricter parry and defense timing, more chip damage when defending.
-  - Sword and shield: the balanced one. Slower movement and attacks, a shorter and slower dodge, less chip damage, a more forgiving parry.
+  - Sword and shield: the balanced one. Slower movement and attacks, softer hits, a shorter and slower dodge, no chip damage, a more forgiving parry.
   - Dodge and jump numbers belong to the loadout, so each weapon can move differently.
-  - Sword only is the glass cannon: it also hits harder than sword and shield. (not built)
+  - Sword only is the glass cannon: it also hits harder than sword and shield.
   - Claymore: high strength, middling defence, lower speed, more reach and a wider swing. It is drawn with a thicker, longer blade and a wider swing, and its light chain has two cuts. Its hits and blocked swings shove the other back, which is how it keeps its distance; a parry or a dodge takes no shove.
 
 ## Combat, first prototype

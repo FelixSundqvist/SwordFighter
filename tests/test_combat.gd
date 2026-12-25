@@ -115,7 +115,15 @@ func _tests() -> void:
 	_duel.call("toggle_loadout", _b)
 	_check(_b.loadout.has_shield and not _a.loadout.has_shield, "loadouts switch per fighter")
 	_check(_b.loadout.move_speed < _a.loadout.move_speed, "shield is slower")
-	_check(_b.loadout.chip_fraction < _a.loadout.chip_fraction, "shield takes less chip")
+	_check(_b.loadout.light_damage < _a.loadout.light_damage, "shield hits softer")
+	_check(_b.loadout.heavy_damage < _a.loadout.heavy_damage, "and its heavy too")
+	_fresh()
+	_b.block_held = true
+	_tick(STEP)
+	var whole: float = _b.health
+	_check(
+		_b.receive_hit(_a, true) == &"blocked" and _b.health == whole, "no chip through a shield"
+	)
 	_duel.call("toggle_loadout", _b)
 	var heavy: Loadout = _b.loadout
 	_check(heavy.title == "claymore" and heavy.reach > _a.loadout.reach, "then the claymore")
