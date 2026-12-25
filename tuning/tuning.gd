@@ -72,8 +72,8 @@ extends Resource
 @export var release_ring_scale: float = 1.4
 ## Size of the sparks off the back of someone released.
 @export var release_spray_scale: float = 1.3
-## Degrees an exhausted fighter bends over. Only drawn.
-@export var exhausted_lean: float = 40.0
+## Degrees the whole body tips forward while exhausted, on top of the bend in its clip. Only drawn.
+@export var exhausted_lean: float = 12.0
 ## How much of its height an exhausted fighter sinks with each breath. Only drawn.
 @export var exhausted_breath: float = 0.12
 ## Breaths a second while exhausted.
