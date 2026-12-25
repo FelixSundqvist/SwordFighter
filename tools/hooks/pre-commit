@@ -1,3 +1,7 @@
 #!/bin/sh
-# shortcut: checks the working tree, not only staged files; stash unstaged work if that matters.
-exec "$(git rev-parse --show-toplevel)/tools/check.sh"
+# Checks what is being committed, not the working folder: a copy of the staged files.
+# Outside the project, or its own check would lint the copy.
+copy=$(mktemp -d) || exit 1
+trap 'rm -rf "$copy"' EXIT
+git checkout-index --all --prefix="$copy/" || exit 1
+"$copy/tools/check.sh"
