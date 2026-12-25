@@ -24,6 +24,11 @@ done
 for folder in assets/ai/*/; do
 	grep -qF "| \`$(basename "$folder")/\` |" assets/AI_ASSETS.md || note "$folder has no row in AI_ASSETS.md"
 done
+# Every third-party pack says where it is from and under what licence.
+for folder in assets/*/; do
+	[ "$folder" = assets/ai/ ] && continue
+	grep -qE "^\|.*\`$(basename "$folder")/\`" assets/CREDITS.md || note "$folder has no row in CREDITS.md"
+done
 # Godot keeps only the last few logs, and those are for playtests.
 mkdir -p build && touch build/.gdignore
 run() {

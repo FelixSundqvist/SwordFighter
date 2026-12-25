@@ -17,6 +17,7 @@ PLAN.md holds what is next: read it before starting work, and update it when wor
 - Read assets/MODELS.md before making or changing a 3D model.
 - Before making a character or an animation from scratch, look for a CC0 one and offer it.
 - Third-party assets get one folder per pack, with its license file, and a row in assets/CREDITS.md naming the license.
+  CREDITS.md also lists which clips are in use and what the game changes in them: keep it current.
 - Downloaded packs wait in `asset_library/` (ignored by git and Godot): look there first, and copy only the files being tried into `assets/`.
 - Other games are inspiration only, and must not be identifiable. Take the general principle, then find our own version of it.
   Never use their art, sounds, assets, names, signature effects or looks, or exact numbers. Never write down a title, character, link,
