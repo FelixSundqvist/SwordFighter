@@ -190,15 +190,16 @@ func tick(delta: float) -> void:
 			fighter.change(fighter.block)
 			return
 	# A second light press at any point of the swing is remembered.
-	# After a miss the press stays buffered, to start a new swing from idle.
-	var open: bool = landed or phase() != Phase.RECOVERY
+	# After a block the press stays buffered, to start a new swing from idle.
+	var flows: bool = landed or not has_hit
+	var open: bool = flows or phase() != Phase.RECOVERY
 	var room: bool = chained < int(fighter.loadout.chain_length) - 1
 	if open and room and not heavy and not leap and fighter.buffered == &"light":
 		_queued = true
 		fighter.consume()
 	if phase() == Phase.RECOVERY:
-		# Only a swing that got through flows on; a miss or a block stays punishable.
-		if _queued and landed and fighter.stamina > 0.0:
+		# A cut that got through or met nothing flows on; a blocked one stays punishable.
+		if _queued and flows and fighter.stamina > 0.0:
 			_chain()
 			return
 		if not has_hit and not _whiff_applied:

@@ -288,7 +288,7 @@ func _test_chain() -> void:
 	_check(_a.stamina == stamina and _a.attack.time > w.chain_windup, "a chain stops at three")
 	w.chain_length = length
 
-	for case: String in ["miss", "heavy", "no stamina", "blocked"]:
+	for case: String in ["heavy", "no stamina", "blocked"]:
 		_fresh()
 		if case == "no stamina":
 			_a.stamina = w.light_cost
@@ -298,8 +298,7 @@ func _test_chain() -> void:
 			_b.block.can_parry = false
 		_swing(_a, case == "heavy")
 		_a.press(&"light")
-		if case != "miss":
-			_duel.call("_resolve_hits")
+		_duel.call("_resolve_hits")
 		_tick(STEP)
 		_to_recovery()
 		_check(not _a.attack.chained, "no chain: " + case)
@@ -319,14 +318,14 @@ func _test_chain() -> void:
 	_check(_b.attack.chained, "a landed riposte chains")
 
 
-## A light press late in a missed swing still starts the next one.
+## A missed cut flows into the next one, even when the press comes late.
 func _test_press_after_miss() -> void:
 	_fresh()
 	_swing(_a)
 	_tick(_a.attack.active() + _a.attack.recovery())
 	_a.press(&"light")
 	_tick(0.1)
-	_check(_a.state == _a.attack and not _a.attack.chained, "a press after a miss is kept")
+	_check(_a.state == _a.attack and _a.attack.chained == 1, "a missed cut chains")
 
 
 func _test_riposte() -> void:

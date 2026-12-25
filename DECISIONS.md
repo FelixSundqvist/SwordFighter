@@ -138,3 +138,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Cut bodies come from the pack's clip, mirrored for the first cut,** while the arms still follow the sword.
 - **Each weapon cuts as it would be used:** a short slant for sword and shield, a level sweep for the greatsword. A big overhead diagonal was tried for the greatsword and dropped, as it does not follow from a low rest.
 - **The greatsword rests trailing to the right:** forward and low it touched the ground.
+- **A missed cut chains; a blocked one does not.** Stopping the combo on a miss felt bad. The stamina each cut costs and the last cut's longer recovery still limit swinging at air.
