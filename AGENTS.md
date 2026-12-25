@@ -1,6 +1,6 @@
 # Melee duel prototype
 
-Godot 4.8, GDScript. Read DESIGN.md first. When a decision is kept, update DESIGN.md and add an entry to DECISIONS.md.
+Godot 4.8, GDScript. Read DESIGN.md before answering any question about design or rules, not only before changing code. "Don't do anything yet" means change nothing; reading is still expected. Say what the doc already covers before suggesting anything. When a decision is kept, update DESIGN.md and add an entry to DECISIONS.md.
 Read DECISIONS.md before changing something already settled.
 PLAN.md holds what is next: read it before starting work, and update it when work is done, added or dropped, or when a change makes a line outdated.
 
