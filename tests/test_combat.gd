@@ -205,7 +205,7 @@ func _test_bounce() -> void:
 	_swing(_a)
 	_b.receive_hit(_a, false)
 	_a.attack.time = hit + _a.loadout.follow_time
-	_check((_a.view.swing_pose() as Vector2).x < -30.0, "a blocked blade springs back")
+	_check((_a.view.swing_pose() as Vector2).x > 30.0, "a blocked blade springs back")
 
 	_fresh()
 	_swing(_a)

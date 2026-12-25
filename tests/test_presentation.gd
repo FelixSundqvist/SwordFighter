@@ -70,6 +70,8 @@ func _test_snap() -> void:
 	var after: float = _blade_travel(hit + span, span)
 	_check(into > early * 2.0, "the blade snaps into the hit")
 	_check(after > early * 2.0, "the blade carries through the hit")
+	_a.attack.time = hit - w.swing_time
+	_check((_a.view.swing_pose() as Vector2).x > 0.0, "the first cut winds up on the right")
 	_a.attack.time = hit
 	_check(
 		absf((_a.view.swing_pose() as Vector2).x) < 1.0, "the hit lands as the blade is in front"
@@ -627,7 +629,8 @@ func _test_weighted_pitch() -> void:
 
 
 func _blade_travel(time: float, span: float) -> float:
-	return _blade_angle(time) - _blade_angle(time - span)
+	# The first cut goes right to left, towards smaller angles.
+	return _blade_angle(time - span) - _blade_angle(time)
 
 
 ## Where the blade points: the hand's angle plus the wrist's whip.

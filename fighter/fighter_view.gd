@@ -112,7 +112,8 @@ func _pose(delta: float) -> void:
 		if drawn > 0.0:
 			# Drawn further back the longer it is held, trembling once full.
 			var shiver: float = 3.0 * sin(fighter.clock * 70.0 + fighter.attack.charge * 70.0)
-			angle -= 35.0 * drawn - (shiver if fighter.attack.power() >= 1.0 else 0.0)
+			angle -= 35.0 * drawn * _swing_side()
+			angle += shiver if fighter.attack.power() >= 1.0 else 0.0
 			lean += 8.0 * drawn
 	elif fighter.state == fighter.exhausted:
 		# Bent over and heaving until the breath is back.
@@ -123,7 +124,7 @@ func _pose(delta: float) -> void:
 		squash = 1.0 - fighter.tuning.exhausted_breath * breath
 	elif fighter.state == fighter.stagger and fighter.bounce > 0.0:
 		# Parried: the sword stays knocked away.
-		angle = -fighter.bounce
+		angle = fighter.bounce
 	elif fighter.state == fighter.dodge:
 		squash = 1.0 - 0.25 * sin(fighter.dodge.travelled() * PI)
 	# Gold from the moment a riposte is ready until the counter is over.
@@ -331,9 +332,9 @@ func _leap_pitch() -> float:
 	return down * fighter.attack.crouch()
 
 
-## 1 for a forehand cut, -1 for a cut back.
+## -1 for a forehand, right to left as a right hand cuts, 1 for the cut back.
 func _swing_side() -> float:
-	return -1.0 if fighter.attack.chained % 2 == 1 else 1.0
+	return 1.0 if fighter.attack.chained % 2 == 1 else -1.0
 
 
 ## Blade angle relative to the hand: trails into the hit, then flicks past it.
