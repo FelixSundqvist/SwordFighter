@@ -90,8 +90,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - Each fighter is a small, big-headed mannequin in one plain colour, standing in a still pose. It is a placeholder from a free pack. Its movement is still the whole body leaning, squashing and falling.
 - The fighters' bodies are animated. (not built)
 - The fighters hold their weapons: their arms follow the sword and shield, with both hands on the katana and greatsword. A fallen fighter lets go. The arms never change where a blade goes.
-- Resting: the katana in a middle guard before the belly, tip raised; the greatsword low at the right side, tip down; sword and shield with the sword forward by the right hip and the shield before the left shoulder. The resting pose is only drawn: the sword is back on its line by the hit.
-- Each style rests in its own pose, one a person would hold that weapon in.
+- Resting: each style in its own pose, one a person would hold that weapon in. The katana in a middle guard before the belly, tip raised; the greatsword low at the right side, tip down; sword and shield with the sword forward by the right hip and the shield before the left shoulder. The resting pose is only drawn: the sword is back on its line by the hit.
 - Swings are right-handed: the first cut goes right to left, and each cut in a chain comes back the other way.
 - What is drawn matches the rules: the blade reaches as far as a hit does, a guard lies across the body, a helpless fighter lets the sword drop, and the shield moves and falls with the body.
 

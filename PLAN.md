@@ -36,7 +36,6 @@ Remove an item when it is done; git keeps the history.
 - Knockback on heavy strikes.
 
 ## Known problems
-- Seen from behind, your own katana at rest is mostly hidden by your body.
 - Watch: stamina is paid as the strike starts, so a swing cancelled early is free and feinting is cheap. If it gets spammed, try a small cost for cancelling.
 - A swing stays dangerous over its whole arc while active, also where the drawn blade has already passed.
 - Two hits landing together show only one burst.
