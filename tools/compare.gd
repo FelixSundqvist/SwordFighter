@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://addons/workbench/capture/capture.gd"
 ## Saves a looping GIF of resting stance and two light cuts, variants side by side, as the player
 ## sees them. Needs ffmpeg.
 ## godot --path . --fixed-fps 120 --script res://tools/compare.gd -- <file.gif> <variant>...
@@ -17,20 +17,12 @@ const LENGTH: int = 56
 const PRESSES: Array[int] = [12, 22]
 
 
-func _initialize() -> void:
-	_run.call_deferred()
-
-
 func _run() -> void:
-	var args: Array = Array(OS.get_cmdline_user_args()).filter(
-		func(arg: String) -> bool: return not arg.begins_with("--")
-	)
+	var args: Array = _args()
 	if args.size() < 2:
 		push_error("give the file to save to, then at least one variant")
 		quit(1)
 		return
-	var frames: String = "user://compare"
-	DirAccess.make_dir_recursive_absolute(frames)
 	var sheets: Array[Image] = []
 	for i: int in LENGTH:
 		sheets.append(Image.create(TILE.x * (args.size() - 1), TILE.y, false, Image.FORMAT_RGBA8))
@@ -38,23 +30,8 @@ func _run() -> void:
 		if not await _record(args[column + 1], column, sheets):
 			quit(1)
 			return
-	for i: int in LENGTH:
-		sheets[i].save_png("%s/%03d.png" % [frames, i])
-	var filter: String = "split[a][b];[a]palettegen[p];[b][p]paletteuse"
-	var made: int = OS.execute(
-		"ffmpeg",
-		[
-			"-y",
-			"-framerate",
-			str(Engine.physics_ticks_per_second / EVERY),
-			"-i",
-			ProjectSettings.globalize_path(frames) + "/%03d.png",
-			"-vf",
-			filter,
-			args[0]
-		]
-	)
-	quit(0 if made == 0 else 1)
+	var per_second: int = Engine.physics_ticks_per_second / EVERY
+	quit(0 if _save_gif(sheets, per_second, args[0]) else 1)
 
 
 func _record(variant: String, column: int, sheets: Array[Image]) -> bool:
@@ -80,21 +57,16 @@ func _record(variant: String, column: int, sheets: Array[Image]) -> bool:
 	layer.add_child(label)
 	duel.add_child(layer)
 	# Time for the camera and pose to settle.
-	for i: int in 90:
-		await physics_frame
+	await _wait(90)
 	for picture: int in LENGTH:
 		if picture in PRESSES:
 			fighter.press(&"light")
-		for i: int in EVERY:
-			await physics_frame
+		await _wait(EVERY)
 		for other: Fighter in [fighter, duel.get_node("Enemy")]:
 			for words: Node in other.view.find_children("*", "Label3D", false, false):
 				(words as Label3D).visible = false
-		await process_frame
-		await RenderingServer.frame_post_draw
 		# The label sits in the screen's corner, so it is taken on its own.
-		var shot: Image = root.get_texture().get_image()
-		shot.convert(Image.FORMAT_RGBA8)
+		var shot: Image = await _shot()
 		var height: int = roundi(shot.get_height() * WINDOW)
 		var side: Vector2i = Vector2i(height * TILE.x / TILE.y, height)
 		var from: Vector2i = Vector2i(

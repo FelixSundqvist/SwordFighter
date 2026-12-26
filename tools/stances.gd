@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://addons/workbench/capture/capture.gd"
 ## Saves one picture of resting stances: a row each, seen three-quarter, from the side and behind.
 ## godot --path . --script res://tools/stances.gd -- <file.png> [stance...]
 ## A stance is a loadout file's name (katana), or that with other values to compare, as
@@ -11,10 +11,6 @@ const TILE: int = 400
 const SETTLE: int = 40
 
 
-func _initialize() -> void:
-	_run.call_deferred()
-
-
 func _run() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if args.is_empty():
@@ -22,9 +18,7 @@ func _run() -> void:
 		quit(1)
 		return
 	var stances: Array = Array(args.slice(1)) if args.size() > 1 else _every_loadout()
-	var sheet: Image = Image.create(
-		TILE * TURNS.size(), TILE * stances.size(), false, Image.FORMAT_RGBA8
-	)
+	var tiles: Array[Image] = []
 	for row: int in stances.size():
 		var duel: Node = (load("res://duel/duel.tscn") as PackedScene).instantiate()
 		root.add_child(duel)
@@ -40,18 +34,15 @@ func _run() -> void:
 		camera.fov = 35.0
 		duel.add_child(camera)
 		for column: int in TURNS.size():
-			for i: int in SETTLE:
-				await physics_frame
+			await _wait(SETTLE)
 			var back: Vector3 = Vector3(0, 0, -3.6).rotated(Vector3.UP, deg_to_rad(-TURNS[column]))
 			var at: Vector3 = fighter.global_position
 			camera.global_position = at + fighter.global_basis * (back + Vector3(0, 1.4, 0))
 			camera.look_at(at + Vector3(0, 0.75, 0))
 			camera.make_current()
-			await process_frame
-			await RenderingServer.frame_post_draw
-			sheet.blit_rect(_tile(), Rect2i(0, 0, TILE, TILE), Vector2i(column, row) * TILE)
+			tiles.append(_square(await _shot()))
 		duel.free()
-	quit(sheet.save_png(args[0]))
+	quit((await _sheet(tiles, TURNS.size())).save_png(args[0]))
 
 
 func _every_loadout() -> Array:
@@ -81,9 +72,7 @@ func _loadout(stance: String) -> Loadout:
 
 
 ## The middle square of the screen.
-func _tile() -> Image:
-	var shot: Image = root.get_texture().get_image()
-	shot.convert(Image.FORMAT_RGBA8)
+func _square(shot: Image) -> Image:
 	var side: int = shot.get_height()
 	shot = shot.get_region(Rect2i((shot.get_width() - side) / 2, 0, side, side))
 	shot.resize(TILE, TILE)

@@ -1,4 +1,4 @@
-extends SceneTree
+extends "res://addons/workbench/capture/capture.gd"
 ## Saves one picture of a swing: frames around the moment it lands, is blocked or is parried.
 ## godot --path . --fixed-fps 120 --script res://tools/capture_swing.gd --
 ##     <file.png> [light|heavy|leap] [game] [start options]
@@ -20,15 +20,8 @@ const LEAP_PRESS: int = 12
 var _tile: Vector2i = TILE
 
 
-func _initialize() -> void:
-	_run.call_deferred()
-
-
 func _run() -> void:
-	# The duel reads the "--" start options itself.
-	var args: Array = Array(OS.get_cmdline_user_args()).filter(
-		func(arg: String) -> bool: return not arg.begins_with("--")
-	)
+	var args: Array = _args()
 	var from_game: bool = args.has("game")
 	args.erase("game")
 	if from_game:
@@ -88,7 +81,7 @@ func _run() -> void:
 	if contact < 0 or frames.size() <= contact + OFFSETS[-1]:
 		_fail("the swing never made contact")
 		return
-	var sheet: Image = await _sheet(frames, contact)
+	var sheet: Image = await _timed_sheet(frames, contact)
 	# Stops the fight sounds, or Godot reports them as leaked at exit.
 	duel.free()
 	OS.delay_msec(100)
@@ -100,51 +93,13 @@ func _run() -> void:
 	quit()
 
 
-func _fail(problem: String) -> void:
-	push_error(problem)
-	quit(1)
-
-
-func _viewport(size: Vector2i) -> SubViewport:
-	var view: SubViewport = SubViewport.new()
-	view.size = size
-	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	root.add_child(view)
-	return view
-
-
-func _draw(view: SubViewport) -> Image:
-	RenderingServer.force_draw(false)
-	return view.get_texture().get_image()
-
-
-## Lays the chosen frames out left to right, top to bottom, each marked with its time.
-func _sheet(frames: Array[Image], contact: int) -> Image:
-	var rows: int = ceili(OFFSETS.size() / float(COLUMNS))
-	var sheet: SubViewport = _viewport(_tile * Vector2i(COLUMNS, rows))
-	for i: int in OFFSETS.size():
-		var offset: int = OFFSETS[i]
-		var tile: TextureRect = TextureRect.new()
+## The chosen frames, each marked with its time, the contact one highlighted.
+func _timed_sheet(frames: Array[Image], contact: int) -> Image:
+	var pictures: Array[Image] = []
+	var captions: PackedStringArray = []
+	for offset: int in OFFSETS:
 		# A swing that lands very early has no frame that far back.
-		tile.texture = ImageTexture.create_from_image(frames[maxi(0, contact + offset)])
-		tile.position = Vector2(_tile * Vector2i(i % COLUMNS, i / COLUMNS))
-		sheet.add_child(tile)
-		var edge: ReferenceRect = ReferenceRect.new()
-		edge.editor_only = false
-		edge.size = Vector2(_tile)
-		edge.border_color = Color.YELLOW if offset == 0 else Color.BLACK
-		edge.border_width = 10.0 if offset == 0 else 2.0
-		tile.add_child(edge)
-		var label: Label = Label.new()
+		pictures.append(frames[maxi(0, contact + offset)])
 		var ms: int = roundi(offset * 1000.0 / Engine.physics_ticks_per_second)
-		label.text = "CONTACT" if offset == 0 else "%+d ms  (%+d ticks)" % [ms, offset]
-		label.position = Vector2(14.0, 10.0)
-		label.add_theme_font_size_override("font_size", 28)
-		label.add_theme_constant_override("outline_size", 8)
-		label.add_theme_color_override("font_outline_color", Color.BLACK)
-		label.add_theme_color_override("font_color", Color.YELLOW if offset == 0 else Color.WHITE)
-		tile.add_child(label)
-	# A frame for the labels to lay out.
-	await process_frame
-	await physics_frame
-	return _draw(sheet)
+		captions.append("CONTACT" if offset == 0 else "%+d ms  (%+d ticks)" % [ms, offset])
+	return await _sheet(pictures, COLUMNS, captions, OFFSETS.find(0))
