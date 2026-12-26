@@ -22,6 +22,22 @@ func _test_punish() -> void:
 		_b.receive_hit(_a, false)
 		_check(is_equal_approx(_b.health, _a.loadout.max_health - damage), "punish damage: " + case)
 
+	# In the back it does more, but not on top of a punish.
+	for exhausted: bool in [false, true]:
+		_fresh()
+		# Set by entering a swing, which this test skips.
+		_a.attack.from_behind = false
+		_b.rotate_y(PI)
+		if exhausted:
+			_b.exhaustion = 1.0
+			_b.change(_b.exhausted)
+		_b.receive_hit(_a, false)
+		var scale: float = t.punish_damage_scale if exhausted else t.back_damage_scale
+		var left: float = _a.loadout.max_health - _a.loadout.light_damage * scale
+		_check(is_equal_approx(_b.health, left), "back damage, exhausted %s" % exhausted)
+		_check(_a.attack.from_behind != exhausted, "named as a back hit only alone")
+		_b.rotate_y(PI)
+
 	_fresh()
 	_b.stamina = 1.0
 	_b.spend(1.0)

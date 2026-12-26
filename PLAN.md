@@ -28,6 +28,7 @@ Remove an item when it is done; git keeps the history.
 - Parry exchange: keep judging the escape and the held counter against the normal opponent (so far played mostly against the counter practice mode), and whether blocking a held counter is possible in practice.
 - Test the gamepad controls; only keyboard has been available so far.
 
+- Back hits: whether you get behind often enough for the bonus to matter, and whether it feels fair when it is you.
 - Health and stamina per weapon: whether they should differ. All share the same numbers today.
 
 ## Next (proposed, not yet agreed)

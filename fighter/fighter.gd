@@ -323,6 +323,9 @@ func receive_hit(attacker: Fighter, heavy: bool) -> StringName:
 		if not attacker.attack.opened and (recovering or spent):
 			attacker.attack.punished = true
 			damage *= tuning.punish_damage_scale
+		elif not attacker.attack.opened and not _within(attacker, tuning.block_arc_degrees):
+			attacker.attack.from_behind = true
+			damage *= tuning.back_damage_scale
 		health -= damage
 		var released: bool = spent or (state == stagger and stagger.long)
 		attacker.attack.released = released

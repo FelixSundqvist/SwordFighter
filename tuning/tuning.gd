@@ -32,6 +32,8 @@ extends Resource
 @export var shove_time: float = 0.2
 ## A blow on someone recovering from a swing or exhausted does this much more.
 @export var punish_damage_scale: float = 1.4
+## A blow in the back half does this much more. Not added to a punish or an open leap.
+@export var back_damage_scale: float = 1.4
 ## Width of the front arc a block covers.
 @export var block_arc_degrees: float = 180.0
 

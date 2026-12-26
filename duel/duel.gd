@@ -294,6 +294,8 @@ func _resolve_hits() -> void:
 				if reeling and result != &"parried" and not attacker.attack.released:
 					audio.play("Stagger", attacker.opponent.loadout, audio.weight(attacker.attack))
 			var note: String = " while open" if attacker.attack.opened else ""
+			if attacker.attack.from_behind:
+				note = " from behind"
 			print("%s -> %s: %s%s" % [attacker.name, attacker.opponent.name, result, note])
 
 
@@ -304,6 +306,8 @@ func _show_result(attacker: Fighter, result: StringName, damage: float) -> void:
 			var open: String = "OPEN! " if attacker.attack.opened else ""
 			if attacker.attack.punished:
 				open = "PUNISH! "
+			if attacker.attack.from_behind:
+				open = "BACK! "
 			if attacker.attack.charge > 0.0:
 				open += "CHARGED "
 			target.show_event("%s-%.0f" % [open, damage], Color.RED)

@@ -149,3 +149,4 @@ Format: decision, then reason and rejected options where they were given.
 - **Health, stamina, recovery rate and delay are set per loadout,** replaces shared values. All three have the same numbers until tuned by playing.
 - **Loadouts follow a tunable base,** replaces defaults that could only be changed in the script. A loadout's file holds only what differs.
 - **The opponent leaps,** from at least 1 m inside its longest leap. From farther out it almost always missed: 1 hit in 18 in play, 6 in 11 after.
+- **Hits in the back do 1.4 times,** asked for after playing. Any attack; not added to a punish or an open leap, so one blow cannot take too much.

@@ -19,6 +19,8 @@ var leap: bool = false
 var from_dodge: bool = false
 ## The blow caught its target recovering or exhausted.
 var punished: bool = false
+## The blow did extra damage for landing in the back.
+var from_behind: bool = false
 ## The blow knocked its target out of a long stagger or exhaustion.
 var released: bool = false
 ## Seconds the heavy strike has been held back.
@@ -50,6 +52,7 @@ func enter() -> void:
 	chained = 0
 	from_dodge = false
 	punished = false
+	from_behind = false
 	released = false
 	charge = 0.0
 	charging = false
