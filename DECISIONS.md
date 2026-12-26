@@ -141,3 +141,4 @@ Format: decision, then reason and rejected options where they were given.
 - **A missed cut chains; a blocked one does not.** Stopping the combo on a miss felt bad. The stamina each cut costs and the last cut's longer recovery still limit swinging at air.
 - **Exhaustion counts from when it shows,** not from the move that spends the last stamina. A big punish on someone who still looked fine could not be read.
 - **Dodges and hits play the pack's clips,** with the travel taken out of the dodges: the clips moved the body away from its weapons. The sword stays at rest in a dodge; swung aside, it looked left behind.
+- **An empty jump is no longer punished,** replaces keeping the landing at 0.5 s. The shorter landing was preferred in play (katana 0.25, shield 0.3), and the opponent, waiting until no leap can come, could not reach it in time. A failed leap is still punished.

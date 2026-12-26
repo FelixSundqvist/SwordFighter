@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="Loadout" format=3]
 
 [ext_resource type="Script" path="res://fighter/loadout.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/ai/katana/ai_katana.glb" id="1_xcab3"]
 
 [resource]
 script = ExtResource("1")
 leap_windup = 0.4
 leap_distance = 2.25
 leap_ease = 1.0
+jump_landing = 0.25

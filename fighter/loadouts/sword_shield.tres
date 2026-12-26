@@ -5,9 +5,9 @@
 
 [resource]
 script = ExtResource("1")
-model = ExtResource("model")
 title = "sword + shield"
 has_shield = true
+model = ExtResource("model")
 move_speed = 3.4
 light_windup = 0.52
 light_recovery = 0.3
@@ -25,6 +25,7 @@ leap_open_damage = 39.0
 dodge_time = 0.4
 dodge_iframes = 0.2
 dodge_distance = 1.75
+jump_landing = 0.3
 parry_window = 0.15
 chip_fraction = 0.0
 rest_angle = -5.0

@@ -274,8 +274,8 @@ func _punish(me: Fighter, foe: Fighter, to: Vector3) -> void:
 	if to.length() > me.loadout.reach:
 		me.move_dir = to.normalized()
 		return
-	# A swing at someone who can still leap would be the opening they want.
-	if me.state == me.attack or (foe.state == foe.jump and foe.jump.can_leap()):
+	# A jump is closed in on but never swung at: the blow could come too late, or meet a leap.
+	if me.state == me.attack or foe.state == foe.jump:
 		return
 	# A light press here would be the counter it just passed on.
 	var declined: bool = me.riposte_left > 0.0 and not _countering

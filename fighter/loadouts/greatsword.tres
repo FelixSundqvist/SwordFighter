@@ -5,9 +5,8 @@
 
 [resource]
 script = ExtResource("1")
-model = ExtResource("model")
 title = "greatsword"
-blade_thickness = 1.8
+model = ExtResource("model")
 move_speed = 3.2
 reach = 2.3
 arc_degrees = 140.0
@@ -16,7 +15,6 @@ shove_distance = 1.0
 light_windup = 0.58
 light_recovery = 0.36
 light_damage = 17.0
-light_cost = 10.0
 light_block_drain = 11.0
 chain_windup = 0.48
 chain_length = 2.0
@@ -37,12 +35,12 @@ dodge_iframes = 0.2
 dodge_distance = 2.0
 parry_window = 0.12
 chip_fraction = 0.14
-swing_time = 0.24
-follow_time = 0.16
 rest_angle = 125.0
 rest_pitch = -14.0
 rest_offset = Vector3(0.15, -0.3, -0.05)
-cut_sweep = 1.0
+blade_thickness = 1.8
+swing_time = 0.24
+follow_time = 0.16
 cut_raise = 0.0
 cut_drop = 0.0
 cut_hands = Vector2(0, 0)

@@ -42,7 +42,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - Leaping attack: press jump and attack together, or attack early in a jump, to dive forward with an overhead cut, like fumikomi in kendo. High risk, high reward: it always hurts more than a light attack, and does great damage if the target is open when it lands (in its own swing or recovery, in the air, staggered or exhausted). It can be blocked, parried or sidestepped. It flies flatter than a jump; how evenly it moves forward is set per loadout. It cannot be cancelled, and unless it lands clean its long recovery leaves you open, longest if it hits nothing. A clean hit recovers very quickly, as the reward.
 - Breaking a guard with a leap counts as a clean hit. A riposte or the second swing of a chain cannot turn into a leap.
 - A leap ends in a low crouch, then the fighter stands up.
-- The opponent punishes a jump without an attack, and a failed leap, if it is close enough. Once it has seen you jump, it does not swing while a leap can still come, nor into a leap it has seen.
+- The opponent punishes a failed leap, if it is close enough. Once it has seen you jump, it does not swing until you have landed, so a jump without an attack is not punished in the air. It does not swing into a leap it has seen either.
 - The opponent leaps itself. (not built)
 - A dodge flows into a jump or leap once its invulnerability is over.
 - Dodge: a step with invulnerability frames; costs stamina and has a cooldown.
