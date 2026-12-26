@@ -125,7 +125,7 @@ func _test_hit_stop() -> void:
 	_a.press(&"light")
 	for i: int in roundi(1.0 / STEP):
 		_duel.call("_physics_process", STEP)
-		if _b.health < _b.tuning.max_health:
+		if _b.health < _b.loadout.max_health:
 			break
 	var frozen_at: float = _a.attack.time
 	_duel.call("_physics_process", STEP)
@@ -178,7 +178,7 @@ func _test_heavy_impact() -> void:
 	_tick(_a.loadout.heavy_windup - _a.loadout.light_windup)
 	_swing(_b)
 	_duel.call("_resolve_hits")
-	_check(_a.health < _a.tuning.max_health and _b.health < _b.tuning.max_health, "both land")
+	_check(_a.health < _a.loadout.max_health and _b.health < _b.loadout.max_health, "both land")
 	_check(_duel.get("hit_stop_left") == _a.tuning.heavy_landed_hit_stop, "the longer freeze wins")
 
 

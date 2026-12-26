@@ -3,14 +3,6 @@ extends Resource
 ## Values shared by both fighters. Read at use time, so edits apply immediately.
 
 @export_group("Health and stamina")
-## Health each fighter starts a round with.
-@export var max_health: float = 150.0
-## Size of the stamina bar.
-@export var max_stamina: float = 100.0
-## Stamina returned per second, before the start and full shares.
-@export var stamina_regen: float = 38.0
-## Seconds after spending before stamina starts to return.
-@export var regen_delay: float = 0.5
 ## How softly the bar slides down when stamina is spent (seconds; about three of these to settle).
 @export var stamina_drain_time: float = 0.08
 ## Recovery starts at this share of stamina_regen and builds to the full share over the ramp time.

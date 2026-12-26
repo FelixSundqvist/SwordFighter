@@ -28,6 +28,8 @@ Remove an item when it is done; git keeps the history.
 - Parry exchange: keep judging the escape and the held counter against the normal opponent (so far played mostly against the counter practice mode), and whether blocking a held counter is possible in practice.
 - Test the gamepad controls; only keyboard has been available so far.
 
+- Health and stamina per weapon: whether they should differ. All share the same numbers today.
+
 ## Next (proposed, not yet agreed)
 - Combat feel, one step at a time: COMBAT_FEEL.md. The recoil, parry and final blow contact effects and foot dust are in; still to try are a thin stroke while the blade is fast and a longer held end pose after big blows.
 - Feints, to decide: are they still wanted? A cancelled swing is free now, and a charged heavy already hides its timing.

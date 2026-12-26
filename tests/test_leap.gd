@@ -40,7 +40,8 @@ func _test_leap() -> void:
 	_tick(STEP * 2.0)
 	_check(_a.state == _a.jump, "jump leaves the ground")
 	_check(
-		is_equal_approx(_a.stamina, t.max_stamina - _a.loadout.jump_cost), "jumping costs stamina"
+		is_equal_approx(_a.stamina, _a.loadout.max_stamina - _a.loadout.jump_cost),
+		"jumping costs stamina"
 	)
 	_a.press(&"dodge")
 	_a.block_held = true
@@ -78,7 +79,7 @@ func _test_leap() -> void:
 			var name: String = "%s, %d steps apart" % [order, apart]
 			_check(_a.state == _a.attack and _a.attack.leap, "leaps: " + name)
 			_tick(w.leap_windup)
-			var spent: float = t.max_stamina - _a.stamina
+			var spent: float = _a.loadout.max_stamina - _a.stamina
 			_check(is_equal_approx(spent, _a.loadout.jump_cost + w.leap_cost), "same cost: " + name)
 
 	# Extra presses do not lose the leap.
@@ -170,14 +171,14 @@ func _test_leap() -> void:
 		var cost: float = _a.loadout.jump_cost + w.leap_cost
 		if case == "blocking":
 			cost += w.leap_cost * w.blocked_extra_cost
-		var paid: float = t.max_stamina - _a.stamina
+		var paid: float = _a.loadout.max_stamina - _a.stamina
 		_check(is_equal_approx(paid, cost), "leap cost while %s: %f" % [case, paid])
 		var expected: float = w.leap_open_damage
 		if case == "idle":
 			expected = w.leap_damage
 		elif case == "blocking":
 			expected = w.leap_damage * w.chip_fraction
-		var taken: float = t.max_health - _b.health
+		var taken: float = _a.loadout.max_health - _b.health
 		_check(is_equal_approx(taken, expected), "leap damage while %s: %f" % [case, taken])
 
 	_fresh()

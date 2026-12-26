@@ -71,8 +71,8 @@ var _recovering_for: float = 0.0
 func _ready() -> void:
 	for s: FighterState in [idle, block, attack, dodge, jump, stagger, dead, exhausted]:
 		s.fighter = self
-	health = tuning.max_health
-	stamina = tuning.max_stamina
+	health = loadout.max_health
+	stamina = loadout.max_stamina
 
 
 func reset(spawn: Vector3) -> void:
@@ -82,8 +82,8 @@ func reset(spawn: Vector3) -> void:
 	_shove = Vector3.ZERO
 	change(idle)
 	position = spawn
-	health = tuning.max_health
-	stamina = tuning.max_stamina
+	health = loadout.max_health
+	stamina = loadout.max_stamina
 	buffered = &""
 	block_held = false
 	heavy_held = false
@@ -155,8 +155,8 @@ func _regen(delta: float) -> void:
 	if _regen_wait > 0.0 or (state != idle and state != exhausted and state != stagger):
 		return
 	_recovering_for += delta
-	var rate: float = tuning.stamina_regen * regen_scale
-	stamina = minf(tuning.max_stamina, stamina + rate * delta)
+	var rate: float = loadout.stamina_regen * regen_scale
+	stamina = minf(loadout.max_stamina, stamina + rate * delta)
 
 
 func spend(amount: float) -> void:
@@ -165,7 +165,7 @@ func spend(amount: float) -> void:
 		# Too tired to counter, so stop offering it.
 		riposte_left = 0.0
 	stamina = maxf(0.0, stamina - amount)
-	_regen_wait = tuning.regen_delay
+	_regen_wait = loadout.regen_delay
 	_recovering_for = 0.0
 
 

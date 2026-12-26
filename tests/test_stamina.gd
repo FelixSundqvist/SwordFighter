@@ -20,7 +20,7 @@ func _test_punish() -> void:
 			_swing(_b)
 			_b.attack.time = _b.attack.windup() + _b.attack.active()
 		_b.receive_hit(_a, false)
-		_check(is_equal_approx(_b.health, t.max_health - damage), "punish damage: " + case)
+		_check(is_equal_approx(_b.health, _a.loadout.max_health - damage), "punish damage: " + case)
 
 	_fresh()
 	_b.stamina = 1.0
@@ -38,7 +38,7 @@ func _test_punish() -> void:
 	_b.stamina = 1.0
 	_b.spend(1.0)
 	_b.receive_hit(_a, false)
-	var plain: float = t.max_health - _a.loadout.light_damage
+	var plain: float = _a.loadout.max_health - _a.loadout.light_damage
 	_check(is_equal_approx(_b.health, plain) and not _a.attack.released, "no early punish")
 	_tick(t.hit_stagger + STEP)
 	_check(_b.state == _b.exhausted, "and the exhaustion still comes")
@@ -62,7 +62,7 @@ func _test_regen_curve() -> void:
 	var t: Tuning = _a.tuning
 	_fresh()
 	_a.spend(99.0)
-	_tick(t.regen_delay + STEP)
+	_tick(_a.loadout.regen_delay + STEP)
 	var from: float = _a.stamina
 	_tick(0.25)
 	var early: float = _a.stamina - from
@@ -96,7 +96,7 @@ func _test_charge() -> void:
 	_b.receive_hit(_a, true)
 	_check(scale > 1.0, "a held strike does more")
 	_check(
-		is_equal_approx(_b.health, _a.tuning.max_health - w.heavy_damage * scale), "charge damage"
+		is_equal_approx(_b.health, _a.loadout.max_health - w.heavy_damage * scale), "charge damage"
 	)
 
 	_fresh()
@@ -140,4 +140,4 @@ func _test_charge() -> void:
 	_tick(STEP)
 	_a.press(&"block")
 	_tick(STEP)
-	_check(_a.stamina == _a.tuning.max_stamina, "a swing cut off before the strike is free")
+	_check(_a.stamina == _a.loadout.max_stamina, "a swing cut off before the strike is free")

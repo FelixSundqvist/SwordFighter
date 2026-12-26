@@ -103,9 +103,9 @@ func refresh(duel: Node) -> void:
 	var fighters: Array[Fighter] = [duel.get("player") as Fighter, duel.get("enemy") as Fighter]
 	for i: int in 2:
 		var f: Fighter = fighters[i]
-		_bars[i * 2].max_value = f.tuning.max_health
+		_bars[i * 2].max_value = f.loadout.max_health
 		_bars[i * 2].value = f.health
-		_bars[i * 2 + 1].max_value = f.tuning.max_stamina
+		_bars[i * 2 + 1].max_value = f.loadout.max_stamina
 		_drain(_bars[i * 2 + 1], f.stamina, f.tuning.stamina_drain_time)
 	var wins: Array = duel.get("wins")
 	var ai: AiController = duel.get("ai")

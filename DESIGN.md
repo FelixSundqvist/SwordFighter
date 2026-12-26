@@ -22,7 +22,7 @@ Melee duel game prototype (working title: none yet). The game we want; edit in p
 - Loadouts: each weapon setup is a style with its own strengths and weaknesses, in speed, strength (damage) and defence.
   - Katana (a single blade, no shield): more agile and offensive, stricter parry and defense timing, more chip damage when defending.
   - Sword and shield: the balanced one. Slower movement and attacks, softer hits, a shorter and slower dodge, no chip damage, a more forgiving parry.
-  - Dodge and jump numbers belong to the loadout, so each weapon can move differently.
+  - Health, stamina and its recovery, and the dodge and jump numbers belong to the loadout, so each weapon can differ.
   - The katana is the glass cannon: it also hits harder than sword and shield.
   - Greatsword: high strength, middling defence, lower speed, more reach and a wider swing. It is drawn with a thicker, longer blade and a wider swing, and its light chain has two cuts. Its hits and blocked swings shove the other back, which is how it keeps its distance; a parry or a dodge takes no shove.
 

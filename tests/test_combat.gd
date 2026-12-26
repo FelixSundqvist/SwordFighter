@@ -9,7 +9,7 @@ func _tests() -> void:
 	_swing(_a)
 	_check(_a.can_hit(_b), "active swing reaches an opponent in range")
 	_check(_b.receive_hit(_a, false) == &"hit", "unguarded hit")
-	_check(_b.health == t.max_health - w.light_damage, "hit damage")
+	_check(_b.health == _a.loadout.max_health - w.light_damage, "hit damage")
 	_check(w.light_block_drain < w.light_cost, "blocking a light hit costs less than attacking")
 
 	_fresh()
@@ -19,7 +19,8 @@ func _tests() -> void:
 	var stamina: float = _b.stamina
 	_check(_b.receive_hit(_a, false) == &"blocked", "late block is not a parry")
 	_check(
-		is_equal_approx(_b.health, t.max_health - w.light_damage * w.chip_fraction), "chip damage"
+		is_equal_approx(_b.health, _a.loadout.max_health - w.light_damage * w.chip_fraction),
+		"chip damage"
 	)
 	_check(_b.stamina == stamina - w.light_block_drain, "block drains stamina")
 
@@ -28,7 +29,9 @@ func _tests() -> void:
 	_guard(_b)
 	_tick(STEP * 2.0)
 	_check(_b.receive_hit(_a, false) == &"parried", "block just before the hit parries")
-	_check(_b.health == t.max_health and _a.state == _a.stagger, "parry staggers the attacker")
+	_check(
+		_b.health == _a.loadout.max_health and _a.state == _a.stagger, "parry staggers the attacker"
+	)
 
 	_fresh()
 	_guard(_b)
@@ -442,7 +445,7 @@ func _test_parried_dodge() -> void:
 	_a.press(&"dodge")
 	_tick(STEP)
 	_check(_a.state == _a.dodge, "the dodge opens before the stagger ends")
-	var paid: float = t.max_stamina - _a.loadout.light_cost - _a.stamina
+	var paid: float = _a.loadout.max_stamina - _a.loadout.light_cost - _a.stamina
 	_check(
 		is_equal_approx(paid, _a.loadout.parried_dodge_cost), "escaping has its own cost: %f" % paid
 	)
@@ -510,10 +513,10 @@ func _test_chip() -> void:
 	_fresh()
 	_b.block_held = true
 	_tick(1.0)
-	_check(_b.stamina == _a.tuning.max_stamina, "blocking while still is free")
+	_check(_b.stamina == _a.loadout.max_stamina, "blocking while still is free")
 	_b.move_dir = Vector3.RIGHT
 	_tick(1.0)
-	var lost: float = _a.tuning.max_stamina - _b.stamina
+	var lost: float = _a.loadout.max_stamina - _b.stamina
 	_check(
 		absf(lost - _a.tuning.block_stamina_drain) < 0.2, "moving while blocking drains slightly"
 	)
@@ -574,14 +577,13 @@ func _test_exhaustion() -> void:
 
 ## Hits resolved by the duel itself.
 func _test_real_hits() -> void:
-	var t: Tuning = _a.tuning
 	var w: Loadout = _a.loadout
 	(_duel.get("ai") as AiController).mode = AiController.Mode.IDLE
 	_fresh()
 	_a.press(&"light")
 	_b.press(&"light")
 	_frames(w.light_windup + w.light_active)
-	var expected: float = t.max_health - w.light_damage
+	var expected: float = _a.loadout.max_health - w.light_damage
 	_check(_a.health == expected and _b.health == expected, "a trade hurts both, once")
 
 	var distance: float = _a.loadout.dodge_distance

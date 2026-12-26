@@ -10,6 +10,16 @@ extends Resource
 ## Sounds this weapon replaces, by player name in duel_audio.tscn. The rest play the default.
 @export var sounds: Dictionary[String, AudioStream] = {}
 
+@export_group("Health and stamina")
+## Health a fighter starts a round with.
+@export var max_health: float = 150.0
+## Size of the stamina bar.
+@export var max_stamina: float = 140.0
+## Stamina returned per second, before the start and full shares.
+@export var stamina_regen: float = 40.0
+## Seconds after spending before stamina starts to return.
+@export var regen_delay: float = 0.8
+
 @export_group("Movement and reach")
 ## Walking speed, in metres per second.
 @export var move_speed: float = 4.5
