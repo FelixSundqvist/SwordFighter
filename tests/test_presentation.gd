@@ -43,6 +43,7 @@ func _tests() -> void:
 	_test_hit_effects()
 	_test_dust()
 	_test_mark()
+	_test_note_keys()
 	_test_no_dying()
 	_test_weapon_sounds()
 	_test_weapon_drawing()
@@ -274,6 +275,16 @@ func _test_mark() -> void:
 
 
 ## A weapon is told apart by sight: a thicker blade and a wider drawn swing.
+## Each key belongs to one of the two boxes only.
+func _test_note_keys() -> void:
+	for pair: Array in [[KEY_M, "debug_mark"], [KEY_N, "debug_note"]]:
+		var key: InputEventKey = InputEventKey.new()
+		key.physical_keycode = pair[0]
+		key.pressed = true
+		for action: String in ["debug_mark", "debug_note"]:
+			_check(key.is_action(action) == (action == pair[1]), "%s and %s" % [pair[1], action])
+
+
 func _test_weapon_drawing() -> void:
 	var sword: Loadout = _a.loadout
 	var seen: Array[Vector2] = []
@@ -707,7 +718,7 @@ func _test_debug_camera() -> void:
 	_check(looking.active() and not looking.flying(), "a parked camera gives them back")
 	looking.call("_unhandled_input", park)
 	var note: MarkNote = _duel.get("_note")
-	note.open("")
+	note.open("", "")
 	var at: Vector3 = looking.position
 	Input.action_press("move_forward")
 	looking.call("_process", 0.1)

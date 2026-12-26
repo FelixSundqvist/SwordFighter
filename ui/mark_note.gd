@@ -1,6 +1,6 @@
 class_name MarkNote
 extends CanvasLayer
-## A line to say what felt wrong at a mark. Each mark is added to a file, to be read after playing.
+## A line typed mid-fight, for a mark or a note. Each is added to a file, to be read after playing.
 
 signal closed
 
@@ -13,7 +13,6 @@ var _edit: LineEdit = LineEdit.new()
 
 func _init() -> void:
 	visible = false
-	_edit.placeholder_text = "What felt wrong? Enter saves, Escape saves without a note."
 	_edit.position = Vector2(256.0, 500.0)
 	_edit.size.x = 640.0
 	_edit.text_submitted.connect(_close)
@@ -26,8 +25,9 @@ func _init() -> void:
 	add_child(_edit)
 
 
-func open(context: String) -> void:
+func open(context: String, hint: String) -> void:
 	_context = context
+	_edit.placeholder_text = hint + " Enter saves, Escape saves without text."
 	_edit.clear()
 	visible = true
 	_edit.grab_focus()

@@ -37,6 +37,9 @@ var _back: Clash = Clash.new()
 var _spectator: DebugCamera = DebugCamera.new()
 var _marks: int = 0
 var _note: MarkNote = MarkNote.new()
+## The player's own notes: the same box, but not something to act on.
+var _jot: MarkNote = MarkNote.new()
+var _jots: int = 0
 ## The fight holds still while a note is typed, then goes on as it was.
 var _paused_before_note: bool = false
 
@@ -57,9 +60,12 @@ func _ready() -> void:
 	audio.played.connect(sound_played.emit)
 	add_child(_back)
 	add_child(_note)
+	_jot.path = "res://build/notes.txt"
+	add_child(_jot)
 	add_child(_spectator)
 	_spectator.setup(player, enemy, camera)
-	_note.closed.connect(func() -> void: paused = _paused_before_note)
+	for box: MarkNote in [_note, _jot]:
+		box.closed.connect(func() -> void: paused = _paused_before_note)
 	player.opponent = enemy
 	enemy.opponent = player
 	player.view.label_height = 0.5
@@ -158,7 +164,7 @@ func _physics_process(delta: float) -> void:
 		player.move_dir = Vector3.ZERO
 		player.block_held = false
 		player.heavy_held = false
-	elif player_ai == null and not _note.visible:
+	elif player_ai == null and not _note.visible and not _jot.visible:
 		# Movement follows whichever camera is being looked through.
 		var yaw: float = _spectator.global_rotation.y if _spectator.active() else camera.yaw
 		PlayerInput.drive(player, yaw)
@@ -437,22 +443,25 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("debug_slowmo"):
 		Engine.time_scale = 0.25 if Engine.time_scale == 1.0 else 1.0
 	elif event.is_action_pressed("debug_mark"):
-		_mark()
+		_marks += 1
+		_ask(_note, "MARK", _marks, "What felt wrong?")
+	elif event.is_action_pressed("debug_note"):
+		_jots += 1
+		_ask(_jot, "NOTE", _jots, "Note to yourself.")
 	elif event.is_action_pressed("debug_camera"):
 		_spectator.next_view()
 		_update_mouse()
 
 
-## For when something feels wrong mid-fight: stops the fight and asks what it was.
-func _mark() -> void:
-	_marks += 1
-	player.show_event("MARK %d" % _marks, Color.WHITE)
+## Stops the fight and asks for a line, kept with the moment it was written.
+func _ask(box: MarkNote, kind: String, number: int, hint: String) -> void:
+	player.show_event("%s %d" % [kind, number], Color.WHITE)
 	var mode: String = (AiController.Mode.keys()[ai.mode] as String).to_lower()
 	var options: String = " ".join(OS.get_cmdline_user_args())
-	var values: Array = [_marks, player.clock, mode, player.state_name(), enemy.state_name()]
+	var values: Array = [kind, number, player.clock, mode, player.state_name(), enemy.state_name()]
 	_paused_before_note = paused
 	paused = true
-	_note.open("MARK %d at %.2f, %s, you %s, them %s" % values + " [%s]" % options)
+	box.open("%s %d at %.2f, %s, you %s, them %s" % values + " [%s]" % options, hint)
 
 
 func _update_mouse() -> void:

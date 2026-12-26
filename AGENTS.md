@@ -64,6 +64,7 @@ The user judges changes by playing, so get each one to them quickly.
 2. Adjust from what they say, the same quick way. Read the log of their run yourself, before starting Godot again (only the last five runs are kept):
    newest file in `~/Library/Application Support/Godot/app_userdata/Melee Duel Prototype/logs/`. Checks log to `build/check.log` instead.
    M stops the fight and takes their note on what felt wrong; `build/marks.txt` keeps every one.
+   N is for their own notes, in `build/notes.txt`: do not act on those unless they ask.
    When they are back from playing, read the new marks, find what happened just before each in the log, and suggest a fix for each before changing anything.
 3. When they want to keep it: add the missing tests, update DESIGN.md and DECISIONS.md, look at visual changes, then commit.
    Reread all of PLAN.md and COMBAT_FEEL.md against the change, not only the finished item: fix lines it makes outdated,
