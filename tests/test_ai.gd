@@ -22,6 +22,7 @@ func _tests() -> void:
 	var blocks: int = results.get(&"blocked", 0)
 	_check(parries > 5 and blocks > parries, "opponent parries some blocks, not most: %s" % results)
 
+	_test_ai_leaps()
 	_test_ai_cannot_dodge()
 	await _test_after_a_parry()
 	_test_ai_escape()
@@ -310,6 +311,28 @@ func _test_riposte_mode() -> void:
 
 	ai.mode = AiController.Mode.NORMAL
 	_duel.disconnect("sound_played", record)
+
+
+func _test_ai_leaps() -> void:
+	var t: Tuning = _a.tuning
+	var rate: float = t.ai_leap_rate
+	t.ai_leap_rate = 1000.0
+	for mode: AiController.Mode in [AiController.Mode.NORMAL, AiController.Mode.LEAP]:
+		for away: float in [_b.loadout.reach + 1.0, _b.loadout.reach - 0.5]:
+			_fresh()
+			_b.position = _a.position + Vector3(0.0, 0.0, -away)
+			var ai: AiController = AiController.new(4)
+			ai.mode = mode
+			var leapt: bool = false
+			# Past the first moment, before walking has changed the distance much.
+			for frame: int in 6:
+				ai.set("_wait", 0.0)
+				ai.drive(_b, _a, STEP)
+				_b.tick(STEP)
+				leapt = leapt or (_b.state == _b.attack and _b.attack.leap)
+			var far: bool = away > _b.loadout.reach
+			_check(leapt == far, "mode %d leaps from %.1f m: %s" % [mode, away, leapt])
+	t.ai_leap_rate = rate
 
 
 func _test_shield_parry_rate() -> void:

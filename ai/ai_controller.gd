@@ -5,6 +5,7 @@ extends RefCounted
 ## RIPOSTE never attacks first: it parries every swing it can and always counters.
 ## EXHAUSTED and GUARD_BROKEN hold it helpless until hit; CHAIN and HEAVY_ONLY only throw that.
 ## AVOIDANT never attacks: it keeps away, and dodges a swing that gets close.
+## LEAP only leaps, backing off to get the distance.
 enum Mode {
 	NORMAL,
 	IDLE,
@@ -16,6 +17,7 @@ enum Mode {
 	CHAIN,
 	HEAVY_ONLY,
 	AVOIDANT,
+	LEAP,
 }
 
 var mode: Mode = Mode.NORMAL
@@ -79,7 +81,7 @@ func drive(me: Fighter, foe: Fighter, delta: float) -> void:
 		_consider_escape(me, delta)
 		return
 	_escape_in = -1.0
-	if _consider_riposte(me, to, delta):
+	if _consider_riposte(me, to, delta) or _consider_leap(me, foe, to, delta):
 		return
 	_consider_chase(me, foe, delta)
 	var in_range: bool = to.length() <= me.loadout.reach
@@ -280,6 +282,40 @@ func _punish(me: Fighter, foe: Fighter, to: Vector3) -> void:
 	# A light press here would be the counter it just passed on.
 	var declined: bool = me.riposte_left > 0.0 and not _countering
 	me.press(&"heavy" if declined or _opening(foe) >= me.loadout.heavy_windup else &"light")
+
+
+## Leaps from outside arm's length, at once at times when the other cannot answer. The LEAP mode
+## does nothing else, so it also moves here and keeps the rest of drive() out of it.
+func _consider_leap(me: Fighter, foe: Fighter, to: Vector3, delta: float) -> bool:
+	if mode != Mode.NORMAL and mode != Mode.LEAP:
+		return false
+	var far: float = me.loadout.reach + me.loadout.leap_distance - me.tuning.ai_leap_spare
+	var practising: bool = mode == Mode.LEAP
+	if practising and me.state != me.attack and me.state != me.jump:
+		if to.length() <= me.loadout.reach:
+			me.move_dir = -to.normalized()
+		elif to.length() > far:
+			me.move_dir = to.normalized()
+	# Never at a jump it has seen, nor into a swing that is still coming.
+	var swinging: bool = (
+		foe.state == foe.attack and foe.attack.phase() != AttackState.Phase.RECOVERY
+	)
+	var fits: bool = (
+		(me.state == me.idle or me.state == me.block)
+		and to.length() > me.loadout.reach
+		and to.length() <= far
+		and foe.state != foe.jump
+		and (practising or not swinging)
+		and me.riposte_left <= 0.0
+		and me.stamina >= me.loadout.jump_cost + me.loadout.leap_cost
+	)
+	var opening: bool = _opening(foe) > 0.0 and _exposed_for >= me.tuning.ai_reaction
+	if fits and (_wait <= 0.0 or opening):
+		if practising or rng.randf() < me.tuning.ai_leap_rate * delta:
+			me.press(&"jump")
+			me.press(&"light")
+			return true
+	return practising
 
 
 ## Returns true while the AI is busy answering the opponent's swing.

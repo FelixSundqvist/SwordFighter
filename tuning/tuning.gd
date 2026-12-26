@@ -253,3 +253,7 @@ extends Resource
 @export var ai_escape_spread: float = 0.12
 ## Share of the opponent's defences that are dodges.
 @export var ai_dodge_share: float = 0.25
+## How often per second the opponent leaps while it could, from outside arm's length.
+@export var ai_leap_rate: float = 0.8
+## Metres inside its longest leap the opponent starts from, so that backing off does not escape it.
+@export var ai_leap_spare: float = 1.0

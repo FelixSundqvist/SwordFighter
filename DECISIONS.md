@@ -148,3 +148,4 @@ Format: decision, then reason and rejected options where they were given.
 - **The blades turn so the edge leads,** down at rest too, replaces never rolling them: the flat hit in a leap and the katana's back led its second cut. A blade looks thinner from above now; flat at rest was the other choice.
 - **Health, stamina, recovery rate and delay are set per loadout,** replaces shared values. All three have the same numbers until tuned by playing.
 - **Loadouts follow a tunable base,** replaces defaults that could only be changed in the script. A loadout's file holds only what differs.
+- **The opponent leaps,** from at least 1 m inside its longest leap. From farther out it almost always missed: 1 hit in 18 in play, 6 in 11 after.

@@ -21,7 +21,7 @@ Remove an item when it is done; git keeps the history.
   - Missed cuts chaining: whether swinging at air is now too safe. The opponent does not chain on a miss.
   - Resting stances and cuts: whether each wind-up reads from its start, whether the flatter katana cut reads as a cut, whether the greatsword's level cut shows from behind, and whether a hand is seen to float off a hilt.
 - Greatsword, keep judging by playing (the speed and shove felt about right once): in computer fights it is behind the katana (39% of rounds) and ahead of sword and shield (60%, before the shield lost its chip and some damage). Still open: the shove against a wall, how it feels to be shoved, its stamina (it ran dry often) and its own sounds.
-- Play the jump and leaping attack and adjust (the flatter arc and the faster katana leap). If it stays, teach the opponent to leap.
+- Play the jump and leaping attack and adjust (the flatter arc and the faster katana leap). The opponent leaps now: how often, whether it can be read and answered, and whether the leap stays at all.
 - Contact effects: can a hit, block and parry be told apart without the words? Are the heavy ring and the release too much in a real fight, and does the ring still read as a parry?
 - Sounds: can a light be told from a heavy without looking, and is dodge too much when it happens so often? Levels are under "Sound" in the tuning menu.
 - Adapting opponent: does it feel like it gets wise to you, or like it suddenly becomes another fighter? If a good parrier still dominates, try a small cost for a block that missed the parry.
