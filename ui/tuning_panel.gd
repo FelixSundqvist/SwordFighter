@@ -5,15 +5,21 @@ extends CanvasLayer
 ## The (?) on a row shows the comment above the value in its script.
 
 signal saved
+## A value changed by hand may have changed others that follow it.
+signal followed
 
 const CHANGED: Color = Color(1.0, 0.8, 0.2)
 
 var _status: Label
 var _scroll: ScrollContainer
 var _toggles: Array[Button] = []
+var _shared: LoadoutBase
+## True while rows are moved to show what they follow.
+var _showing: bool = false
 
 
-func build(resources: Array[Resource]) -> void:
+func build(resources: Array[Resource], shared: LoadoutBase = null) -> void:
+	_shared = shared
 	var frame: PanelContainer = PanelContainer.new()
 	frame.position = Vector2(780.0, 70.0)
 	frame.size = Vector2(360.0, 515.0)
@@ -109,6 +115,8 @@ func _scroll_to(toggle: Button) -> void:
 
 
 func _save(resources: Array[Resource]) -> void:
+	if _shared != null:
+		_shared.strip()
 	_status.text = "Saved at %s" % Time.get_time_string_from_system()
 	var failed: bool = false
 	for resource: Resource in resources:
@@ -123,6 +131,8 @@ func _save(resources: Array[Resource]) -> void:
 			continue
 		for change: String in altered:
 			print("Saved ", change)
+	if _shared != null:
+		_shared.restore()
 	if not failed:
 		saved.emit()
 
@@ -196,21 +206,46 @@ func _add_row(
 	# The value in the file: as stored, and as the slider shows it.
 	var file: Array[float] = [value, slider.value]
 	var mark: Callable = func() -> void: _mark(head, not is_equal_approx(slider.value, file[1]))
+	var name: String = key.get_slice(":", 0)
+	# Whether the file leaves this value to the base.
+	var left: Array[bool] = [_shared != null and _shared.follows(resource, name)]
 	slider.value_changed.connect(
 		func(v: float) -> void:
+			if _showing:
+				return
 			resource.set_indexed(key, v)
+			if _shared != null:
+				_shared.edited(resource, name)
+				followed.emit()
 			mark.call()
 			_status.text = "Unsaved changes"
 	)
 	(head.get_child(1) as Button).pressed.connect(
 		func() -> void:
-			slider.value = file[1]
-			resource.set_indexed(key, file[0])
+			var back: float = file[0]
+			if left[0]:
+				back = _shared.base.get_indexed(key)
+			slider.value = back
+			resource.set_indexed(key, back)
+			if _shared != null:
+				_shared.edited(resource, name)
+			mark.call()
+	)
+	followed.connect(
+		func() -> void:
+			if _shared.follows(resource, name):
+				_showing = true
+				slider.value = resource.get_indexed(key)
+				_showing = false
+				file[0] = resource.get_indexed(key)
+				file[1] = slider.value
+				mark.call()
 	)
 	saved.connect(
 		func() -> void:
 			file[0] = resource.get_indexed(key)
 			file[1] = slider.value
+			left[0] = _shared != null and _shared.follows(resource, name)
 			mark.call()
 	)
 
@@ -227,6 +262,8 @@ func _add_color_row(rows: VBoxContainer, resource: Resource, key: String) -> voi
 	picker.color_changed.connect(
 		func(color: Color) -> void:
 			resource.set(key, color)
+			if _shared != null:
+				_shared.edited(resource, key)
 			_mark(head, color != file[0])
 			_status.text = "Unsaved changes"
 	)

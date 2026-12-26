@@ -53,6 +53,7 @@ func _tests() -> void:
 	_test_tuning_panel()
 	_test_vector_sliders()
 	_test_loadout_list()
+	_test_loadout_base()
 	_test_short_windup_swoosh()
 	_test_state_sounds()
 	_test_weighted_pitch()
@@ -508,6 +509,28 @@ func _test_vector_sliders() -> void:
 	var after: Vector3 = Vector3(before.x, before.y, -0.2)
 	_check(scratch.rest_offset.is_equal_approx(after), "a vector part: %s" % scratch.rest_offset)
 	panel.free()
+
+
+## A loadout follows the base until it sets a value of its own, and again once set back.
+func _test_loadout_base() -> void:
+	var base: Loadout = Loadout.new()
+	base.reach = 2.5
+	var mine: Loadout = Loadout.new()
+	mine.move_speed = 3.0
+	var shared: LoadoutBase = LoadoutBase.new(base, [mine])
+	_check(mine.reach == 2.5 and mine.move_speed == 3.0, "follows the base where unset")
+	base.move_speed = 4.0
+	shared.edited(base, "move_speed")
+	base.reach = 2.7
+	shared.edited(base, "reach")
+	_check(mine.reach == 2.7 and mine.move_speed == 3.0, "only unset values follow a change")
+	shared.strip()
+	_check(mine.reach == Loadout.new().reach, "a followed value is not saved")
+	shared.restore()
+	_check(mine.reach == 2.7, "and comes back after")
+	mine.move_speed = 4.0
+	shared.edited(mine, "move_speed")
+	_check(shared.follows(mine, "move_speed"), "set back to the base, it follows again")
 
 
 func _test_loadout_list() -> void:

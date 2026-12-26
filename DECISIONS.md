@@ -146,3 +146,4 @@ Format: decision, then reason and rejected options where they were given.
 - **The head stays level,** except in a fall. A head tilted down after a landing made the fighter look inexperienced.
 - **A leap raises the hands up the middle.** Left at chest height the arms folded into the big head, and to the side the left hand could not reach the hilt. Higher, they cannot reach either.
 - **The blades turn so the edge leads,** down at rest too, replaces never rolling them: the flat hit in a leap and the katana's back led its second cut. A blade looks thinner from above now; flat at rest was the other choice.
+- **Loadouts follow a tunable base,** replaces defaults that could only be changed in the script. A loadout's file holds only what differs.

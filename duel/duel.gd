@@ -11,6 +11,8 @@ const AI_SEED: int = 1
 ## Range for --distance: fighters apart, and both inside the 20 m arena.
 const MIN_DISTANCE: float = 1.0
 const MAX_DISTANCE: float = 19.0
+## What every loadout follows where it sets nothing of its own.
+const BASE: Loadout = preload("res://fighter/base_loadout.tres")
 const KATANA: Loadout = preload("res://fighter/loadouts/katana.tres")
 const SHIELD: Loadout = preload("res://fighter/loadouts/sword_shield.tres")
 const GREATSWORD: Loadout = preload("res://fighter/loadouts/greatsword.tres")
@@ -70,8 +72,9 @@ func _ready() -> void:
 	enemy.opponent = player
 	player.view.label_height = 0.5
 	var tunable: Array[Resource] = [player.tuning]
+	tunable.append(BASE)
 	tunable.append_array(LOADOUTS.values())
-	panel.build(tunable)
+	panel.build(tunable, LoadoutBase.new(BASE, LOADOUTS.values()))
 	for problem: String in apply_options(OS.get_cmdline_user_args()):
 		push_error(problem)
 	_new_round()
