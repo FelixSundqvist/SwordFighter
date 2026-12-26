@@ -14,7 +14,7 @@ Remove an item when it is done; git keeps the history.
   - New animations: heavy, jump, exhaustion and fall; the leap's raised hands (do they clip the big head?); whether a level head looks stiff in a flinch or exhaustion.
   - Pace: stamina recovery that speeds up, the slower retreat.
   - Shield: whether no chip and softer hits balance out, and whether blocking needs to cost it more stamina.
-  - Weapon models: whether each blade can be followed mid-swing, your own above all.
+  - Weapon models: whether each blade can be followed mid-swing and at rest, now edge down, your own above all.
   - Fighter stand-in: whether the big head hides too much from behind, and the states still read on it.
   - Movement animations: whether the feet slide, and whether changing direction looks jumpy.
   - Dodge and hit animations: whether each direction reads from behind, and whether a flinch pulls away from the sword.

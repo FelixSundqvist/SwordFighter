@@ -36,6 +36,7 @@ func _tests() -> void:
 	_test_flinch_clips()
 	_test_leap_pose()
 	_test_creeping_charge()
+	_test_edge_leads()
 	_test_slanted_cut()
 	_test_debug_camera()
 	_test_parry_impact()
@@ -838,6 +839,26 @@ func _test_creeping_charge() -> void:
 	var player: AnimationPlayer = _a.view.get("_player")
 	_check(_a.attack.charging, "the heavy is charging")
 	_check(player.assigned_animation == &"walk/Walking_A", "a creeping charge walks")
+
+
+## The edge is the blade's -X: down at rest, and first into each sideways cut.
+func _test_edge_leads() -> void:
+	_fresh()
+	var blade: Node3D = _a.get_node("SwordPivot/Wrist/Blade")
+	for i: int in 30:
+		_a.view.call("_process", STEP)
+	_check(absf(blade.rotation_degrees.z - 90.0) < 1.0, "the edge is down at rest")
+	for chained: int in 2:
+		_fresh()
+		_a.press(&"light")
+		_tick(STEP)
+		_a.attack.chained = chained
+		_tick(_a.attack.windup() - _a.attack.time - STEP)
+		for i: int in 30:
+			_a.view.call("_process", STEP)
+		var edge: Vector3 = _a.global_basis.inverse() * -blade.global_basis.x.normalized()
+		var way: float = -1.0 if chained == 0 else 1.0
+		_check(edge.x * way > 0.8, "the edge leads cut %d: %s" % [chained, edge])
 
 
 func _test_poses() -> void:

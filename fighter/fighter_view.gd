@@ -58,6 +58,8 @@ var _event_left: float = 0.0
 var _lift: float = 0.0
 ## How far the sword hand is raised for a leap.
 var _leap_grip: Vector3 = Vector3.ZERO
+## Degrees the sword is turned about its length: 90 has the edge down, 0 and 180 to a side.
+var _roll: float = 90.0
 var _sunk: float = 0.0
 var _tilt: float = 0.0
 var _kick: float = 0.0
@@ -406,6 +408,15 @@ func _pose(delta: float) -> void:
 	_blade.scale = Vector3(thick, thick, length / _blade.mesh.get_aabb().size.z)
 	_blade.position.z = -length / 2.0
 	_pose_charge(thick)
+	# The edge leads: down at rest and in a leap, to the side it is going in a cut.
+	var edge: float = 90.0
+	var swing: AttackState = fighter.attack
+	if fighter.state == swing and not swing.leap:
+		if swing.time < swing.windup() + fighter.loadout.follow_time:
+			edge += 90.0 * _swing_side()
+	_roll = lerpf(_roll, edge, 1.0 - exp(-25.0 * delta))
+	_blade.rotation_degrees.z = _roll
+	_hilt.rotation_degrees.z = _roll
 	# Nearly the full colour: the word above says who does what.
 	_material.albedo_color = fighter.color.lerp(
 		StateLook.COLORS.get(StateLook.word(fighter), fighter.color), 0.85
