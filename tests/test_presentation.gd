@@ -34,6 +34,8 @@ func _tests() -> void:
 	_test_movement_clips()
 	_test_dodge_in_place()
 	_test_flinch_clips()
+	_test_leap_pose()
+	_test_creeping_charge()
 	_test_slanted_cut()
 	_test_debug_camera()
 	_test_parry_impact()
@@ -799,6 +801,43 @@ func _test_flinch_clips() -> void:
 		var halfway: float = player.current_animation_position / player.current_animation_length
 		_check(player.assigned_animation == case[1], "a stagger plays %s" % case[1])
 		_check(absf(halfway - 0.5) < 0.1, "%s lasts as long as the stagger" % case[1])
+
+
+## The hand goes up with the blade and is back by the blow, and the head stays straight.
+func _test_leap_pose() -> void:
+	_fresh()
+	_a.press(&"jump")
+	_tick(STEP)
+	_a.press(&"light")
+	_tick(STEP)
+	_tick(_a.attack.swing_start() - _a.attack.time - STEP)
+	for i: int in 30:
+		_a.view.call("_process", STEP)
+	var raised: Vector3 = _a.view.get("_leap_grip")
+	_check(raised.distance_to(_a.loadout.leap_grip) < 0.05, "a leap raises the hand: %s" % raised)
+	var head: LevelHead = _a.view.get("_level_head")
+	head.call("_process_modification_with_delta", STEP)
+	var skeleton: Skeleton3D = head.get_skeleton()
+	var pose: Basis = skeleton.get_bone_global_pose(skeleton.find_bone("head")).basis
+	var up: Vector3 = (skeleton.global_basis.orthonormalized() * pose).y.normalized()
+	_check(up.dot(Vector3.UP) > 0.99, "the head stays level in a leap: %s" % up)
+	_tick(_a.attack.windup() - _a.attack.time)
+	for i: int in 30:
+		_a.view.call("_process", STEP)
+	var at_hit: Vector3 = _a.view.get("_leap_grip")
+	_check(at_hit.length() < 0.05, "the hand is back by the blow: %s" % at_hit)
+
+
+func _test_creeping_charge() -> void:
+	_fresh()
+	_a.heavy_held = true
+	_a.press(&"heavy")
+	_tick(_a.loadout.heavy_windup)
+	_a.velocity = -_a.global_basis.z * _a.loadout.move_speed * _a.loadout.charge_move_scale
+	_a.view.call("_animate")
+	var player: AnimationPlayer = _a.view.get("_player")
+	_check(_a.attack.charging, "the heavy is charging")
+	_check(player.assigned_animation == &"walk/Walking_A", "a creeping charge walks")
 
 
 func _test_poses() -> void:

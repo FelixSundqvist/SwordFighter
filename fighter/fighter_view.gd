@@ -13,10 +13,25 @@ const MELEE: AnimationLibrary = preload(
 	"res://assets/kaykit_character_animations/rig_medium_combat_melee.glb"
 )
 const CUT: StringName = &"Melee_1H_Attack_Slice_Diagonal"
-## Moments in the cut clip, in seconds: drawn back, at the blow, followed through.
-const CUT_BACK: float = 0.3
-const CUT_HIT: float = 0.43
-const CUT_THROUGH: float = 0.55
+const HEAVY: StringName = &"Melee_1H_Attack_Slice_Horizontal"
+const LEAP: StringName = &"Melee_1H_Attack_Jump_Chop"
+const JUMP: StringName = &"Jump_Full_Short"
+## Moments in each attack clip, in seconds: start, drawn back, at the blow, followed through, end.
+const CUT_TIMES: Array[float] = [0.0, 0.3, 0.43, 0.55, 1.0]
+const HEAVY_TIMES: Array[float] = [0.0, 0.2, 0.27, 0.4, 1.0]
+## From the push off the floor to the crouch it lands in. The clip never stands up.
+const LEAP_TIMES: Array[float] = [0.2, 0.55, 0.71, 0.8, 1.0]
+## Moments in the jump clip: pushing off, touching down, standing again.
+const JUMP_TIMES: Array[float] = [0.27, 0.64, 1.1]
+## Part of a clip that falls on its back, and of one that falls on its face.
+const FALL_BACK: Vector2 = Vector2(0.0, 0.6)
+const FALL_FORWARD: Vector2 = Vector2(1.3, 1.8)
+## The same clip doubles over before it falls: least and most bent. The breath goes between them.
+const BENT: Vector2 = Vector2(0.55, 0.9)
+## Seconds before the end of a leap in which the fighter stands up.
+const LEAP_RISE: float = 0.2
+## Degrees the blade is raised at the top of a leap's wind-up.
+const LEAP_PITCH: float = 110.0
 ## For each movement clip, the ground speed at which its feet look planted when played as made.
 const STRIDES: Dictionary[StringName, float] = {
 	&"walk/Walking_A": 2.0,
@@ -36,10 +51,13 @@ var _clock: float = 0.0
 ## Where the left hand goes: the shield's grip, or the hilt behind the right hand.
 var _left_grip: Marker3D = Marker3D.new()
 var _arms: Array[TwoBoneIK3D] = []
+var _level_head: LevelHead = LevelHead.new()
 var _word: Label3D
 var _event: Label3D
 var _event_left: float = 0.0
 var _lift: float = 0.0
+## How far the sword hand is raised for a leap.
+var _leap_grip: Vector3 = Vector3.ZERO
 var _sunk: float = 0.0
 var _tilt: float = 0.0
 var _kick: float = 0.0
@@ -80,19 +98,30 @@ func _ready() -> void:
 	_player.add_animation_library(&"step", STEPS)
 	_player.add_animation_library(&"cut", MELEE)
 	var mirror: AnimationLibrary = AnimationLibrary.new()
-	mirror.add_animation(CUT, _mirrored(MELEE.get_animation(CUT)))
+	for swing: StringName in [CUT, HEAVY]:
+		mirror.add_animation(swing, _mirrored(MELEE.get_animation(swing)))
 	_player.add_animation_library(&"mirror", mirror)
 	var dodges: AnimationLibrary = AnimationLibrary.new()
 	for way: StringName in [&"Dodge_Forward", &"Dodge_Backward", &"Dodge_Left", &"Dodge_Right"]:
 		dodges.add_animation(way, _in_place(STEPS.get_animation(way)))
 	_player.add_animation_library(&"dodge", dodges)
+	var skeleton: Skeleton3D = model.get_node("Rig_Medium/Skeleton3D")
+	var airborne: AnimationLibrary = AnimationLibrary.new()
+	airborne.add_animation(LEAP, _grounded(&"cut/" + LEAP, skeleton))
+	airborne.add_animation(JUMP, _grounded(&"walk/" + JUMP, skeleton))
+	_player.add_animation_library(&"air", airborne)
+	var falls: AnimationLibrary = AnimationLibrary.new()
+	for way: StringName in [&"Death_A", &"Death_B"]:
+		falls.add_animation(way, _in_place(_player.get_animation(way)))
+	_player.add_animation_library(&"fall", falls)
 	for clip: StringName in STRIDES.keys() + [&"Idle_A"]:
 		_player.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 	_player.play(&"Idle_A")
 	_player.advance(0.0)
 	_wrist.add_child(Marker3D.new())
 	add_child(_left_grip)
-	var skeleton: Skeleton3D = model.get_node("Rig_Medium/Skeleton3D")
+	skeleton.add_child(_level_head)
+	_level_head.setup(fighter)
 	_arms = [
 		_reach(skeleton, "r", _wrist.get_child(-1), 1.0),
 		_reach(skeleton, "l", _left_grip, -1.0),
@@ -159,15 +188,47 @@ func _process(delta: float) -> void:
 	_draw_hitbox()
 
 
-## Walks, runs or stands, by how the fighter is moving over the floor.
 func _animate() -> void:
+	var passed: float = maxf(0.0, fighter.clock - _clock)
+	_clock = fighter.clock
+	if not _play_state():
+		_play_movement(passed)
+
+
+## Plays the clip of a state that has its own, timed to it. False if it has none.
+func _play_state() -> bool:
+	match fighter.state:
+		fighter.attack:
+			return _play_attack()
+		fighter.dodge:
+			_play_at(_dodge_clip(), fighter.dodge.time / fighter.loadout.dodge_time)
+		fighter.stagger:
+			var flinch: StaggerState = fighter.stagger
+			var done: float = flinch.time / maxf(0.01, flinch.time + flinch.left)
+			# The bigger reel for a parry, a guard break or a release.
+			_play_at(&"Hit_B" if flinch.long else &"Hit_A", done)
+		fighter.jump:
+			var up: float = fighter.loadout.jump_time
+			var moments: Array[float] = [0.0, up, up + fighter.loadout.jump_landing]
+			_seek(&"air/" + JUMP, _matched(fighter.jump.time, moments, JUMP_TIMES))
+		fighter.exhausted:
+			_seek(&"Death_B", lerpf(BENT.x, BENT.y, _breath()))
+		fighter.dead:
+			var forward: bool = fighter.recoil.degrees < 0.0
+			var part: Vector2 = FALL_FORWARD if forward else FALL_BACK
+			var clip: StringName = &"fall/Death_B" if forward else &"fall/Death_A"
+			_seek(clip, lerpf(part.x, part.y, fighter.dead.fallen()))
+		_:
+			return false
+	return true
+
+
+## Walks, runs or stands, by how the fighter is moving over the floor.
+func _play_movement(passed: float) -> void:
 	var local: Vector3 = fighter.global_basis.inverse() * fighter.velocity
 	var speed: float = Vector2(local.x, local.z).length()
-	var on_foot: bool = not fighter.state in [fighter.jump, fighter.dodge, fighter.stagger]
-	if fighter.state == fighter.attack:
-		on_foot = _charge_shown() > 0.0
 	var clip: StringName = &"Idle_A"
-	if on_foot and fighter.state != fighter.dead and speed > 0.3:
+	if speed > 0.3:
 		# Sideways only when clearly so, or a diagonal would flicker between two clips.
 		if absf(local.x) > 1.2 * absf(local.z):
 			clip = &"step/Running_Strafe_Left" if local.x < 0.0 else &"step/Running_Strafe_Right"
@@ -175,25 +236,9 @@ func _animate() -> void:
 			clip = &"step/Walking_Backwards"
 		else:
 			clip = &"walk/Running_A" if speed > 2.5 else &"walk/Walking_A"
-	var passed: float = maxf(0.0, fighter.clock - _clock)
-	_clock = fighter.clock
-	var cut: AttackState = fighter.attack
-	if fighter.state == cut and not cut.heavy and not cut.leap:
-		_play_cut()
-		return
-	if fighter.state == fighter.dodge:
-		_play_at(_dodge_clip(), fighter.dodge.time / fighter.loadout.dodge_time)
-		return
-	if fighter.state == fighter.stagger:
-		var flinch: StaggerState = fighter.stagger
-		var done: float = flinch.time / maxf(0.01, flinch.time + flinch.left)
-		# The bigger reel for a parry, a guard break or a release.
-		_play_at(&"Hit_B" if flinch.long else &"Hit_A", done)
-		return
 	if _player.assigned_animation != clip:
 		_player.play(clip, 0.15)
-	if fighter.state != fighter.dead:
-		_player.advance(passed * (speed / STRIDES[clip] if STRIDES.has(clip) else 1.0))
+	_player.advance(passed * (speed / STRIDES[clip] if STRIDES.has(clip) else 1.0))
 
 
 ## Which way the dodge goes, as seen by the one dodging.
@@ -209,33 +254,72 @@ func _play_at(clip: StringName, share: float) -> void:
 	_seek(clip, clampf(share, 0.0, 1.0) * _player.get_animation(clip).length)
 
 
-func _seek(clip: StringName, at: float) -> void:
+## `blend` is in seconds of the clip, so a clip played fast needs more.
+func _seek(clip: StringName, at: float, blend: float = 0.08) -> void:
 	if _player.assigned_animation != clip:
-		_player.play(clip, 0.08)
-	if at < _player.current_animation_position:
+		# Straight to the moment, or advancing there would use up the blend.
+		_player.play(clip, blend)
+		_player.seek(at, true)
+	elif at < _player.current_animation_position:
 		_player.seek(at, true)
 	else:
 		_player.advance(at - _player.current_animation_position)
 
 
-## The body of a light cut, stretched so the clip's blow falls on ours.
-func _play_cut() -> void:
-	var cut: AttackState = fighter.attack
-	var hit: float = cut.windup()
-	var back: float = cut.swing_start()
+## The body of a swing, stretched so the clip's blow falls on ours. A charge holds it drawn back.
+## False once a landed leap stands up, and while a charge creeps.
+func _play_attack() -> bool:
+	var swing: AttackState = fighter.attack
+	# A charge that creeps forward walks, or the fighter would slide.
+	if swing.charging and Vector2(fighter.velocity.x, fighter.velocity.z).length() > 0.3:
+		return false
+	var hit: float = swing.windup()
 	var through: float = hit + fighter.loadout.follow_time
-	var end: float = maxf(through + 0.01, hit + cut.active() + cut.recovery())
-	var length: float = MELEE.get_animation(CUT).length
-	var at: float = remap(cut.time, through, end, CUT_THROUGH, length)
-	if cut.time < back:
-		at = remap(cut.time, 0.0, back, 0.0, CUT_BACK)
-	elif cut.time < hit:
-		at = remap(cut.time, back, hit, CUT_BACK, CUT_HIT)
-	elif cut.time < through:
-		at = remap(cut.time, hit, through, CUT_HIT, CUT_THROUGH)
-	at = clampf(at, 0.0, length)
-	var clip: StringName = (&"cut/" if _swing_side() > 0.0 else &"mirror/") + CUT
-	_seek(clip, at)
+	var end: float = maxf(through + 0.01, hit + swing.active() + swing.recovery())
+	var moments: Array[float] = [0.0, swing.swing_start(), hit, through, end]
+	if swing.leap:
+		if swing.time > hit and swing.left() < LEAP_RISE:
+			return false
+		_seek(&"air/" + LEAP, _matched(swing.time, moments, LEAP_TIMES), 0.2)
+		return true
+	var from: StringName = &"cut/" if _swing_side() > 0.0 else &"mirror/"
+	var times: Array[float] = HEAVY_TIMES if swing.heavy else CUT_TIMES
+	_seek(from + (HEAVY if swing.heavy else CUT), _matched(swing.time, moments, times))
+	return true
+
+
+## Where a clip should be at `time`, so that each of our moments falls on the clip's own.
+static func _matched(time: float, moments: Array[float], clip: Array[float]) -> float:
+	for i: int in range(1, moments.size()):
+		if time < moments[i]:
+			return remap(time, moments[i - 1], moments[i], clip[i - 1], clip[i])
+	return clip[-1]
+
+
+## How far into a heave an exhausted fighter is, 0 to 1 and back with each breath.
+func _breath() -> float:
+	return 0.5 - 0.5 * cos(TAU * fighter.tuning.exhausted_breath_rate * fighter.exhausted.time)
+
+
+## The clip in place and with its lowest foot kept on the floor: the game does the jumping.
+func _grounded(clip: StringName, skeleton: Skeleton3D) -> Animation:
+	var out: Animation = _in_place(_player.get_animation(clip))
+	var hips: int = out.find_track(^"Rig_Medium/Skeleton3D:hips", Animation.TYPE_POSITION_3D)
+	var feet: Array[int] = []
+	var floor_height: float = INF
+	for bone: String in ["foot.l", "foot.r", "toes.l", "toes.r"]:
+		feet.append(skeleton.find_bone(bone))
+		floor_height = minf(floor_height, skeleton.get_bone_global_rest(feet[-1]).origin.y)
+	_player.play(clip)
+	for key: int in out.track_get_key_count(hips):
+		_player.seek(out.track_get_key_time(hips, key), true)
+		var lowest: float = INF
+		for foot: int in feet:
+			lowest = minf(lowest, skeleton.get_bone_global_pose(foot).origin.y)
+		var place: Vector3 = out.track_get_key_value(hips, key)
+		place.y -= maxf(0.0, lowest - floor_height)
+		out.track_set_key_value(hips, key, place)
+	return out
 
 
 ## The clip without its travel over the floor: only the game moves a fighter, and its weapons.
@@ -293,7 +377,6 @@ func _pose(delta: float) -> void:
 				-20.0 * clampf(fighter.attack.time / fighter.attack.windup(), 0.0, 1.0)
 			)
 			pose = Vector2(0.0, dive * (1.0 - fighter.attack.settled()))
-			squash = 1.0 - 0.4 * fighter.attack.crouch()
 		angle = pose.x
 		lean = pose.y
 		var drawn: float = _charge_shown()
@@ -306,10 +389,7 @@ func _pose(delta: float) -> void:
 	elif fighter.state == fighter.exhausted:
 		# Bent over and heaving until the breath is back.
 		lean = -fighter.tuning.exhausted_lean
-		var breath: float = (
-			0.5 - 0.5 * cos(TAU * fighter.tuning.exhausted_breath_rate * fighter.exhausted.time)
-		)
-		squash = 1.0 - fighter.tuning.exhausted_breath * breath
+		squash = 1.0 - fighter.tuning.exhausted_breath * _breath()
 	elif fighter.state == fighter.stagger and fighter.bounce > 0.0:
 		# Parried: the sword stays knocked away.
 		angle = fighter.bounce
@@ -343,6 +423,9 @@ func _pose(delta: float) -> void:
 	var raised: float = (
 		_leap_pitch() if fighter.state == fighter.attack and fighter.attack.leap else 0.0
 	)
+	# The hand goes up with the blade and is back where it rests by the blow.
+	var overhead: float = clampf(raised / LEAP_PITCH, 0.0, 1.0)
+	_leap_grip = _leap_grip.lerp(fighter.loadout.leap_grip * overhead, blend)
 	if crossed:
 		raised = 30.0
 	# A bounce outlives its swing, so it only counts while parried.
@@ -358,14 +441,12 @@ func _pose(delta: float) -> void:
 	_sword.rotation_degrees.y = _aim.x + _sag.x
 	_sword.rotation_degrees.x = _aim.y + _sag.y + fighter.loadout.rest_pitch * _stance + _cut.z
 	_sunk = lerpf(_sunk, fighter.attack.crouch() if fighter.state == fighter.attack else 0.0, blend)
-	var offset: Vector3 = fighter.loadout.rest_offset * _stance
+	var offset: Vector3 = fighter.loadout.rest_offset * _stance + _leap_grip
 	_sword.position.x = 0.75 * _guard + offset.x + _cut.x
-	_sword.position.y = (_sword_height + offset.y + _cut.y + _lift - 0.5 * _sunk - 0.35 * _guard)
+	_sword.position.y = (_sword_height + offset.y + _cut.y + _lift - 0.25 * _sunk - 0.35 * _guard)
 	# The sword lands with the body.
 	_sword.position.y = lerpf(_sword.position.y, 0.1 + _lift, fallen)
-	# Falls the way it was knocked.
-	var down: float = -90.0 if fighter.recoil.degrees < 0.0 else 90.0
-	_tilt = lerpf(_tilt, lerpf(lean, down, fallen), blend)
+	_tilt = lerpf(_tilt, lean, blend)
 	_kick = lerpf(_kick, fighter.recoil.left(fighter.clock), 1.0 - exp(-50.0 * delta))
 	# Tips over the feet, taking the sword and shield along.
 	var tip: float = sin(deg_to_rad(_kick))
@@ -373,7 +454,7 @@ func _pose(delta: float) -> void:
 	_wrist.rotation_degrees.y = -whip() if fighter.state == fighter.attack else 0.0
 	_body.rotation_degrees.x = _tilt + _kick
 	_body.scale.y = lerpf(_body.scale.y, squash, blend)
-	_body.position.y = lerpf(0.9 * _body.scale.y, 0.4, fallen) + _lift
+	_body.position.y = 0.9 * _body.scale.y + _lift
 	_body.position.z = 0.9 * tip
 	_pose_shield(fallen, tip)
 	_hold(fallen)
@@ -442,7 +523,7 @@ func _pose_shield(fallen: float, tip: float) -> void:
 	var blocking: bool = fighter.state == fighter.block
 	var held: Vector3 = Vector3(0.0, 1.0, -0.5) if blocking else fighter.loadout.shield_rest
 	_shield.rotation_degrees.y = 0.0 if blocking else fighter.loadout.shield_rest_yaw
-	var height: float = held.y * _body.scale.y - 0.5 * _sunk + _lift
+	var height: float = held.y * _body.scale.y - 0.25 * _sunk + _lift
 	_shield.position = Vector3(held.x, lerpf(height, 0.05 + _lift, fallen), held.z + height * tip)
 	_shield.rotation_degrees.x = -90.0 * fallen
 
@@ -457,6 +538,7 @@ func _hold(fallen: float) -> void:
 	# A fallen fighter has let go.
 	for arm: TwoBoneIK3D in _arms:
 		arm.influence = 1.0 - fallen
+	_level_head.influence = 1.0 - fallen
 
 
 ## How far the sword drops from its aim when its owner cannot use it.
@@ -543,12 +625,11 @@ func _slant() -> Vector3:
 
 ## Degrees the sword is raised in a leap: overhead, then straight down into the hit.
 func _leap_pitch() -> float:
-	var up: float = 110.0
 	var down: float = -25.0
 	var hit: float = fighter.attack.windup()
 	var swing_start: float = fighter.attack.swing_start()
 	if fighter.attack.time < swing_start:
-		return up * ease(fighter.attack.time / swing_start, fighter.loadout.windup_ease)
+		return LEAP_PITCH * ease(fighter.attack.time / swing_start, fighter.loadout.windup_ease)
 	if fighter.bounce > 0.0:
 		var away: float = clampf(
 			(fighter.attack.time - fighter.bounce_time) / fighter.loadout.follow_time, 0.0, 1.0
@@ -560,7 +641,7 @@ func _leap_pitch() -> float:
 			fighter.attack.settled()
 		)
 	if fighter.attack.time < hit:
-		return lerpf(up, 0.0, pow(inverse_lerp(swing_start, hit, fighter.attack.time), 2.0))
+		return lerpf(LEAP_PITCH, 0.0, pow(inverse_lerp(swing_start, hit, fighter.attack.time), 2.0))
 	return down * fighter.attack.crouch()
 
 

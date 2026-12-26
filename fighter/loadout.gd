@@ -159,6 +159,8 @@ extends Resource
 @export var rest_pitch: float = 30.0
 ## Only drawn. Metres the sword hand sits from the middle at rest: right, up, back.
 @export var rest_offset: Vector3 = Vector3(0.28, -0.4, 0.0)
+## Only drawn. Metres the sword hand moves at the top of a leap's wind-up: right, up, back.
+@export var leap_grip: Vector3 = Vector3(0.0, 0.3, 0.0)
 ## Only drawn. Where the shield is held when not blocking.
 @export var shield_rest: Vector3 = Vector3(-0.28, 1.0, -0.42)
 ## Only drawn. Degrees the resting shield is turned outwards.

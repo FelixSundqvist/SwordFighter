@@ -142,3 +142,6 @@ Format: decision, then reason and rejected options where they were given.
 - **Exhaustion counts from when it shows,** not from the move that spends the last stamina. A big punish on someone who still looked fine could not be read.
 - **Dodges and hits play the pack's clips,** with the travel taken out of the dodges: the clips moved the body away from its weapons. The sword stays at rest in a dodge; swung aside, it looked left behind.
 - **An empty jump is no longer punished,** replaces keeping the landing at 0.5 s. The shorter landing was preferred in play (katana 0.25, shield 0.3), and the opponent, waiting until no leap can come, could not reach it in time. A failed leap is still punished.
+- **Heavy, leap, jump, exhaustion and the fall play the pack's clips,** timed to our states, replaces tipping and squashing the whole body.
+- **The head stays level,** except in a fall. A head tilted down after a landing made the fighter look inexperienced.
+- **A leap raises the hands up the middle.** Left at chest height the arms folded into the big head, and to the side the left hand could not reach the hilt. Higher, they cannot reach either.

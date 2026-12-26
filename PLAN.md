@@ -9,7 +9,9 @@ Remove an item when it is done; git keeps the history.
   - Defence: block impact, escaping a stagger, the knockback when a fighter gets free.
   - Hit effects: size by weight of blow, and whether cyan reads as a hit while it also means dodging.
   - Dust: size and look; it can read as pebbles.
-  - Dodge and jump per weapon: the shield's shorter dodge, and whether the jumps should differ.
+  - Dodge and jump per weapon: the shield's shorter dodge, and the shorter katana and shield landings.
+  - Empty jumps, now unpunished: whether jumping is too safe, and whether the opponent waiting under you looks passive.
+  - New animations: heavy, jump, exhaustion and fall; the leap's raised hands (do they clip the big head?); whether a level head looks stiff in a flinch or exhaustion.
   - Pace: stamina recovery that speeds up, the slower retreat.
   - Shield: whether no chip and softer hits balance out, and whether blocking needs to cost it more stamina.
   - Weapon models: whether each blade can be followed mid-swing, your own above all.
@@ -32,6 +34,7 @@ Remove an item when it is done; git keeps the history.
   If so, should a charge be cancellable? It is not today.
 
 ## Later (ideas)
+- A mark saves a picture of what was on screen (not urgent).
 - A parry starts the parrier's stamina recovery at once, to reward standing and meeting an attack over running.
 - Smooth motion on screens that are not 60 or 120 Hz (physics interpolation). Fights are already the same; only the picture may stutter.
 - Opponents with different habits, then a ladder of five.
